@@ -27,15 +27,13 @@ function camelize(s: string): string {
   return result;
 }
 
-function normalizeVariableName(name: string): string {
+function getVariableName(name: string): string {
   if (__DEV__) {
     if (!name.startsWith('--')) {
       throw new Error("Invalid variable name, must begin with '--'");
     }
   }
-  // TODO: remove camelize
-  // https://github.com/facebook/react-strict-dom/pull/73
-  return camelize(name.substring(2));
+  return name.substring(2);
 }
 
 export function stringContainsVariables(input: string): boolean {
@@ -81,10 +79,13 @@ function resolveVariableReferenceValue(
   propertyRegistry: CustomProperties,
   context: MediaQueryContext
 ) {
-  const variableName = normalizeVariableName(variable.variable);
+  const variableName = getVariableName(variable.variable);
   const fallbackValue = variable.fallback;
 
-  let variableValue: unknown = propertyRegistry[variableName];
+  // TODO: remove camelize
+  // https://github.com/facebook/react-strict-dom/pull/73
+  let variableValue: unknown =
+    propertyRegistry[variableName] ?? propertyRegistry[camelize(variableName)];
   if (variableValue != null && typeof variableValue === 'object') {
     variableValue = selectVariableValue(variableValue, context)?.value;
   }

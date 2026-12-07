@@ -336,4 +336,37 @@ describe('css.* themes', () => {
     expect(root.toJSON()[0].props.style.color).toBe('red');
     expect(root.toJSON()[1].children[0].props.style.color).toBe('green');
   });
+
+  test('css.defineVars and css.createTheme: kebab-case keys', () => {
+    const tokens = css.defineVars({
+      'button-primary-background': 'red',
+      'button-primary-color': {
+        default: 'blue',
+        '@media (prefers-color-scheme: dark)': 'green'
+      }
+    });
+    const theme = css.createTheme(tokens, {
+      'button-primary-background': 'purple'
+    });
+
+    const styles = css.create({
+      root: {
+        backgroundColor: tokens['button-primary-background'],
+        color: tokens['button-primary-color']
+      }
+    });
+
+    let root;
+    act(() => {
+      root = create(<html.span style={styles.root} />);
+    });
+    expect(root.toJSON().props.style.backgroundColor).toBe('red');
+    expect(root.toJSON().props.style.color).toBe('blue');
+
+    act(() => {
+      root = create(<html.span style={[theme, styles.root]} />);
+    });
+    expect(root.toJSON().props.style.backgroundColor).toBe('purple');
+    expect(console.warn).not.toHaveBeenCalled();
+  });
 });
