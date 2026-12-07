@@ -25,15 +25,30 @@ function camelize(s: string): string {
   return result;
 }
 
-function normalizeVariableName(name: string): string {
+function getVariableName(name: string): string {
   if (__DEV__) {
     if (!name.startsWith('--')) {
       throw new Error("Invalid variable name, must begin with '--'");
     }
   }
+  return name.substring(2);
+}
+
+function lookupVariableValue(
+  name: string,
+  propertyRegistry: CustomProperties
+): unknown {
+  const variableName = getVariableName(name);
+  // Custom property names are case-sensitive and may contain hyphens
+  // (e.g., keys passed to 'defineVars'), so the exact name takes priority.
+  const value: unknown = propertyRegistry[variableName];
+  if (value != null) {
+    return value;
+  }
+  // Legacy: kebab-case references resolve to camelCase registry keys.
   // TODO: remove camelize
   // https://github.com/facebook/react-strict-dom/pull/73
-  return camelize(name.substring(2));
+  return propertyRegistry[camelize(variableName)];
 }
 
 export function stringContainsVariables(input: string): boolean {
@@ -46,10 +61,12 @@ function resolveVariableReferenceValue(
   propertyRegistry: CustomProperties,
   colorScheme: 'light' | 'dark'
 ) {
-  const variableName = normalizeVariableName(variable.variable);
   const fallbackValue = variable.fallback;
 
-  let variableValue: unknown = propertyRegistry[variableName];
+  let variableValue: unknown = lookupVariableValue(
+    variable.variable,
+    propertyRegistry
+  );
 
   // Perform variable resolution on the variable's resolved value if it itself
   // contains variables

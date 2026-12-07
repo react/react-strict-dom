@@ -210,4 +210,40 @@ describe('css.* themes', () => {
     });
     expect(root.toJSON()).toMatchSnapshot();
   });
+
+  // https://github.com/react/react-strict-dom/issues/505
+  test('css.defineVars and css.createTheme: kebab-case keys', () => {
+    const tokens = css.defineVars({
+      'button-primary-background': 'red',
+      'button-primary-color': {
+        default: 'blue',
+        '@media (prefers-color-scheme: dark)': 'green'
+      }
+    });
+    const theme = css.createTheme(tokens, {
+      'button-primary-background': 'purple'
+    });
+
+    const styles = css.create({
+      root: {
+        backgroundColor: tokens['button-primary-background'],
+        color: tokens['button-primary-color']
+      }
+    });
+
+    let root;
+    act(() => {
+      root = create(<html.span style={styles.root} />);
+    });
+    expect(root.toJSON().props.style.backgroundColor).toBe('red');
+    expect(root.toJSON().props.style.color).toBe('blue');
+
+    act(() => {
+      root = create(<html.span style={[theme, styles.root]} />);
+    });
+    expect(root.toJSON().props.style.backgroundColor).toBe('purple');
+    expect(root.toJSON().props.style.color).toBe('blue');
+
+    expect(console.warn).not.toHaveBeenCalled();
+  });
 });
