@@ -194,6 +194,7 @@ export type StrictReactDOMProps = Readonly<{
   'aria-controls'?: ?IDRef,
   'aria-current'?: ?(boolean | 'page' | 'step' | 'location' | 'date' | 'time'),
   'aria-describedby'?: ?IDRef,
+  'aria-description'?: ?Stringish,
   'aria-details'?: ?IDRef,
   'aria-disabled'?: ?boolean,
   'aria-errormessage'?: ?IDRef,

@@ -26,6 +26,7 @@ import { Animated } from 'react-native';
 
 type ReactNativeProps = {
   accessible?: ViewProps['accessible'],
+  accessibilityHint?: ViewProps['accessibilityHint'],
   accessibilityLabel?: ViewProps['accessibilityLabel'],
   accessibilityLabelledBy?: ViewProps['accessibilityLabelledBy'],
   accessibilityLiveRegion?: ViewProps['accessibilityLiveRegion'],

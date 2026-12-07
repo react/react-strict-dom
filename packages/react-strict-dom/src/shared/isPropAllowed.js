@@ -21,6 +21,7 @@ const strictAttributeSet: Set<string> = new Set([
   'aria-controls',
   'aria-current',
   'aria-describedby',
+  'aria-description',
   'aria-details',
   'aria-disabled',
   'aria-errormessage',
