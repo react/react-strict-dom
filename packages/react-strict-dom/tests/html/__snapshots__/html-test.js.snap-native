@@ -52,6 +52,7 @@ exports[`<html.*> "a" supports additional anchor attributes 1`] = `
 exports[`<html.*> "a" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -170,6 +171,7 @@ exports[`<html.*> "article" ignores and warns about unsupported attributes 1`] =
 exports[`<html.*> "article" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -288,6 +290,7 @@ exports[`<html.*> "aside" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "aside" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -410,6 +413,7 @@ exports[`<html.*> "b" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "b" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -527,6 +531,7 @@ exports[`<html.*> "bdi" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "bdi" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -642,6 +647,7 @@ exports[`<html.*> "bdo" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "bdo" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -755,6 +761,7 @@ exports[`<html.*> "blockquote" ignores and warns about unsupported attributes 1`
 exports[`<html.*> "blockquote" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -877,6 +884,7 @@ exports[`<html.*> "br" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "br" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1010,6 +1018,7 @@ exports[`<html.*> "button" supports additional button attributes 1`] = `
 exports[`<html.*> "button" supports global attributes 1`] = `
 <Pressable
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1135,6 +1144,7 @@ exports[`<html.*> "code" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "code" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1254,6 +1264,7 @@ exports[`<html.*> "del" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "del" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1369,6 +1380,7 @@ exports[`<html.*> "div" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "div" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1491,6 +1503,7 @@ exports[`<html.*> "em" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "em" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1606,6 +1619,7 @@ exports[`<html.*> "fieldset" ignores and warns about unsupported attributes 1`] 
 exports[`<html.*> "fieldset" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1724,6 +1738,7 @@ exports[`<html.*> "footer" ignores and warns about unsupported attributes 1`] = 
 exports[`<html.*> "footer" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1842,6 +1857,7 @@ exports[`<html.*> "form" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "form" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -1968,6 +1984,7 @@ exports[`<html.*> "h1" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h1" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2094,6 +2111,7 @@ exports[`<html.*> "h2" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h2" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2220,6 +2238,7 @@ exports[`<html.*> "h3" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h3" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2346,6 +2365,7 @@ exports[`<html.*> "h4" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h4" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2472,6 +2492,7 @@ exports[`<html.*> "h5" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h5" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2598,6 +2619,7 @@ exports[`<html.*> "h6" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "h6" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2718,6 +2740,7 @@ exports[`<html.*> "header" ignores and warns about unsupported attributes 1`] = 
 exports[`<html.*> "header" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2841,6 +2864,7 @@ exports[`<html.*> "hr" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "hr" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -2967,6 +2991,7 @@ exports[`<html.*> "i" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "i" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3109,6 +3134,7 @@ exports[`<html.*> "img" supports additional image attributes 1`] = `
 exports[`<html.*> "img" supports global attributes 1`] = `
 <Image
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3247,6 +3273,7 @@ exports[`<html.*> "input" supports additional input attributes 1`] = `
 exports[`<html.*> "input" supports global attributes 1`] = `
 <TextInput
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3373,6 +3400,7 @@ exports[`<html.*> "ins" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "ins" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3492,6 +3520,7 @@ exports[`<html.*> "kbd" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "kbd" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3622,6 +3651,7 @@ exports[`<html.*> "label" supports additional label attributes 1`] = `
 exports[`<html.*> "label" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3748,6 +3778,7 @@ exports[`<html.*> "main" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "main" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3872,6 +3903,7 @@ exports[`<html.*> "mark" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "mark" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -3989,6 +4021,7 @@ exports[`<html.*> "nav" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "nav" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4109,6 +4142,7 @@ exports[`<html.*> "ol" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "ol" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4241,6 +4275,7 @@ exports[`<html.*> "optgroup" ignores and warns about unsupported attributes 1`] 
 exports[`<html.*> "optgroup" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4361,6 +4396,7 @@ exports[`<html.*> "option" ignores and warns about unsupported attributes 1`] = 
 exports[`<html.*> "option" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4489,6 +4525,7 @@ exports[`<html.*> "p" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "p" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4606,6 +4643,7 @@ exports[`<html.*> "pre" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "pre" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4725,6 +4763,7 @@ exports[`<html.*> "s" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "s" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4840,6 +4879,7 @@ exports[`<html.*> "section" ignores and warns about unsupported attributes 1`] =
 exports[`<html.*> "section" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -4970,6 +5010,7 @@ exports[`<html.*> "select" supports additional select attributes 1`] = `
 exports[`<html.*> "select" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5090,6 +5131,7 @@ exports[`<html.*> "span" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "span" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5207,6 +5249,7 @@ exports[`<html.*> "strong" ignores and warns about unsupported attributes 1`] = 
 exports[`<html.*> "strong" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5324,6 +5367,7 @@ exports[`<html.*> "sub" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "sub" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5439,6 +5483,7 @@ exports[`<html.*> "sup" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "sup" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5585,6 +5630,7 @@ exports[`<html.*> "textarea" supports additional textarea attributes 1`] = `
 exports[`<html.*> "textarea" supports global attributes 1`] = `
 <TextInput
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5714,6 +5760,7 @@ exports[`<html.*> "u" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "u" supports global attributes 1`] = `
 <Text
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
@@ -5831,6 +5878,7 @@ exports[`<html.*> "ul" ignores and warns about unsupported attributes 1`] = `
 exports[`<html.*> "ul" supports global attributes 1`] = `
 <ViewNativeComponent
   accessibilityElementsHidden={true}
+  accessibilityHint="Description"
   accessibilityLabel="Label"
   accessibilityLabelledBy={
     [
