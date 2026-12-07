@@ -943,6 +943,7 @@ exports[`<html.*> "br" supports inline event handlers 1`] = `
 
 exports[`<html.*> "button" default rendering 1`] = `
 <Pressable
+  accessible={true}
   role="button"
   style={
     {
@@ -956,6 +957,7 @@ exports[`<html.*> "button" default rendering 1`] = `
 
 exports[`<html.*> "button" ignores and warns about unsupported attributes 1`] = `
 <Pressable
+  accessible={true}
   role="button"
   style={
     {
@@ -969,6 +971,7 @@ exports[`<html.*> "button" ignores and warns about unsupported attributes 1`] = 
 
 exports[`<html.*> "button" supports additional button attributes 1`] = `
 <Pressable
+  accessible={true}
   disabled={true}
   focusable={false}
   role="button"
@@ -1044,6 +1047,7 @@ exports[`<html.*> "button" supports global attributes 1`] = `
 
 exports[`<html.*> "button" supports inline event handlers 1`] = `
 <Pressable
+  accessible={true}
   onBlur={[Function]}
   onFocus={[Function]}
   onGotPointerCapture={[Function]}
