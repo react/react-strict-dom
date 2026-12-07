@@ -253,6 +253,26 @@ describe('<html.*> (native polyfills)', () => {
         );
       });
 
+      test('"role" prop', () => {
+        const getAccessible = (element) => {
+          let root;
+          act(() => {
+            root = create(element);
+          });
+          return root.toJSON().props.accessible;
+        };
+        // roles that are a single unit are accessibility elements
+        expect(getAccessible(<html.div role="heading" />)).toBe(true);
+        expect(getAccessible(<html.div role="img" />)).toBe(true);
+        expect(getAccessible(<html.div role="switch" />)).toBe(true);
+        // container roles keep their descendants reachable on iOS
+        expect(getAccessible(<html.div />)).toBeUndefined();
+        expect(getAccessible(<html.div role="list" />)).toBeUndefined();
+        expect(getAccessible(<html.div role="none" />)).toBeUndefined();
+        expect(getAccessible(<html.ul />)).toBeUndefined();
+        expect(getAccessible(<html.li />)).toBeUndefined();
+      });
+
       test('"tabIndex" prop', () => {
         let root;
         act(() => {

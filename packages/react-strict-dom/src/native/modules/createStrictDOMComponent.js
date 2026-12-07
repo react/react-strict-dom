@@ -30,6 +30,32 @@ type StrictProps = Readonly<{
   children?: React.Node | ((ReactNativeProps) => React.Node)
 }>;
 
+// Roles that represent a single unit to assistive technology. React Native
+// only exposes the role of a View if it is an accessibility element, and iOS
+// doesn't expose the descendants of an accessibility element. Container roles
+// (e.g., "list", "group") are excluded so their descendants remain reachable.
+const accessibleRoles = new Set([
+  'button',
+  'checkbox',
+  'heading',
+  'img',
+  'link',
+  'math',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'meter',
+  'option',
+  'progressbar',
+  'radio',
+  'scrollbar',
+  'separator',
+  'slider',
+  'spinbutton',
+  'switch',
+  'tab'
+]);
+
 const AnimatedPressable = ReactNative.Animated.createAnimatedComponent(
   ReactNative.Pressable
 );
@@ -54,6 +80,10 @@ function applyViewProps(
     nativeProps.role ??= 'listitem';
   } else if (tagName === 'ol' || tagName === 'ul') {
     nativeProps.role ??= 'list';
+  }
+
+  if (nativeProps.role != null && accessibleRoles.has(nativeProps.role)) {
+    nativeProps.accessible = true;
   }
 
   // Component-specific props
