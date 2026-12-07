@@ -75,6 +75,7 @@ const globalAttributes = {
   'aria-controls': 'controls',
   'aria-current': 'current',
   'aria-describedby': 'describedby',
+  'aria-description': 'Description',
   'aria-details': 'details',
   'aria-disabled': true,
   'aria-errormessage': 'errormessage',

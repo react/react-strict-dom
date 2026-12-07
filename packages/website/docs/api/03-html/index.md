@@ -103,6 +103,7 @@ The following tables represent the compatibility status of the strict HTML API s
 | aria-controls | ❌ | ❌ | |
 | aria-current | ❌ | ❌ | |
 | aria-describedby | 🟡 | 🟡 | |
+| aria-description | 🟡 | 🟡 | |
 | aria-details | ❌ | ❌ | |
 | aria-disabled | 🟡 | 🟡 | |
 | aria-errormessage | ❌ | ❌ | |
