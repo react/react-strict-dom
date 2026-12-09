@@ -101,7 +101,7 @@ The following tables represent the compatibility status of the strict HTML API s
 | aria-colindextext | ❌ | ❌ | |
 | aria-colspan | ❌ | ❌ | |
 | aria-controls | ❌ | ❌ | |
-| aria-current | ❌ | ❌ | |
+| aria-current | 🟡 | 🟡 | |
 | aria-describedby | 🟡 | 🟡 | |
 | aria-details | ❌ | ❌ | |
 | aria-disabled | 🟡 | 🟡 | |
@@ -123,7 +123,7 @@ The following tables represent the compatibility status of the strict HTML API s
 | aria-owns | ❌ | ❌ | |
 | aria-placeholder | ❌ | ❌ | |
 | aria-posinset | 🟡 | 🟡 | |
-| aria-pressed | ❌ | ❌ | |
+| aria-pressed | 🟡 | 🟡 | |
 | aria-readonly | ❌ | ❌ | |
 | aria-required | ❌ | ❌ | |
 | aria-roledescription | ❌ | ❌ | |

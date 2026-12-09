@@ -22,7 +22,7 @@ import { ProvideDisplayInside, useDisplayInside } from './ContextDisplayInside';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { TextString } from './TextString';
 import { errorMsg } from '../../shared/logUtils';
-import { useNativeProps } from './useNativeProps';
+import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
@@ -177,6 +177,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       elementRef,
       displayInsideValue
     );
+    applyToggleButtonRole(nativeProps, props);
 
     // Use Animated components if necessary
     if (nativeProps.animated === true) {

@@ -20,7 +20,7 @@ import * as ReactNative from '../react-native';
 import { ProvideCustomProperties } from './ContextCustomProperties';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { errorMsg } from '../../shared/logUtils';
-import { useNativeProps } from './useNativeProps';
+import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
@@ -119,6 +119,7 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
     );
 
     applyTextProps(nativeProps, props, tagName, elementRef);
+    applyToggleButtonRole(nativeProps, props);
 
     // Use Animated components if necessary
     if (nativeProps.animated === true) {
