@@ -31,6 +31,7 @@ type ReactNativeProps = {
   accessibilityLiveRegion?: ViewProps['accessibilityLiveRegion'],
   accessibilityElementsHidden?: ViewProps['accessibilityElementsHidden'],
   accessibilityPosInSet?: ?number,
+  accessibilityRole?: ViewProps['accessibilityRole'],
   accessibilityState?: {
     busy?: ?boolean,
     checked?: ?boolean | 'mixed',

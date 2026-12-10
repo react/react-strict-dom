@@ -79,6 +79,7 @@ function applyHtmlProps(
   const {
     'aria-busy': ariaBusy,
     'aria-checked': ariaChecked,
+    'aria-current': ariaCurrent,
     'aria-disabled': ariaDisabled,
     'aria-expanded': ariaExpanded,
     'aria-hidden': ariaHidden,
@@ -87,6 +88,7 @@ function applyHtmlProps(
     'aria-live': ariaLive,
     'aria-modal': ariaModal,
     'aria-posinset': ariaPosInSet,
+    'aria-pressed': ariaPressed,
     'aria-selected': ariaSelected,
     'aria-setsize': ariaSetSize,
     'aria-valuemax': ariaValueMax,
@@ -168,19 +170,32 @@ function applyHtmlProps(
   if (ariaSetSize != null) {
     nativeProps.accessibilitySetSize = ariaSetSize;
   }
+  // React Native has no "pressed" or "current" accessibility state. They are
+  // reported as the closest native equivalents: "checked" (how React Native
+  // expects a toggle button to report its state) and "selected" (how native
+  // platforms mark the current item of a set, e.g., the current tab).
+  // 'aria-checked' and 'aria-selected' take precedence.
+  let checked = ariaChecked;
+  if (checked == null && ariaPressed != null) {
+    checked = ariaPressed;
+  }
+  let selected = ariaSelected;
+  if (selected == null && ariaCurrent != null) {
+    selected = ariaCurrent !== false;
+  }
   if (
     ariaBusy != null ||
-    ariaChecked != null ||
+    checked != null ||
     ariaDisabled != null ||
     ariaExpanded != null ||
-    ariaSelected != null
+    selected != null
   ) {
     nativeProps.accessibilityState = {
       busy: ariaBusy,
-      checked: ariaChecked,
+      checked,
       disabled: ariaDisabled,
       expanded: ariaExpanded,
-      selected: ariaSelected
+      selected
     };
   }
   if (
@@ -354,6 +369,21 @@ function applyHtmlProps(
   }
   if (onTouchStart != null) {
     nativeProps.onTouchStart = onTouchStart;
+  }
+}
+
+/**
+ * A button with 'aria-pressed' is a toggle button. React Native can only
+ * express that through 'accessibilityRole', which is ignored if 'role' is set.
+ * Must be called after the element's default role has been resolved.
+ */
+export function applyToggleButtonRole(
+  nativeProps: ReactNativeProps,
+  props: StrictProps
+): void {
+  if (nativeProps.role === 'button' && props['aria-pressed'] != null) {
+    delete nativeProps.role;
+    nativeProps.accessibilityRole = 'togglebutton';
   }
 }
 

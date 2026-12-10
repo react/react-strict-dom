@@ -147,6 +147,64 @@ describe('<html.*> (native polyfills)', () => {
 
   describe('polyfills: props', () => {
     describe('global', () => {
+      test('"aria-current" prop', () => {
+        const getState = (props) => {
+          let root;
+          act(() => {
+            root = create(<html.a {...props} />);
+          });
+          return root.toJSON().props.accessibilityState;
+        };
+        // reported as "selected"
+        expect(getState({ 'aria-current': 'page' }).selected).toBe(true);
+        expect(getState({ 'aria-current': true }).selected).toBe(true);
+        expect(getState({ 'aria-current': false }).selected).toBe(false);
+        expect(getState({})).toBeUndefined();
+        // 'aria-selected' takes precedence
+        expect(
+          getState({ 'aria-current': 'page', 'aria-selected': false }).selected
+        ).toBe(false);
+      });
+
+      test('"aria-pressed" prop', () => {
+        const getProps = (element) => {
+          let root;
+          act(() => {
+            root = create(element);
+          });
+          return root.toJSON().props;
+        };
+        // a button is a toggle button, and reports "pressed" as "checked"
+        [true, false, 'mixed'].forEach((pressed) => {
+          const props = getProps(<html.button aria-pressed={pressed} />);
+          expect(props.accessibilityRole).toBe('togglebutton');
+          expect(props.role).toBeUndefined();
+          expect(props.accessibilityState.checked).toBe(pressed);
+        });
+        // explicit button role (view and text)
+        [html.div, html.span].forEach((Element) => {
+          const props = getProps(<Element aria-pressed={true} role="button" />);
+          expect(props.accessibilityRole).toBe('togglebutton');
+          expect(props.role).toBeUndefined();
+          expect(props.accessibilityState.checked).toBe(true);
+        });
+        // not a toggle button without 'aria-pressed'
+        const button = getProps(<html.button />);
+        expect(button.accessibilityRole).toBeUndefined();
+        expect(button.role).toBe('button');
+        expect(button.accessibilityState).toBeUndefined();
+        // other roles are preserved
+        const other = getProps(<html.button aria-pressed={true} role="tab" />);
+        expect(other.accessibilityRole).toBeUndefined();
+        expect(other.role).toBe('tab');
+        expect(other.accessibilityState.checked).toBe(true);
+        // 'aria-checked' takes precedence
+        expect(
+          getProps(<html.div aria-checked={false} aria-pressed={true} />)
+            .accessibilityState.checked
+        ).toBe(false);
+      });
+
       test('"dir" prop', () => {
         ['auto', 'ltr', 'rtl'].forEach((dir) => {
           let block, text;
