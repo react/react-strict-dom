@@ -82,7 +82,7 @@ function getEasingFunction(input: ?string) {
   return ReactNative.Easing.linear;
 }
 
-function getTransitionProperties(property: unknown): ?(string[]) {
+export function getTransitionProperties(property: unknown): ?(string[]) {
   if (property === 'all') {
     return ['opacity', 'transform'];
   }

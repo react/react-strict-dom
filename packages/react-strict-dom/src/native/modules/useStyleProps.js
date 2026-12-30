@@ -20,7 +20,10 @@ import * as ReactNative from '../react-native';
 import { useInheritedStyles } from './ContextInheritedStyles';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { usePseudoStates } from './usePseudoStates';
-import { useStyleTransition } from './useStyleTransition';
+import {
+  getTransitionProperties,
+  useStyleTransition
+} from './useStyleTransition';
 import { useViewportScale } from './ContextViewportScale';
 
 const inheritedProperties: ReadonlyArray<string> = [
@@ -130,6 +133,7 @@ export function useStyleProps(
     textDecorationStyle: inheritedTextDecorationStyle,
     textIndent: inheritedTextIndent,
     textTransform: inheritedTextTransform,
+    transitionProperty: inheritedTransitionProperty,
     whiteSpace: inheritedWhiteSpace,
     writingDirection: inheritedWritingDirection
   } = useInheritedStyles();
@@ -174,6 +178,7 @@ export function useStyleProps(
   }
 
   // Polyfill CSS transitions
+  const { transitionProperty } = styleProps.style;
   const styleWithAnimations = useStyleTransition(styleProps.style);
   if (styleProps.style !== styleWithAnimations) {
     // This is an internal prop used to track components that need Animated renderers
@@ -217,6 +222,9 @@ export function useStyleProps(
       value === 'unset'
     ) {
       val = inheritedValue;
+      if (val != null && inheritedTransitionProperty != null && withTextStyle) {
+        styleProps.animated = true;
+      }
     }
     if (val != null) {
       hasInheritableStyle = true;
@@ -241,6 +249,15 @@ export function useStyleProps(
       Object.assign(viewStyle, resolveUnitlessLineHeight(textStyle));
     }
     styleProps.style = viewStyle;
+    // Tell descendants to use Animated renderers before the transition starts.
+    // Switching during a press would remount them and lose the 'pointerup' event.
+    if (
+      getTransitionProperties(transitionProperty)?.some((property) =>
+        Object.hasOwn(inheritableStyle, property)
+      )
+    ) {
+      inheritableStyle.transitionProperty = transitionProperty;
+    }
   }
 
   return {
