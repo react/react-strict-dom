@@ -131,7 +131,8 @@ function bindInheritedMethods(strictRef: StrictRefTarget, node: HostInstance) {
       value: (...args: Array<unknown>) =>
         // $FlowFixMe[prop-missing] - dynamic method call on the RN host node.
         node[name](...args.map(unwrapStrictRef)),
-      configurable: true
+      configurable: true,
+      writable: true
     });
   }
 }
@@ -183,7 +184,8 @@ function getOrCreateStrictRef(
             scale(rect.height)
           );
         },
-        configurable: true
+        configurable: true,
+        writable: true
       });
     }
 
@@ -216,7 +218,8 @@ function getOrCreateStrictRef(
           nodeInternals._selectionStart = a;
           nodeInternals._selectionEnd = b;
         },
-        configurable: true
+        configurable: true,
+        writable: true
       });
     }
     if (nodeInternals.selectionStart == null) {
