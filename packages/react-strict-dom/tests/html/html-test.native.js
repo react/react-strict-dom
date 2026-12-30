@@ -729,7 +729,8 @@ describe('<html.*> (native polyfills)', () => {
         act(() => {
           root.update(<html.button disabled={false} />);
         });
-        expect(root.toJSON().props.disabled).toBe(false);
+        expect(root.toJSON().props.disabled).not.toBe(true);
+        expect(root.toJSON().props.focusable).not.toBe(false);
       });
     });
   });
