@@ -30,7 +30,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "rollup --config ./tools/rollup.config.mjs",
-    "clean": "del-cli \"./build/*\" \"./dist/*\"",
+    "clean": "node -e \"['build', 'dist'].forEach((d) => fs.rmSync(d, { recursive: true, force: true }))\"",
     "dev": "npm run build -- --watch",
     "jest": "jest --config ./tools/jest.config.js",
     "jest:report": "jest --config ./tools/jest.config.js --collect-coverage",

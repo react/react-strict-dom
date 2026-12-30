@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start"
   },
   "dependencies": {
     "example-ui": "0.0.55",
@@ -15,14 +14,11 @@
     "react-strict-dom": "0.0.55"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.21",
     "babel-loader": "^10.0.0",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.2",
     "typescript": "^5"
   }
 }
