@@ -11,17 +11,20 @@ import { act, create } from 'react-test-renderer';
 
 describe('css.* themes', () => {
   const ReactNative = require('../../src/native/react-native');
+  const windowDimensions = ReactNative.Dimensions.get('window');
 
   beforeEach(() => {
     jest.spyOn(console, 'error');
     jest.spyOn(console, 'warn');
     console.error.mockImplementation(() => {});
     console.warn.mockImplementation(() => {});
-
-    ReactNative.useColorScheme.mockReturnValue('light');
   });
 
   afterEach(() => {
+    act(() => {
+      ReactNative.Appearance.setColorScheme('light');
+      ReactNative.Dimensions.set({ window: windowDimensions });
+    });
     console.error.mockRestore();
     console.warn.mockRestore();
   });
@@ -68,7 +71,9 @@ describe('css.* themes', () => {
     expect(root.toJSON().props.style.color).toBe('blue');
 
     // dark theme
-    ReactNative.useColorScheme.mockReturnValue('dark');
+    act(() => {
+      ReactNative.Appearance.setColorScheme('dark');
+    });
     act(() => {
       root = create(<html.span style={styles.themeAwareColor} />);
     });
@@ -221,11 +226,17 @@ describe('css.* themes', () => {
         }
       });
       const styles = css.create({ text: { fontSize: tokens.fontSize } });
-      ReactNative.useColorScheme.mockReturnValue(colorScheme);
-      ReactNative.useWindowDimensions.mockReturnValue({
-        fontScale: 1,
-        height: 1000,
-        width: 200
+      act(() => {
+        ReactNative.Appearance.setColorScheme(colorScheme);
+      });
+      act(() => {
+        ReactNative.Dimensions.set({
+          window: {
+            fontScale: 1,
+            height: 1000,
+            width: 200
+          }
+        });
       });
       let root;
       act(() => {
@@ -233,10 +244,14 @@ describe('css.* themes', () => {
       });
       expect(root.toJSON().props.style.fontSize).toBe(16);
 
-      ReactNative.useWindowDimensions.mockReturnValue({
-        fontScale: 1,
-        height: 1000,
-        width: 400
+      act(() => {
+        ReactNative.Dimensions.set({
+          window: {
+            fontScale: 1,
+            height: 1000,
+            width: 400
+          }
+        });
       });
       act(() => {
         root.update(<html.span style={styles.text} />);
@@ -269,11 +284,17 @@ describe('css.* themes', () => {
         opacity: tokens.opacity.replace(')', ', 1)')
       }
     });
-    ReactNative.useColorScheme.mockReturnValue('dark');
-    ReactNative.useWindowDimensions.mockReturnValue({
-      fontScale: 1,
-      height: 1000,
-      width: 200
+    act(() => {
+      ReactNative.Appearance.setColorScheme('dark');
+    });
+    act(() => {
+      ReactNative.Dimensions.set({
+        window: {
+          fontScale: 1,
+          height: 1000,
+          width: 200
+        }
+      });
     });
     let root;
     act(() => {
@@ -286,10 +307,14 @@ describe('css.* themes', () => {
       opacity: 1
     });
 
-    ReactNative.useWindowDimensions.mockReturnValue({
-      fontScale: 1,
-      height: 1000,
-      width: 400
+    act(() => {
+      ReactNative.Dimensions.set({
+        window: {
+          fontScale: 1,
+          height: 1000,
+          width: 400
+        }
+      });
     });
     act(() => {
       root.update(<html.span style={styles.text} />);
@@ -311,9 +336,13 @@ describe('css.* themes', () => {
       }
     });
     const styles = css.create({ text: { color: tokens.color } });
-    ReactNative.useWindowDimensions.mockReturnValue({
-      height: 1000,
-      width: 400
+    act(() => {
+      ReactNative.Dimensions.set({
+        window: {
+          height: 1000,
+          width: 400
+        }
+      });
     });
     const render = () => (
       <>
@@ -329,7 +358,9 @@ describe('css.* themes', () => {
     });
     expect(root.toJSON()[1].children[0].props.style.color).toBe('blue');
 
-    ReactNative.useColorScheme.mockReturnValue('dark');
+    act(() => {
+      ReactNative.Appearance.setColorScheme('dark');
+    });
     act(() => {
       root.update(render());
     });
