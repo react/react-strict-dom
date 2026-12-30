@@ -959,7 +959,7 @@ exports[`css.create() properties textAlign: end 1`] = `
   "boxSizing": "content-box",
   "overflow": "visible",
   "position": "static",
-  "textAlign": "right",
+  "textAlign": "end",
 }
 `;
 
@@ -986,7 +986,7 @@ exports[`css.create() properties textAlign: start 1`] = `
   "boxSizing": "content-box",
   "overflow": "visible",
   "position": "static",
-  "textAlign": "left",
+  "textAlign": "start",
 }
 `;
 
