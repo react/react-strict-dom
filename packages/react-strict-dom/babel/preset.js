@@ -32,6 +32,7 @@ function reactStrictPreset(_, options = {}) {
         importSources: [{ from: 'react-strict-dom', as: 'css' }],
         runtimeInjection: false,
         styleResolution: 'property-specificity',
+        sxPropName: false,
         unstable_moduleResolution: {
           rootDir: process.cwd(),
           themeFileExtension: '.css',
