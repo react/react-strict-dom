@@ -703,6 +703,7 @@ exports[`css.create() properties mixBlendMode 1`] = `
 
 exports[`css.create() properties objectFit: contain 1`] = `
 {
+  "fadeDuration": 0,
   "ref": [Function],
   "style": {
     "boxSizing": "content-box",
@@ -714,6 +715,7 @@ exports[`css.create() properties objectFit: contain 1`] = `
 
 exports[`css.create() properties objectFit: cover 1`] = `
 {
+  "fadeDuration": 0,
   "ref": [Function],
   "style": {
     "boxSizing": "content-box",
@@ -725,6 +727,7 @@ exports[`css.create() properties objectFit: cover 1`] = `
 
 exports[`css.create() properties objectFit: fill 1`] = `
 {
+  "fadeDuration": 0,
   "ref": [Function],
   "style": {
     "boxSizing": "content-box",
@@ -736,6 +739,7 @@ exports[`css.create() properties objectFit: fill 1`] = `
 
 exports[`css.create() properties objectFit: none 1`] = `
 {
+  "fadeDuration": 0,
   "ref": [Function],
   "style": {
     "boxSizing": "content-box",
@@ -747,6 +751,7 @@ exports[`css.create() properties objectFit: none 1`] = `
 
 exports[`css.create() properties objectFit: scaleDown 1`] = `
 {
+  "fadeDuration": 0,
   "ref": [Function],
   "style": {
     "boxSizing": "content-box",
