@@ -11,6 +11,8 @@
 ### New features
 
 * [Native] `textDecorationColor` and `textDecorationStyle` work on Android.
+* [Native] Add support for `css.types`.
+* Export the `StyleTypes` type.
 
 ### Fixes
 

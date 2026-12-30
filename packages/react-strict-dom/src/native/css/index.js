@@ -26,6 +26,8 @@ import { mediaQueryMatches } from './mediaQueryMatches';
 import { processStyle } from './processStyle';
 import { resolveVariableReferences } from './customProperties';
 
+export { types } from './types';
+
 export const __customProperties: MutableCustomProperties = {};
 
 /**

@@ -40,6 +40,7 @@ type ProviderProps = Readonly<{
 }>;
 
 export type { StaticStyles, StyleTheme, StyleVars, Styles, StylesWithout };
+export type { Types as StyleTypes } from '@stylexjs/stylex';
 export type {
   StrictChangeEvent,
   StrictClickEvent,
