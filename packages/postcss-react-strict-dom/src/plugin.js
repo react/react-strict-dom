@@ -14,6 +14,10 @@ module.exports = function createPlugin() {
 
   const isDev = process.env.NODE_ENV === 'development';
 
+  // Turbopack can start a new worker process for each rebuild, which loses the
+  // state of the builder. Next.js sets this variable when it uses Turbopack.
+  const useCache = isDev && Boolean(process.env.TURBOPACK);
+
   const plugin = ({
     cwd = process.cwd(),
     // By default reuses the Babel configuration from the project root.
@@ -56,7 +60,8 @@ module.exports = function createPlugin() {
             cwd,
             babelConfig,
             useCSSLayers,
-            isDev
+            isDev,
+            useCache
           });
 
           // Find the @-rule
