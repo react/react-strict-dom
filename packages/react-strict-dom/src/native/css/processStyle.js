@@ -128,11 +128,6 @@ export function processStyle(
         result[propName] = CSSUnparsedValue.parse(propName, styleValue);
         continue;
       }
-      // Polyfill support for backgroundImage using experimental API
-      else if (propName === 'backgroundImage') {
-        result.experimental_backgroundImage = styleValue;
-        continue;
-      }
       // Warn for unsupported caretColor values
       else if (propName === 'caretColor' && styleValue === 'auto') {
         if (__DEV__) {
