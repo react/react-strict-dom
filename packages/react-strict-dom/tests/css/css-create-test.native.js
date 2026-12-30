@@ -984,6 +984,58 @@ describe('css.create()', () => {
       expect(root.toJSON().props.style).toMatchSnapshot();
     });
 
+    test('outlineStyle "none"', () => {
+      const styles = css.create({
+        root: {
+          outlineStyle: { default: 'none', ':focus': 'solid' },
+          outlineWidth: 2
+        }
+      });
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.root} />);
+      });
+      const getStyle = () => root.toJSON().props.style;
+      expect(getStyle().outlineStyle).toBeUndefined();
+      expect(getStyle().outlineWidth).toBe(0);
+      act(() => {
+        root.toJSON().props.onFocus();
+      });
+      expect(getStyle().outlineStyle).toBe('solid');
+      expect(getStyle().outlineWidth).toBe(2);
+      act(() => {
+        root.toJSON().props.onBlur();
+      });
+      expect(getStyle().outlineStyle).toBeUndefined();
+      expect(getStyle().outlineWidth).toBe(0);
+    });
+
+    test.each([
+      ['thin', 1],
+      ['medium', 3],
+      ['thick', 5]
+    ])('outlineWidth "%s"', (keyword, width) => {
+      const styles = css.create({
+        root: {
+          outlineStyle: 'solid',
+          outlineWidth: keyword
+        },
+        conditional: {
+          outlineStyle: 'solid',
+          outlineWidth: { default: keyword, ':focus': 10 }
+        }
+      });
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.root} />);
+      });
+      expect(root.toJSON().props.style.outlineWidth).toBe(width);
+      act(() => {
+        root = create(<html.div style={styles.conditional} />);
+      });
+      expect(root.toJSON().props.style.outlineWidth).toBe(width);
+    });
+
     test('padding*', () => {
       const styles = css.create({
         paddingBlock: {

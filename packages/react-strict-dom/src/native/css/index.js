@@ -433,6 +433,12 @@ export function props(
     } else if (styleProp === 'marginInlineEnd') {
       nextStyle.marginEnd = styleValue;
     }
+    // outlineStyle:"none" polyfill
+    else if (styleProp === 'outlineStyle' && styleValue === 'none') {
+      nextStyle.outlineWidth = 0;
+    } else if (styleProp === 'outlineWidth') {
+      nextStyle.outlineWidth ??= styleValue;
+    }
     // paddingBlock
     else if (styleProp === 'paddingBlock') {
       nextStyle.paddingVertical = styleValue;

@@ -45,6 +45,12 @@ const inheritedProperties = new Set<string>([
   'whiteSpace'
 ]);
 
+const outlineWidthKeywords = new Map<string, number>([
+  ['thin', 1],
+  ['medium', 3],
+  ['thick', 5]
+]);
+
 const placeContentValidValues = new Set<string>([
   'center',
   'flex-end',
@@ -140,6 +146,14 @@ export function processStyle(
       // Polyfill support for string opacity on Android
       else if (propName === 'opacity') {
         result[propName] = parseFloat(styleValue);
+        continue;
+      }
+      // Polyfill outlineWidth keywords
+      else if (
+        propName === 'outlineWidth' &&
+        outlineWidthKeywords.has(styleValue)
+      ) {
+        result[propName] = outlineWidthKeywords.get(styleValue);
         continue;
       }
       // Polyfill placeContent
