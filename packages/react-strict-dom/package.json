@@ -42,7 +42,7 @@
     "@stylexjs/stylex": "^0.18.3",
     "postcss-value-parser": "^4.1.0",
     "postcss-react-strict-dom": "0.0.55",
-    "styleq": "^0.2.1"
+    "styleq": "^0.2.3"
   },
   "devDependencies": {
     "@rollup/plugin-alias": "^5.1.0",
