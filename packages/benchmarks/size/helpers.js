@@ -8,7 +8,7 @@
 'use strict';
 
 const brotliSizePkg = require('brotli-size');
-const fs = require('fs-extra');
+const fs = require('fs');
 const { minify_sync } = require('terser');
 
 function getSizes(files) {

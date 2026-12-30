@@ -70,7 +70,8 @@ function withReactStrictDOM(nextConfig: NextConfig) {
 }
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Otherwise Next.js lints this app with the config at the root of the repo
+  eslint: { ignoreDuringBuilds: true },
 };
 
 

@@ -8,7 +8,6 @@
 
 'use strict';
 
-const glob = require('glob');
 const { execSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -42,18 +41,14 @@ const repoRoot = path.join(__dirname, '../..');
 const packageJsonData = require('../../package.json');
 
 // Collect workspaces and package manifests
-const workspacePaths = packageJsonData.workspaces
-  .reduce((acc, w) => {
-    const resolvedPaths = glob.sync(path.join(repoRoot, w));
-    resolvedPaths.forEach((p) => {
-      // Remove duplicates and unrelated packages
-      if (acc.indexOf(p) === -1) {
-        acc.push(p);
-      }
-    });
-    return acc;
-  }, [])
-  .filter((p) => fs.existsSync(p));
+// Each workspace entry is a directory name followed by '/*'
+const workspacePaths = packageJsonData.workspaces.flatMap((w) => {
+  const parent = path.join(repoRoot, path.dirname(w));
+  return fs
+    .readdirSync(parent, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(parent, entry.name));
+});
 
 const workspaces = workspacePaths
   .map((dir) => {

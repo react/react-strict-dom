@@ -25,7 +25,7 @@
     "jest": "jest --config ./jest.config.js",
     "jest:report": "jest --config ./jest.config.js --collect-coverage",
     "build": "rollup --config ./tools/rollup.config.mjs",
-    "clean": "del-cli \"./dist/*\"",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "prebuild": "npm run clean && generate-types -i src/ -o dist"
   },
   "dependencies": {
