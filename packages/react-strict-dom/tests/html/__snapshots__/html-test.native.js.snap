@@ -14,6 +14,7 @@ exports[`<html.*> (native polyfills) auto-wraps raw strings: auto-wrap raw strin
     style={
       {
         "color": "black",
+        "overflow": "visible",
       }
     }
   >
@@ -125,6 +126,7 @@ exports[`<html.*> (native polyfills) polyfills: inheritence inherited styles for
           "color": "green",
           "fontSize": 64,
           "lineHeight": 192,
+          "overflow": "visible",
         }
       }
     >

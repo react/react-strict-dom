@@ -46,6 +46,26 @@ describe('<html.*> (native polyfills)', () => {
     expect(root.toJSON()).toMatchSnapshot('auto-wrap raw strings');
   });
 
+  test.each(['div', 'button'])(
+    'raw strings in <%s> have visible overflow',
+    (tagName) => {
+      const Element = html[tagName];
+      const styles = css.create({
+        root: {
+          overflow: 'hidden'
+        }
+      });
+
+      let root;
+      act(() => {
+        root = create(<Element style={styles.root}>text</Element>);
+      });
+      const element = root.toJSON();
+      expect(element.props.style.overflow).toBe('hidden');
+      expect(element.children[0].props.style.overflow).toBe('visible');
+    }
+  );
+
   test('auto-wraps interpolated text siblings', () => {
     const count = 3;
 

@@ -17,14 +17,15 @@ type Props = Readonly<{|
   children: string
 |}>;
 
-const emptyObject = {};
+// React Native clips text by default
+const defaultStyle = { overflow: 'visible' };
 
 export function TextString(props: Props): React.Node {
   const { children } = props;
 
   const customProperties = useCustomProperties();
 
-  const { nativeProps } = useStyleProps(emptyObject, {
+  const { nativeProps } = useStyleProps(defaultStyle, {
     customProperties,
     provideInheritableStyle: false,
     withInheritedStyle: true,
