@@ -99,10 +99,11 @@ To test on device, install Expo Go on your device per [these instructions](https
 
 ## Performance testing
 
-If changes are being made to the native code path, that may affect performance. It's worth running the performance benchmarks locally to get early signal on any improvements or regressions caused by the patch (CI always runs these tests). There are `perf` and `size` benchmarks available in the `benchmarks` package within the `packages` directory.
+If changes are being made to the code that renders elements or creates styles, that may affect performance. It's worth running the performance benchmarks locally to get early signal on any improvements or regressions caused by the patch (CI always runs these tests). There are `perf`, `memory`, and `size` benchmarks available in the `benchmarks` package within the `packages` directory.
 
 ```
 npm run perf -w benchmarks
+npm run memory -w benchmarks
 npm run size -w benchmarks
 ```
 
