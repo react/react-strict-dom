@@ -12,6 +12,7 @@ const { globSync } = require('fast-glob');
 const isGlob = require('is-glob');
 const globParent = require('glob-parent');
 const bundler = require('./bundler');
+const createCache = require('./cache');
 
 // Parses a glob pattern and extracts its base directory and pattern.
 // Returns an object with `base` and `glob` properties.
@@ -68,6 +69,8 @@ function createBuilder() {
   // its style `rules`. Builds that run at the same time share these promises.
   let transforms = new Map();
 
+  let cachePromise = null;
+
   // Configures the builder with the provided options.
   function configure(options) {
     config = options;
@@ -102,6 +105,15 @@ function createBuilder() {
     });
   }
 
+  // Creates the disk cache and restores the transforms it holds.
+  async function loadCache() {
+    const cache = await createCache(getConfig());
+    for (const [file, mtimeMs, rules] of cache?.read() ?? []) {
+      transforms.set(file, { mtimeMs, rules });
+    }
+    return cache;
+  }
+
   // Extracts the style rules of a file.
   async function transformFile(filePath) {
     const { babelConfig, isDev } = getConfig();
@@ -114,11 +126,14 @@ function createBuilder() {
 
   // Transforms the included files, bundles the CSS, and returns the result.
   async function build({ shouldSkipTransformError }) {
-    const { cwd, useCSSLayers } = getConfig();
+    const { cwd, useCSSLayers, useCache } = getConfig();
+
+    const cache = useCache ? await (cachePromise ??= loadCache()) : null;
 
     const previousTransforms = transforms;
     const currentTransforms = new Map();
     transforms = currentTransforms;
+    let hasNewTransforms = false;
 
     for (const file of getFiles()) {
       const filePath = path.resolve(cwd, file);
@@ -134,7 +149,8 @@ function createBuilder() {
         continue;
       }
 
-      const transform = { mtimeMs, rules: null };
+      hasNewTransforms = true;
+      const transform = { mtimeMs, rules: null, hasError: false };
       transform.rules = transformFile(filePath).catch((error) => {
         if (!shouldSkipTransformError) {
           // Try again in the next build
@@ -144,6 +160,7 @@ function createBuilder() {
         console.warn(
           `[postcss-react-strict-dom] Failed to transform "${filePath}": ${error.message}`
         );
+        transform.hasError = true;
         return previous?.rules ?? [];
       });
       currentTransforms.set(file, transform);
@@ -152,6 +169,18 @@ function createBuilder() {
     const rules = await Promise.all(
       Array.from(currentTransforms.values(), (transform) => transform.rules)
     );
+
+    if (cache != null && hasNewTransforms) {
+      cache.write(
+        Array.from(currentTransforms, ([file, transform], index) => [
+          file,
+          // A new worker has to report the error again
+          transform.hasError ? null : transform.mtimeMs,
+          rules[index]
+        ])
+      );
+    }
+
     return bundler.bundle(rules.flat(), { useCSSLayers });
   }
 

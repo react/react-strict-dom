@@ -201,11 +201,8 @@ export const styles = css.create({ box: { color: '${color}' } });
     let transformed;
     let build;
 
-    beforeEach(() => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postcss-rsd-'));
-      mtime = Date.now() / 1000;
-      transformed = [];
-
+    // Creates a build function with its own state, like a new worker process
+    function createBuild(options) {
       const processor = postcss([
         createPlugin()({
           cwd: tempDir,
@@ -218,15 +215,23 @@ export const styles = css.create({ box: { color: '${color}' } });
                   transformed.push(path.basename(file.opts.filename))
               })
             ]
-          }
+          },
+          ...options
         })
       ]);
-      build = async (name = 'input.css') => {
+      return async (name = 'input.css') => {
         const { css } = await processor.process('@react-strict-dom;', {
           from: path.join(tempDir, name)
         });
         return css;
       };
+    }
+
+    beforeEach(() => {
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postcss-rsd-'));
+      mtime = Date.now() / 1000;
+      transformed = [];
+      build = createBuild();
     });
 
     afterEach(() => {
@@ -297,6 +302,124 @@ export const styles = css.create({ box: { color: '${color}' } });
 
       writeFile('a.js', source('red'));
       expect(await build()).toContain('color:red');
+    });
+
+    describe('disk cache', () => {
+      const { env, ppid } = process;
+      const cacheDir = () => path.join(tempDir, 'node_modules/.cache');
+
+      // The default options have a plugin function, which can't be cached
+      const createWorker = (babelConfig) =>
+        createBuild({
+          babelConfig: {
+            configFile: path.join(fixturesDir, '.babelrc.js'),
+            ...babelConfig
+          }
+        });
+
+      // Changes a file but not its mtime, so that only a build without a cache
+      // finds the change
+      function replaceFile(name, contents) {
+        writeFile(name, contents);
+        mtime -= 1;
+        fs.utimesSync(path.join(tempDir, name), mtime, mtime);
+      }
+
+      beforeEach(() => {
+        process.env = { ...env, NODE_ENV: 'development', TURBOPACK: '1' };
+      });
+
+      afterEach(() => {
+        process.env = env;
+        process.ppid = ppid;
+      });
+
+      test('keeps the styles of unchanged files for new workers', async () => {
+        writeFile('a.js', source('red'));
+        writeFile('b.js', source('green'));
+        const css = await createWorker()();
+        expect(css).toContain('color:red');
+
+        replaceFile('b.js', source('blue'));
+        expect(await createWorker()()).toBe(css);
+
+        fs.rmSync(path.join(tempDir, 'b.js'));
+        writeFile('a.js', source('orange'));
+        const newCss = await createWorker()();
+        expect(newCss).toContain('color:orange');
+        expect(newCss).not.toMatch(/color:(red|green|blue)/);
+        expect(fs.readdirSync(cacheDir())).toEqual([
+          'postcss-react-strict-dom.json'
+        ]);
+      });
+
+      test('starts empty when the dev server restarts', async () => {
+        writeFile('a.js', source('red'));
+        expect(await createWorker()()).toContain('color:red');
+
+        replaceFile('a.js', source('blue'));
+        process.ppid = ppid + 1;
+        expect(await createWorker()()).toContain('color:blue');
+      });
+
+      test('starts empty when the Babel options change', async () => {
+        writeFile('a.js', source('red'));
+        expect(await createWorker({ ignore: [/ignored-a\.js/] })()).toContain(
+          'color:red'
+        );
+
+        replaceFile('a.js', source('blue'));
+        expect(await createWorker({ ignore: [/ignored-b\.js/] })()).toContain(
+          'color:blue'
+        );
+      });
+
+      test('starts empty when a Babel config file changes', async () => {
+        const config = JSON.stringify({
+          extends: path.join(fixturesDir, '.babelrc.js')
+        });
+        const options = { configFile: undefined, cwd: tempDir };
+        writeFile('babel.config.json', config);
+        writeFile('a.js', source('red'));
+        expect(await createWorker(options)()).toContain('color:red');
+
+        replaceFile('a.js', source('blue'));
+        writeFile('babel.config.json', config);
+        expect(await createWorker(options)()).toContain('color:blue');
+      });
+
+      test('repeats an error in a new worker', async () => {
+        jest.spyOn(console, 'warn').mockImplementation(() => {});
+        writeFile('a.js', source('red'));
+        const worker = createWorker();
+        await worker();
+
+        writeFile('a.js', `${source('blue')}export const broken = ;\n`);
+        expect(await worker()).toContain('color:red');
+        await expect(createWorker()()).rejects.toThrow('Unexpected token');
+      });
+
+      test.each([
+        ['without Turbopack', { TURBOPACK: undefined }],
+        ['in production', { NODE_ENV: 'production' }]
+      ])('is not used %s', async (_, values) => {
+        for (const [name, value] of Object.entries(values)) {
+          if (value == null) {
+            delete process.env[name];
+          } else {
+            process.env[name] = value;
+          }
+        }
+        writeFile('a.js', source('red'));
+        await createWorker()();
+        expect(fs.existsSync(cacheDir())).toBe(false);
+      });
+
+      test('is not used when the Babel options have a function', async () => {
+        writeFile('a.js', source('red'));
+        await createBuild()();
+        expect(fs.existsSync(cacheDir())).toBe(false);
+      });
     });
   });
 });
