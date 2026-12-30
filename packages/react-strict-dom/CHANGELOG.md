@@ -9,6 +9,11 @@
 ### Fixes
 
 * [Web] Unsupported CSS shorthands, such as `border`, `background`, and `animation`, fail the build again instead of being silently removed.
+* [Web] Update StyleX packages to 0.19.2.
+  * Style functions can return `undefined` for a property without logging an error.
+  * When several matching media queries set the same variable, larger `min-width` and smaller `max-width` pixel values win, and other queries win over both. The winner used to depend on the variable's values, and still does between two of those other queries.
+  * With CSS layers, variables are always inside a layer, so unlayered CSS overrides them.
+  * Pseudo-classes nested in a pseudo-element now apply to the element, e.g., `:focus::placeholder`.
 * [Native] Call inherited host node methods, such as `focus` and `blur`, on the host node so imperative ref APIs work again.
 * [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
 

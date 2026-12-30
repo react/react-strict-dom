@@ -74,6 +74,23 @@ function App() {
 ;"
 `;
 
+exports[`react-strict-dom/babel-preset [transform] css.create omits undefined values returned by style functions 1`] = `
+"import { defaultStyles as _rsdDefaultStyles, merge as _rsdMerge } from "react-strict-dom/runtime";
+import { css } from 'react-strict-dom';
+const _temp = {
+  "baz__styles.root": "baz__styles.root",
+  "$$css": true
+};
+export const styles = {
+  root: gap => [_temp, gap !== undefined && {
+    khm7nJ: gap != null ? "x1r8uycs" : "",
+    $$css: true
+  }, {
+    "--x-rowGap": (val => typeof val === "number" ? val + "px" : val != null ? val : undefined)(gap)
+  }]
+};"
+`;
+
 exports[`react-strict-dom/babel-preset [transform] ignore unrelated elements noop <View style={{}}> 1`] = `
 "function App() {
   return <View style={{}} />;
