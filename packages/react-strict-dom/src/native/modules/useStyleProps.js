@@ -68,6 +68,13 @@ const eventHandlerNames: ReadonlyArray<EventHandlerName> = [
   'onPointerUp'
 ];
 
+type InheritedStyleOptions = Readonly<{
+  provideInheritableStyle: boolean,
+  transitionProperty?: ?ReactNativeStyleValue,
+  withTextStyle: boolean,
+  withInheritedStyle: boolean
+}>;
+
 type StyleOptions = {
   customProperties: ?CustomProperties,
   provideInheritableStyle: boolean,
@@ -119,29 +126,7 @@ export function useStyleProps(
     viewportWidth
   } = useStyleEnvironment();
   const { scale: viewportScale } = useViewportScale();
-
-  // These values are already computed
-  const {
-    color: inheritedColor,
-    cursor: inheritedCursor,
-    fontFamily: inheritedFontFamily,
-    fontSize: inheritedFontSize,
-    fontStyle: inheritedFontStyle,
-    fontVariant: inheritedFontVariant,
-    fontWeight: inheritedFontWeight,
-    letterSpacing: inheritedLetterSpacing,
-    lineHeight: inheritedLineHeight,
-    textAlign: inheritedTextAlign,
-    textDecorationColor: inheritedTextDecorationColor,
-    textDecorationLine: inheritedTextDecorationLine,
-    textDecorationStyle: inheritedTextDecorationStyle,
-    textIndent: inheritedTextIndent,
-    textTransform: inheritedTextTransform,
-    transitionProperty: inheritedTransitionProperty,
-    whiteSpace: inheritedWhiteSpace,
-    writingDirection: inheritedWritingDirection
-  } = useInheritedStyles();
-
+  const inheritedStyles = useInheritedStyles();
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
 
   // Get the computed style props
@@ -154,7 +139,9 @@ export function useStyleProps(
       fontScale,
       hover,
       inheritedFontSize:
-        typeof inheritedFontSize === 'number' ? inheritedFontSize : undefined,
+        typeof inheritedStyles.fontSize === 'number'
+          ? inheritedStyles.fontSize
+          : undefined,
       prefersReducedMotion,
       viewportHeight,
       viewportScale,
@@ -188,6 +175,57 @@ export function useStyleProps(
     styleProps.animated = true;
     styleProps.style = styleWithAnimations;
   }
+
+  const inheritableStyle = applyInheritedStyles(styleProps, inheritedStyles, {
+    provideInheritableStyle,
+    transitionProperty,
+    withInheritedStyle,
+    withTextStyle
+  });
+
+  return {
+    nativeProps: styleProps,
+    inheritableStyle
+  };
+}
+
+/**
+ * Merges the inherited styles into the style of `styleProps`, and returns the
+ * styles that children inherit.
+ */
+export function applyInheritedStyles(
+  styleProps: ReactNativeProps,
+  inheritedStyles: Style,
+  options: InheritedStyleOptions
+): ?Style {
+  const {
+    provideInheritableStyle,
+    transitionProperty,
+    withInheritedStyle,
+    withTextStyle
+  } = options;
+
+  // These values are already computed
+  const {
+    color: inheritedColor,
+    cursor: inheritedCursor,
+    fontFamily: inheritedFontFamily,
+    fontSize: inheritedFontSize,
+    fontStyle: inheritedFontStyle,
+    fontVariant: inheritedFontVariant,
+    fontWeight: inheritedFontWeight,
+    letterSpacing: inheritedLetterSpacing,
+    lineHeight: inheritedLineHeight,
+    textAlign: inheritedTextAlign,
+    textDecorationColor: inheritedTextDecorationColor,
+    textDecorationLine: inheritedTextDecorationLine,
+    textDecorationStyle: inheritedTextDecorationStyle,
+    textIndent: inheritedTextIndent,
+    textTransform: inheritedTextTransform,
+    transitionProperty: inheritedTransitionProperty,
+    whiteSpace: inheritedWhiteSpace,
+    writingDirection: inheritedWritingDirection
+  } = inheritedStyles;
 
   // Create inherited values lookup for performance
   const inheritedValues: Readonly<{ [string]: ?ReactNativeStyleValue }> = {
@@ -263,13 +301,9 @@ export function useStyleProps(
     }
   }
 
-  return {
-    nativeProps: styleProps,
-    // Cast the owned, mutable RN-style object to StyleX's read-only `Style`
-    // type expected by the inherited-style subsystem.
-    inheritableStyle:
-      hasInheritableStyle && provideInheritableStyle === true
-        ? (inheritableStyle as $FlowFixMe)
-        : null
-  };
+  return hasInheritableStyle && provideInheritableStyle === true
+    ? // Cast the owned, mutable RN-style object to StyleX's read-only `Style`
+      // type expected by the inherited-style subsystem.
+      (inheritableStyle as $FlowFixMe)
+    : null;
 }
