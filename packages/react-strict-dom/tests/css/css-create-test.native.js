@@ -2144,6 +2144,28 @@ describe('css.create()', () => {
       });
       expect(root.toJSON().props.style).toMatchSnapshot();
     });
+
+    test('undefined', () => {
+      const styles = css.create({
+        root: {
+          color: 'red',
+          '::placeholder': { color: 'red' }
+        },
+        dynamic: (color) => ({
+          color,
+          '::placeholder': { color }
+        })
+      });
+      let root;
+      act(() => {
+        root = create(
+          <html.input style={[styles.root, styles.dynamic(undefined)]} />
+        );
+      });
+      const { placeholderTextColor, style } = root.toJSON().props;
+      expect(style.color).toBe('red');
+      expect(placeholderTextColor).toBe('red');
+    });
   });
 
   /**
@@ -2363,6 +2385,27 @@ describe('css.create()', () => {
         getElement(root).props.onMouseEnter();
       });
       expect(getBackgroundColor(getElement(root))).toBe('red');
+    });
+
+    test('undefined states', () => {
+      const { dynamic } = css.create({
+        dynamic: (defaultValue, hoverValue) => ({
+          backgroundColor: { default: defaultValue, ':hover': hoverValue }
+        })
+      });
+      let root;
+      act(() => {
+        root = create(<html.div style={dynamic(undefined, 'red')} />);
+      });
+      expect(getBackgroundColor(getElement(root))).toBe(undefined);
+      act(() => {
+        getElement(root).props.onMouseEnter();
+      });
+      expect(getBackgroundColor(getElement(root))).toBe('red');
+      act(() => {
+        root.update(<html.div style={dynamic('white', undefined)} />);
+      });
+      expect(getBackgroundColor(getElement(root))).toBe('white');
     });
 
     test('hover (pointer)', () => {

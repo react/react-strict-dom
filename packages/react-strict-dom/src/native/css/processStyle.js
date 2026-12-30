@@ -79,6 +79,12 @@ export function processStyle(
   for (const propName in style) {
     const styleValue = style[propName];
 
+    // Ignore undefined values so they don't override earlier styles. Object
+    // values are identified by their 'default' key, so it must be kept.
+    if (styleValue === undefined && propName !== 'default') {
+      continue;
+    }
+
     if (skipValidation !== true && !isAllowedStyleKey(propName)) {
       if (__DEV__) {
         warnMsg(`unsupported style property "${propName}"`);
@@ -93,9 +99,10 @@ export function processStyle(
         for (let i = 0; i < placeholderStyleProps.length; i++) {
           const prop = placeholderStyleProps[i];
           if (prop === 'color') {
-            result['placeholderTextColor'] = processStyle({
-              color: styleValue.color
-            }).color;
+            const { color } = processStyle({ color: styleValue.color });
+            if (color !== undefined) {
+              result.placeholderTextColor = color;
+            }
           } else {
             if (__DEV__) {
               warnMsg(`unsupported "::placeholder" style property "${prop}"`);
@@ -127,10 +134,7 @@ export function processStyle(
         continue;
       }
       // Warn for unsupported caretColor values
-      else if (
-        propName === 'caretColor' &&
-        (typeof styleValue === 'undefined' || styleValue === 'auto')
-      ) {
+      else if (propName === 'caretColor' && styleValue === 'auto') {
         if (__DEV__) {
           warnMsg(
             `unsupported style value in "${propName}:${String(styleValue)}"`
