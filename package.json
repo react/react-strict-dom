@@ -36,7 +36,7 @@
     "eslint-plugin-react-hooks": "6.1.0-canary-12bc60f5-20250613",
     "flow-api-translator": "^0.36.1",
     "flow-bin": "^0.314.0",
-    "glob": "^11.1.0",
+    "glob": "^15.0.20",
     "hermes-eslint": "^0.36.1",
     "husky": "^8.0.0",
     "jest": "^29.7.0",

@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@rollup/plugin-babel": "^6.0.4",
-    "@rollup/plugin-commonjs": "^26.0.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@testing-library/react": "^16.3.0",
     "react": "^19.0.0",
