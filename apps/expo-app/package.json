@@ -12,7 +12,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~56.0.21",
     "example-ui": "0.0.55",
-    "expo": "^56.0.0",
+    "expo": "^58.1.5",
     "expo-build-properties": "~56.0.27",
     "expo-status-bar": "~56.0.4",
     "react": "19.2.3",
