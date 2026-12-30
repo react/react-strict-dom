@@ -497,29 +497,6 @@ describe('css.create()', () => {
       expect(root.toJSON().props.style).toMatchSnapshot();
     });
 
-    describe('fontSize scaling', () => {
-      const ReactNative = require('../../src/native/react-native');
-      beforeEach(() => {
-        ReactNative.useWindowDimensions.mockReturnValue({ fontScale: 2 });
-      });
-      afterEach(() => {
-        ReactNative.useWindowDimensions.mockReturnValue({ fontScale: 1 });
-      });
-
-      test('fontScale:2', () => {
-        const styles = css.create({
-          root: {
-            fontSize: '2.5rem'
-          }
-        });
-        let root;
-        act(() => {
-          root = create(<html.span style={styles.root} />);
-        });
-        expect(root.toJSON().props.style).toMatchSnapshot();
-      });
-    });
-
     test('fontVariant', () => {
       const styles = css.create({
         root: {
@@ -2141,6 +2118,85 @@ describe('css.create()', () => {
         expect(root.toJSON().props.style).toMatchSnapshot(unitToTest);
       });
     }
+
+    describe('fontScale', () => {
+      const ReactNative = require('../../src/native/react-native');
+      const windowDimensions = ReactNative.useWindowDimensions();
+      const platform = ReactNative.Platform.OS;
+
+      beforeEach(() => {
+        ReactNative.useWindowDimensions.mockReturnValue({
+          ...windowDimensions,
+          fontScale: 2
+        });
+      });
+      afterEach(() => {
+        ReactNative.useWindowDimensions.mockReturnValue(windowDimensions);
+        ReactNative.Platform.OS = platform;
+      });
+
+      const getStyle = (style) => {
+        const styles = css.create({ root: style });
+        let root;
+        act(() => {
+          root = create(<html.span style={styles.root}>text</html.span>);
+        });
+        return root.toJSON().props.style;
+      };
+
+      test('is not applied to text styles scaled by React Native', () => {
+        expect(
+          getStyle({ fontSize: '2rem', lineHeight: '3rem' })
+        ).toMatchObject({ fontSize: 32, lineHeight: 48 });
+        expect(
+          getStyle({ fontSize: '2em', lineHeight: '1.5em' })
+        ).toMatchObject({ fontSize: 32, lineHeight: 48 });
+        expect(getStyle({ fontSize: '2rem', lineHeight: 1.5 })).toMatchObject({
+          fontSize: 32,
+          lineHeight: 48
+        });
+      });
+
+      test('is applied to "rem" and "em" layout styles', () => {
+        expect(
+          getStyle({ height: '10px', padding: '1rem', width: '1em' })
+        ).toMatchObject({ height: 10, padding: 32, width: 32 });
+        expect(getStyle({ fontSize: '2rem', padding: '1em' })).toMatchObject({
+          fontSize: 32,
+          padding: 64
+        });
+        expect(getStyle({ fontSize: '20px', padding: '1em' })).toMatchObject({
+          fontSize: 20,
+          padding: 40
+        });
+      });
+
+      test('is not applied to inherited text styles', () => {
+        const styles = css.create({
+          root: { fontSize: '2rem' },
+          child: { fontSize: '0.5em', padding: '1em' }
+        });
+        let root;
+        act(() => {
+          root = create(
+            <html.div style={styles.root}>
+              <html.span style={styles.child}>text</html.span>
+            </html.div>
+          );
+        });
+        expect(root.toJSON().children[0].props.style).toMatchObject({
+          fontSize: 16,
+          padding: 32
+        });
+      });
+
+      test('is applied to "letterSpacing" on iOS only', () => {
+        ReactNative.Platform.OS = 'ios';
+        expect(getStyle({ letterSpacing: '1rem' }).letterSpacing).toBe(32);
+        ReactNative.Platform.OS = 'android';
+        expect(getStyle({ letterSpacing: '1rem' }).letterSpacing).toBe(16);
+      });
+    });
 
     test(`${value} "em" units based on font-size`, () => {
       const styles = css.create({

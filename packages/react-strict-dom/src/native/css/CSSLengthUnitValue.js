@@ -84,11 +84,8 @@ export class CSSLengthUnitValue {
     const valuePercent = value / 100;
     switch (unit) {
       case 'em': {
-        if (inheritedFontSize == null) {
-          return fontScale * 16 * value * viewportScale;
-        } else {
-          return inheritedFontSize * value;
-        }
+        const fontSize = inheritedFontSize ?? 16 * viewportScale;
+        return fontScale * fontSize * value;
       }
       case 'px': {
         return value * viewportScale;
