@@ -45,15 +45,15 @@ function mergeData(base, patch) {
 }
 
 function generateComparisonData(results) {
-  const baseResult = parseInt(results[1], 10);
-  const patchResult = parseInt(results[2], 10);
+  const baseResult = parseFloat(results[1]);
+  const patchResult = parseFloat(results[2]);
   const isValidBase = !isNaN(baseResult);
   const isValidPatch = !isNaN(patchResult);
   let icon = '',
     ratioFixed = '';
 
   if (isValidBase && isValidPatch) {
-    const ratio = patchResult / baseResult;
+    const ratio = patchResult === baseResult ? 1 : patchResult / baseResult;
     ratioFixed = ratio.toFixed(2);
     if (ratio < 0.95 || ratio > 1.05) {
       icon = '**!!**';

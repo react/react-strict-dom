@@ -28,6 +28,10 @@ jobs:
             marker: '<!-- workflow-benchmarks-perf-data -->'
             heading: 'workflow: benchmarks/perf (native)'
             description: 'Comparison of performance test results, measured in operations per second. Larger is better.'
+          - artifact: benchmarks-memory
+            marker: '<!-- workflow-benchmarks-memory-data -->'
+            heading: 'workflow: benchmarks/memory (native)'
+            description: 'Comparison of the memory used to render elements and the number of stateful hooks. Smaller is better.'
     steps:
     - name: 'Download artifact'
       uses: actions/download-artifact@v5
