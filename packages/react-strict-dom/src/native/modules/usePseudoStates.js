@@ -10,6 +10,7 @@
 import type { Style } from '../../types/styles';
 
 import * as React from 'react';
+import { shallowEqual } from './shallowEqual';
 
 type InteractionHandlers = {
   onBlur?: () => void,
@@ -30,17 +31,30 @@ type Interaction = {
   handlers: ?InteractionHandlers
 };
 
+type PseudoState = Readonly<{
+  active: boolean,
+  focus: boolean,
+  mouseHover: boolean,
+  pointerHover: boolean
+}>;
+
+const initialState: PseudoState = {
+  active: false,
+  focus: false,
+  mouseHover: false,
+  pointerHover: false
+};
+
+// All the pseudo-states share one hook, as most elements don't use any
 export function usePseudoStates(style: Style): Interaction {
-  const [focus, setFocus] = React.useState(false);
-  const [mouseHover, setMouseHover] = React.useState(false);
-  const [pointerHover, setPointerHover] = React.useState(false);
-  const [active, setActive] = React.useState(false);
+  const [state, setState] = React.useState<PseudoState>(initialState);
 
   let isHoverStyledElement = false;
   let isFocusStyledElement = false;
   let isActiveStyledElement = false;
 
-  for (const styleValue of Object.values(style)) {
+  for (const key in style) {
+    const styleValue = style[key];
     if (styleValue != null && typeof styleValue === 'object') {
       if (styleValue.hasOwnProperty(':hover')) {
         isHoverStyledElement = true;
@@ -61,42 +75,40 @@ export function usePseudoStates(style: Style): Interaction {
     }
   }
 
-  const handlers = React.useMemo(() => {
-    let value = null;
-    if (isHoverStyledElement || isFocusStyledElement || isActiveStyledElement) {
-      value = {} as InteractionHandlers;
-      if (isHoverStyledElement) {
-        value.onMouseEnter = () => setMouseHover(true);
-        value.onMouseLeave = () => setMouseHover(false);
-        value.onPointerEnter = () => setPointerHover(true);
-      }
-      if (isFocusStyledElement) {
-        value.onBlur = () => setFocus(false);
-        value.onFocus = () => setFocus(true);
-      }
-      if (isActiveStyledElement) {
-        value.onPointerCancel = () => setActive(false);
-        value.onPointerDown = () => setActive(true);
-        value.onPointerUp = () => setActive(false);
-      }
-      if (isHoverStyledElement || isActiveStyledElement) {
-        value.onPointerLeave = () => {
-          if (isHoverStyledElement) {
-            setPointerHover(false);
-          }
-          if (isActiveStyledElement) {
-            setActive(false);
-          }
-        };
-      }
+  let handlers: ?InteractionHandlers = null;
+  if (isHoverStyledElement || isFocusStyledElement || isActiveStyledElement) {
+    // Keep the same state if nothing changed, to avoid rendering again
+    const setPseudoState = (nextState: Partial<PseudoState>) => {
+      setState((prevState) => {
+        const newState = { ...prevState, ...nextState };
+        return shallowEqual(newState, prevState) ? prevState : newState;
+      });
+    };
+    handlers = {} as InteractionHandlers;
+    if (isHoverStyledElement) {
+      handlers.onMouseEnter = () => setPseudoState({ mouseHover: true });
+      handlers.onMouseLeave = () => setPseudoState({ mouseHover: false });
+      handlers.onPointerEnter = () => setPseudoState({ pointerHover: true });
     }
-    return value;
-  }, [isHoverStyledElement, isFocusStyledElement, isActiveStyledElement]);
+    if (isFocusStyledElement) {
+      handlers.onBlur = () => setPseudoState({ focus: false });
+      handlers.onFocus = () => setPseudoState({ focus: true });
+    }
+    if (isActiveStyledElement) {
+      handlers.onPointerCancel = () => setPseudoState({ active: false });
+      handlers.onPointerDown = () => setPseudoState({ active: true });
+      handlers.onPointerUp = () => setPseudoState({ active: false });
+    }
+    if (isHoverStyledElement || isActiveStyledElement) {
+      handlers.onPointerLeave = () =>
+        setPseudoState({ active: false, pointerHover: false });
+    }
+  }
 
   return {
-    active,
-    focus,
-    hover: mouseHover || pointerHover,
+    active: state.active,
+    focus: state.focus,
+    hover: state.mouseHover || state.pointerHover,
     handlers
   };
 }
