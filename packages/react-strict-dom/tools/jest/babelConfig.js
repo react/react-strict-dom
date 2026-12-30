@@ -22,6 +22,7 @@ const createConfig = ({ modules, target }) => {
       plugins.push([
         '@stylexjs/babel-plugin',
         {
+          importSources: [{ from: 'react-strict-dom', as: 'css' }],
           styleResolution: 'property-specificity'
         }
       ]);
