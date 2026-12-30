@@ -133,11 +133,6 @@ type ResolveStyleOptions = Readonly<{
   writingDirection?: ?'ltr' | 'rtl'
 }>;
 
-/**
- * Resolve 'props'
- */
-const mqDark = '@media (prefers-color-scheme: dark)';
-
 // React Native applies the font scale to these text styles itself.
 // It only scales letterSpacing on Android.
 function isScaledByReactNative(propName: string): boolean {
@@ -148,6 +143,9 @@ function isScaledByReactNative(propName: string): boolean {
   );
 }
 
+/**
+ * Resolve 'props'
+ */
 function resolveStyle(
   style: ReadonlyArray<?{ +[string]: unknown }> | { +[string]: unknown },
   options: ResolveStyleOptions
@@ -162,7 +160,6 @@ function resolveStyle(
     viewportScale = 1,
     viewportWidth
   } = options;
-  const colorScheme = options.colorScheme || 'light';
   const customProperties = options.customProperties || __customProperties;
 
   const result: { [string]: unknown } = {};
@@ -250,15 +247,11 @@ function resolveStyle(
       if (Object.hasOwn(styleValue, ':active') && active === true) {
         activeVariant = ':active';
       }
-      if (Object.hasOwn(styleValue, mqDark) && colorScheme === 'dark') {
-        activeVariant = mqDark;
-      }
       // Just picks the last MQ in order that matches.
       // TODO: decide how StyleX should handle multiple MQs.
       for (const variant in styleValue) {
         if (
           variant.startsWith('@media') &&
-          variant !== mqDark &&
           mediaQueryMatches(variant, options)
         ) {
           activeVariant = variant;

@@ -356,6 +356,18 @@ describe('mediaQuery.match()', function () {
         mediaQuery.match('not screen and (min-width: 48em)', { width: '24em' })
       ).toBe(true);
     });
+
+    test('should invert the whole query', function () {
+      const values = { type: 'screen', width: 1000 };
+      expect(mediaQuery.match('not screen', values)).toBe(false);
+      expect(mediaQuery.match('not print', values)).toBe(true);
+      expect(mediaQuery.match('not print and (min-width: 48em)', values)).toBe(
+        true
+      );
+      expect(mediaQuery.match('not screen and (min-width: 80em)', values)).toBe(
+        true
+      );
+    });
   });
 
   describe('mediaQuery.match() Integration Tests', function () {

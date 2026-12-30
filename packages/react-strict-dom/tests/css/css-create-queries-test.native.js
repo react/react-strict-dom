@@ -142,6 +142,46 @@ describe('css.create(): @media', () => {
     });
   });
 
+  describe('media types', () => {
+    test.each([
+      ['@media screen', true],
+      ['@media screen and (min-width: 400px)', true],
+      ['@media print, screen and (min-width: 400px)', true],
+      ['@media not screen and (min-width: 4000px)', true],
+      ['@media screen and (min-width: 4000px)', false],
+      ['@media print', false]
+    ])('%s', (query, matches) => {
+      const styles = css.create({
+        root: { opacity: { default: 1, [query]: 0.5 } }
+      });
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.root} />);
+      });
+      expect(root.toJSON().props.style.opacity).toBe(matches ? 0.5 : 1);
+    });
+  });
+
+  describe('multiple queries match', () => {
+    const wide = '@media (min-width: 400px)';
+    const dark = '@media (prefers-color-scheme: dark)';
+
+    test.each([
+      [wide, dark],
+      [dark, wide]
+    ])('last query wins: %s, %s', (first, last) => {
+      ReactNative.useColorScheme.mockReturnValue('dark');
+      const styles = css.create({
+        root: { opacity: { default: 1, [first]: 0.2, [last]: 0.5 } }
+      });
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.root} />);
+      });
+      expect(root.toJSON().props.style.opacity).toBe(0.5);
+    });
+  });
+
   describe('query does not match', () => {
     test('(max-height: 400px)', () => {
       ReactNative.useWindowDimensions.mockReturnValue({ height: 500 });

@@ -67,8 +67,8 @@ function matchQuery(mediaQuery, values) {
     const typeMatch = query.type === 'all' || values.type === query.type;
 
     // Quit early when `type` doesn't match, but take "not" into account.
-    if ((typeMatch && inverse) || !(typeMatch || inverse)) {
-      return false;
+    if (!typeMatch) {
+      return inverse;
     }
 
     const expressionsMatch = query.expressions.every(function (expression) {
@@ -136,7 +136,7 @@ function matchQuery(mediaQuery, values) {
       }
     });
 
-    return (expressionsMatch && !inverse) || (!expressionsMatch && inverse);
+    return expressionsMatch !== inverse;
   });
 }
 
