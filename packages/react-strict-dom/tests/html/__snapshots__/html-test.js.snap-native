@@ -218,6 +218,7 @@ exports[`<html.*> "article" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -337,6 +338,7 @@ exports[`<html.*> "aside" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -808,6 +810,7 @@ exports[`<html.*> "blockquote" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -1066,6 +1069,7 @@ exports[`<html.*> "button" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -1427,6 +1431,7 @@ exports[`<html.*> "div" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -1666,6 +1671,7 @@ exports[`<html.*> "fieldset" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -1785,6 +1791,7 @@ exports[`<html.*> "footer" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -1904,6 +1911,7 @@ exports[`<html.*> "form" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -2787,6 +2795,7 @@ exports[`<html.*> "header" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -2913,6 +2922,7 @@ exports[`<html.*> "hr" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -3830,6 +3840,7 @@ exports[`<html.*> "main" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -4073,6 +4084,7 @@ exports[`<html.*> "nav" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -4194,6 +4206,7 @@ exports[`<html.*> "ol" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -4327,6 +4340,7 @@ exports[`<html.*> "optgroup" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -4931,6 +4945,7 @@ exports[`<html.*> "section" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -5062,6 +5077,7 @@ exports[`<html.*> "select" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
@@ -5930,6 +5946,7 @@ exports[`<html.*> "ul" supports global attributes 1`] = `
   <Text
     style={
       {
+        "overflow": "visible",
         "writingDirection": "ltr",
       }
     }
