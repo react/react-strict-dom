@@ -30,6 +30,7 @@ function reactStrictPreset(_, options = {}) {
         debug: opts.debug,
         dev: opts.dev,
         importSources: [{ from: 'react-strict-dom', as: 'css' }],
+        propertyValidationMode: 'throw',
         runtimeInjection: false,
         styleResolution: 'property-specificity',
         sxPropName: false,

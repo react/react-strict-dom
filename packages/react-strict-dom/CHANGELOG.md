@@ -8,6 +8,7 @@
 
 ### Fixes
 
+* [Web] Unsupported CSS shorthands, such as `border`, `background`, and `animation`, fail the build again instead of being silently removed.
 * [Native] Call inherited host node methods, such as `focus` and `blur`, on the host node so imperative ref APIs work again.
 * [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
 
