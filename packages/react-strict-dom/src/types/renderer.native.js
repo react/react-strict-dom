@@ -155,3 +155,14 @@ export type {
   ReactNativeStyleValue,
   ReactNativeTransform
 };
+
+/**
+ * The global values that styles can depend on
+ */
+export type StyleEnvironment = Readonly<{
+  colorScheme: 'light' | 'dark',
+  fontScale: number,
+  prefersReducedMotion: boolean,
+  viewportHeight: number,
+  viewportWidth: number
+}>;

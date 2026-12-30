@@ -7,16 +7,23 @@
  * @flow strict-local
  */
 
+import type { PseudoStateSetter } from './usePseudoStates';
+import type { StyleEnvironment } from '../../types/renderer.native';
 import type { Transition } from './useStyleTransition';
 
 import * as React from 'react';
 
+import { StyleEnvironmentListener } from './StyleEnvironment';
 import { StyleTransitionEffect } from './useStyleTransition';
 
 // The result of an effect only depends on its props
+const EnvironmentListener = React.memo(StyleEnvironmentListener);
 const TransitionEffect = React.memo(StyleTransitionEffect);
 
 export type StyleEffects = Readonly<{
+  // The environment, if the styles depend on it
+  environment: ?StyleEnvironment,
+  setState: PseudoStateSetter,
   // The current transition, if there has been one
   transition: ?Transition
 }>;
@@ -34,10 +41,13 @@ export function renderWithStyleEffects(
   if (styleEffects == null) {
     return element;
   }
-  const { transition } = styleEffects;
+  const { environment, setState, transition } = styleEffects;
   return (
     <>
       {element}
+      {environment != null ? (
+        <EnvironmentListener environment={environment} setState={setState} />
+      ) : null}
       {transition != null ? <TransitionEffect transition={transition} /> : null}
     </>
   );

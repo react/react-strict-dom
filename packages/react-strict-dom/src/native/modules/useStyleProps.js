@@ -11,15 +11,16 @@ import type { CustomProperties, Style } from '../../types/styles';
 import type {
   ReactNativeProps,
   ReactNativeStyle,
-  ReactNativeStyleValue
+  ReactNativeStyleValue,
+  StyleEnvironment
 } from '../../types/renderer.native';
 import type { StyleEffects } from './renderWithStyleEffects';
 
 import * as css from '../css';
 
+import { getStyleEnvironment } from './StyleEnvironment';
 import { useInheritedStyles } from './ContextInheritedStyles';
 import { usePseudoStates } from './usePseudoStates';
-import { useStyleEnvironment } from './useStyleEnvironment';
 import {
   getTransitionProperties,
   useStyleTransition
@@ -120,34 +121,31 @@ export function useStyleProps(
     writingDirection: dir
   } = options;
 
-  const {
-    colorScheme,
-    fontScale,
-    prefersReducedMotion,
-    viewportHeight,
-    viewportWidth
-  } = useStyleEnvironment();
   const { scale: viewportScale } = useViewportScale();
   const inheritedStyles = useInheritedStyles();
-  const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
+  const { active, focus, hover, handlers, setState } =
+    usePseudoStates(flatStyle);
+
+  // Track if any of the styles depend on the environment
+  let environment: ?StyleEnvironment = null;
+  const getEnvironment = () => {
+    environment = getStyleEnvironment();
+    return environment;
+  };
 
   // Get the computed style props
   const styleProps = css.props.call(
     {
       active,
-      colorScheme,
       customProperties: customProperties ?? emptyObject,
       focus,
-      fontScale,
+      getEnvironment,
       hover,
       inheritedFontSize:
         typeof inheritedStyles.fontSize === 'number'
           ? inheritedStyles.fontSize
           : undefined,
-      prefersReducedMotion,
-      viewportHeight,
-      viewportScale,
-      viewportWidth
+      viewportScale
     },
     flatStyle
   );
@@ -190,7 +188,10 @@ export function useStyleProps(
   return {
     nativeProps: styleProps,
     inheritableStyle,
-    styleEffects: transition != null ? { transition } : null
+    styleEffects:
+      environment != null || transition != null
+        ? { environment, setState, transition }
+        : null
   };
 }
 

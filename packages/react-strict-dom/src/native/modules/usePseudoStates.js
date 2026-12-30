@@ -28,7 +28,8 @@ type Interaction = {
   active: boolean,
   focus: boolean,
   hover: boolean,
-  handlers: ?InteractionHandlers
+  handlers: ?InteractionHandlers,
+  setState: PseudoStateSetter
 };
 
 type PseudoState = Readonly<{
@@ -37,6 +38,10 @@ type PseudoState = Readonly<{
   mouseHover: boolean,
   pointerHover: boolean
 }>;
+
+export type PseudoStateSetter = (
+  nextState: (state: PseudoState) => PseudoState
+) => void;
 
 const initialState: PseudoState = {
   active: false,
@@ -109,6 +114,7 @@ export function usePseudoStates(style: Style): Interaction {
     active: state.active,
     focus: state.focus,
     hover: state.mouseHover || state.pointerHover,
-    handlers
+    handlers,
+    setState
   };
 }

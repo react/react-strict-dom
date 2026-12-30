@@ -9,6 +9,7 @@
 
 import type { ReactNativeProps } from '../../types/renderer.native';
 import type { ReactNativeStyle } from '../../types/renderer.native';
+import type { StyleEnvironment } from '../../types/renderer.native';
 import type { CustomProperties } from '../../types/styles';
 import type { MutableCustomProperties } from '../../types/styles';
 import type { IStyleX } from '../../types/styles';
@@ -119,17 +120,14 @@ export const positionTry: (PositionTry) => string = _positionTry as $FlowFixMe;
 
 type ResolveStyleOptions = Readonly<{
   active?: ?boolean,
-  colorScheme: ?('light' | 'dark'),
   customProperties: CustomProperties,
   focus?: ?boolean,
-  fontScale: number | void,
   fontSize?: ?number,
+  // Only call this if a style depends on the environment
+  getEnvironment: () => StyleEnvironment,
   hover?: ?boolean,
   inheritedFontSize: ?number,
-  prefersReducedMotion: boolean,
-  viewportHeight: number,
   viewportScale: number | void,
-  viewportWidth: number,
   writingDirection?: ?'ltr' | 'rtl'
 }>;
 
@@ -156,13 +154,11 @@ function resolveStyle(
     active,
     focus,
     fontSize: _fontSize,
+    getEnvironment,
     hover,
     inheritedFontSize,
-    viewportHeight,
-    viewportScale = 1,
-    viewportWidth
+    viewportScale = 1
   } = options;
-  const colorScheme = options.colorScheme || 'light';
   const customProperties = options.customProperties || __customProperties;
 
   const result: { [string]: unknown } = {};
@@ -188,18 +184,17 @@ function resolveStyle(
 
     // Resolve length units
     if (styleValue instanceof CSSLengthUnitValue) {
-      const fontScale = isScaledByReactNative(propName) ? 1 : options.fontScale;
+      const isFontScaled = !isScaledByReactNative(propName);
       const fontSize =
         flatStyle.fontSize != null ? flatStyle.fontSize : _fontSize;
       // If fontSize is being resolved, or there is no fontSize for this style,
       // we use the inherited fontSize.
       if (propName === 'fontSize' || fontSize == null) {
         result[propName] = styleValue.resolvePixelValue({
-          fontScale,
+          getEnvironment,
           inheritedFontSize: inheritedFontSize,
-          viewportHeight,
-          viewportScale,
-          viewportWidth
+          isFontScaled,
+          viewportScale
         });
         continue;
       }
@@ -208,11 +203,10 @@ function resolveStyle(
         // used as the "inherited" value to resolve other lengths correctly.
         if (typeof fontSize === 'number') {
           result[propName] = styleValue.resolvePixelValue({
-            fontScale,
+            getEnvironment,
             inheritedFontSize: fontSize,
-            viewportHeight,
-            viewportScale,
-            viewportWidth
+            isFontScaled,
+            viewportScale
           });
         } else {
           stylesToReprocess[propName] = styleValue;
@@ -250,7 +244,10 @@ function resolveStyle(
       if (Object.hasOwn(styleValue, ':active') && active === true) {
         activeVariant = ':active';
       }
-      if (Object.hasOwn(styleValue, mqDark) && colorScheme === 'dark') {
+      if (
+        Object.hasOwn(styleValue, mqDark) &&
+        getEnvironment().colorScheme === 'dark'
+      ) {
         activeVariant = mqDark;
       }
       // Just picks the last MQ in order that matches.

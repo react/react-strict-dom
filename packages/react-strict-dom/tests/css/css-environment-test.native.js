@@ -133,14 +133,67 @@ describe('css.create(): environment changes', () => {
     ]);
   });
 
+  test('updates elements that start to depend on the environment', () => {
+    const styles = css.create({
+      static: { width: 10 },
+      viewport: { width: '10vw' }
+    });
+    const onUnmount = jest.fn();
+    function Child() {
+      React.useEffect(() => onUnmount, []);
+      return null;
+    }
+    const render = (style) => (
+      <html.div style={style}>
+        <Child />
+      </html.div>
+    );
+    let root;
+    act(() => {
+      root = create(render(styles.static));
+    });
+    act(() => setWindow({ width: 1000 }));
+    act(() => root.update(render(styles.viewport)));
+    expect(root.toJSON().props.style.width).toBe(100);
+    act(() => setWindow({ width: 500 }));
+    expect(root.toJSON().props.style.width).toBe(50);
+    act(() => root.update(render(styles.static)));
+    expect(root.toJSON().props.style.width).toBe(10);
+    expect(onUnmount).not.toHaveBeenCalled();
+  });
+
+  test('only renders elements that depend on the environment', () => {
+    const styles = css.create({
+      static: { fontSize: '2em', width: '10px' },
+      viewport: { width: '10vw' }
+    });
+    const onRender = jest.fn();
+    act(() => {
+      create(
+        <>
+          <React.Profiler id="static" onRender={onRender}>
+            <html.div style={styles.static}>text</html.div>
+          </React.Profiler>
+          <React.Profiler id="viewport" onRender={onRender}>
+            <html.div style={styles.viewport} />
+          </React.Profiler>
+        </>
+      );
+    });
+    onRender.mockClear();
+    act(() => setWindow({ width: 1000 }));
+    expect(onRender.mock.calls.map(([id]) => id)).toEqual(['viewport']);
+  });
+
   test('shares subscriptions between elements', () => {
+    const styles = createStyles();
     const { AccessibilityInfo, Appearance, Dimensions } = ReactNative;
     AccessibilityInfo.addEventListener.mockClear();
     act(() => {
       create(
-        <html.div>
-          <html.span>text</html.span>
-          <html.img />
+        <html.div style={styles.root}>
+          <html.span style={styles.root}>text</html.span>
+          <html.img style={styles.root} />
         </html.div>
       );
     });

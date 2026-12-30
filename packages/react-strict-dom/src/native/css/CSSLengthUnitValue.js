@@ -7,6 +7,8 @@
  * @flow strict
  */
 
+import type { StyleEnvironment } from '../../types/renderer.native';
+
 import { warnMsg } from '../../shared/logUtils';
 
 type CSSLengthUnitType = 'em' | 'px' | 'rem' | 'vh' | 'vmax' | 'vmin' | 'vw';
@@ -26,12 +28,13 @@ const LENGTH_REGEX = new RegExp(
 );
 
 type ResolvePixelValueOptions = Readonly<{
-  fontScale: number | void,
+  getEnvironment: () => StyleEnvironment,
   inheritedFontSize: ?number,
-  viewportHeight: number,
-  viewportScale: number,
-  viewportWidth: number
+  isFontScaled: boolean,
+  viewportScale: number
 }>;
+
+const noFontScale = { fontScale: 1 };
 
 const memoizedValues = new Map<string, CSSLengthUnitValue | null>();
 
@@ -73,17 +76,17 @@ export class CSSLengthUnitValue {
 
   resolvePixelValue(options: ResolvePixelValueOptions): number {
     const {
-      fontScale = 1,
+      getEnvironment,
       inheritedFontSize,
-      viewportHeight,
-      viewportScale = 1,
-      viewportWidth
+      isFontScaled,
+      viewportScale = 1
     } = options;
     const unit = this.unit;
     const value = this.value;
     const valuePercent = value / 100;
     switch (unit) {
       case 'em': {
+        const { fontScale = 1 } = isFontScaled ? getEnvironment() : noFontScale;
         const fontSize = inheritedFontSize ?? 16 * viewportScale;
         return fontScale * fontSize * value;
       }
@@ -91,18 +94,23 @@ export class CSSLengthUnitValue {
         return value * viewportScale;
       }
       case 'rem': {
+        const { fontScale = 1 } = isFontScaled ? getEnvironment() : noFontScale;
         return fontScale * 16 * value * viewportScale;
       }
       case 'vh': {
+        const { viewportHeight } = getEnvironment();
         return viewportHeight * valuePercent;
       }
       case 'vmin': {
+        const { viewportHeight, viewportWidth } = getEnvironment();
         return Math.min(viewportWidth, viewportHeight) * valuePercent;
       }
       case 'vmax': {
+        const { viewportHeight, viewportWidth } = getEnvironment();
         return Math.max(viewportWidth, viewportHeight) * valuePercent;
       }
       case 'vw': {
+        const { viewportWidth } = getEnvironment();
         return viewportWidth * valuePercent;
       }
       default: {

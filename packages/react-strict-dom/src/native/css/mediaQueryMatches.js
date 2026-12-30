@@ -7,15 +7,14 @@
  * @flow strict
  */
 
+import type { StyleEnvironment } from '../../types/renderer.native';
+
 import { mediaQuery } from '../modules/mediaQuery';
 
 const MEDIA = '@media';
 
 export type MediaQueryContext = Readonly<{
-  colorScheme: ?('light' | 'dark'),
-  prefersReducedMotion: boolean,
-  viewportHeight: number,
-  viewportWidth: number,
+  getEnvironment: () => StyleEnvironment,
   ...
 }>;
 
@@ -28,7 +27,7 @@ export function mediaQueryMatches(
     prefersReducedMotion,
     viewportHeight: height,
     viewportWidth: width
-  } = context;
+  } = context.getEnvironment();
   const q = query.split(MEDIA)[1];
   try {
     return mediaQuery.match(q, {
@@ -36,7 +35,7 @@ export function mediaQueryMatches(
       height,
       orientation: width > height ? 'landscape' : 'portrait',
       'aspect-ratio': width / height,
-      'prefers-color-scheme': colorScheme ?? 'light',
+      'prefers-color-scheme': colorScheme,
       'prefers-reduced-motion': prefersReducedMotion
         ? 'reduce'
         : 'no-preference'
