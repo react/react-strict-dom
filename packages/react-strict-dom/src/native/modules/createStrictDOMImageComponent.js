@@ -26,7 +26,7 @@ import * as css from '../css';
 function applyImageProps(
   nativeProps: ReactNativeProps,
   props: StrictReactDOMImageProps,
-  elementRef: CallbackRef<HostInstance>
+  elementRef: ?CallbackRef<HostInstance>
 ): void {
   const {
     alt,
@@ -89,7 +89,9 @@ function applyImageProps(
   // behavior, so disable it. CSS transitions can still animate opacity.
   nativeProps.fadeDuration = 0;
 
-  nativeProps.ref = elementRef;
+  if (elementRef != null) {
+    nativeProps.ref = elementRef;
+  }
 }
 
 export function createStrictDOMImageComponent<

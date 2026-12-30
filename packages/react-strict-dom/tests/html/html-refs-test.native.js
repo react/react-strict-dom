@@ -195,6 +195,78 @@ describe('<html.*> refs', () => {
     });
   });
 
+  describe('attaching refs', () => {
+    const options = { createNodeMock: () => buildHostNodeMock() };
+    let root;
+
+    const render = (element) => {
+      act(() => {
+        if (root == null) {
+          root = create(element, options);
+        } else {
+          root.update(element);
+        }
+      });
+    };
+
+    afterEach(() => {
+      root = null;
+    });
+
+    test('ref object', () => {
+      const ref = React.createRef();
+      render(<html.div ref={ref} />);
+      expect(ref.current.nodeName).toBe('DIV');
+      act(() => {
+        root.unmount();
+      });
+      expect(ref.current).toBe(null);
+    });
+
+    test('ref callback', () => {
+      const ref = jest.fn();
+      render(<html.div ref={ref} />);
+      expect(ref).toHaveBeenCalledTimes(1);
+      expect(ref.mock.lastCall[0].nodeName).toBe('DIV');
+      // Not called again if it hasn't changed
+      render(<html.div ref={ref} />);
+      expect(ref).toHaveBeenCalledTimes(1);
+      act(() => {
+        root.unmount();
+      });
+      expect(ref).toHaveBeenCalledTimes(2);
+      expect(ref.mock.lastCall[0]).toBe(null);
+    });
+
+    test('ref callback with cleanup', () => {
+      const cleanup = jest.fn();
+      const ref = jest.fn(() => cleanup);
+      render(<html.input ref={ref} />);
+      expect(ref).toHaveBeenCalledTimes(1);
+      expect(cleanup).not.toHaveBeenCalled();
+      act(() => {
+        root.unmount();
+      });
+      expect(ref).toHaveBeenCalledTimes(1);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+    });
+
+    test('changing the ref', () => {
+      const refA = React.createRef();
+      const cleanupB = jest.fn();
+      const refB = jest.fn(() => cleanupB);
+      render(<html.span />);
+      render(<html.span ref={refA} />);
+      expect(refA.current.nodeName).toBe('SPAN');
+      render(<html.span ref={refB} />);
+      expect(refA.current).toBe(null);
+      expect(refB).toHaveBeenCalledTimes(1);
+      render(<html.span />);
+      expect(refB).toHaveBeenCalledTimes(1);
+      expect(cleanupB).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('DOM node shape', () => {
     test('nodeName returns uppercase tag for html.div', () => {
       function createNodeMock() {
