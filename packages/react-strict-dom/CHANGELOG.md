@@ -16,6 +16,8 @@
   * Pseudo-classes nested in a pseudo-element now apply to the element, e.g., `:focus::placeholder`.
 * [Native] Call inherited host node methods, such as `focus` and `blur`, on the host node so imperative ref APIs work again.
 * [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
+* [Native] When several media queries match, `prefers-color-scheme: dark` now wins if it is last, as on web.
+* [Native] `@media screen` queries now match, and `@media not` inverts the whole query.
 
 ### Internal
 

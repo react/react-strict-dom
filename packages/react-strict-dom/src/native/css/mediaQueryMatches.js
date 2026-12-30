@@ -32,6 +32,7 @@ export function mediaQueryMatches(
   const q = query.split(MEDIA)[1];
   try {
     return mediaQuery.match(q, {
+      type: 'screen',
       width,
       height,
       orientation: width > height ? 'landscape' : 'portrait',
