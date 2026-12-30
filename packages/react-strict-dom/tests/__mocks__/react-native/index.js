@@ -49,6 +49,36 @@ export const Animated = {
   })
 };
 
+const appearanceListeners = new Set();
+let colorScheme = 'light';
+
+export const Appearance = {
+  addChangeListener: jest.fn((listener) => {
+    appearanceListeners.add(listener);
+    return { remove: () => appearanceListeners.delete(listener) };
+  }),
+  getColorScheme: jest.fn(() => colorScheme),
+  setColorScheme(nextColorScheme) {
+    colorScheme = nextColorScheme;
+    appearanceListeners.forEach((listener) => listener({ colorScheme }));
+  }
+};
+
+const dimensionsListeners = new Set();
+let windowDimensions = { fontScale: 1, height: 1000, scale: 1, width: 2000 };
+
+export const Dimensions = {
+  addEventListener: jest.fn((type, listener) => {
+    dimensionsListeners.add(listener);
+    return { remove: () => dimensionsListeners.delete(listener) };
+  }),
+  get: jest.fn(() => windowDimensions),
+  set({ window }) {
+    windowDimensions = window;
+    dimensionsListeners.forEach((listener) => listener({ window }));
+  }
+};
+
 export const Easing = {
   linear: jest.fn(),
   ease: jest.fn(),
@@ -114,8 +144,4 @@ export const unstable_NativeView = 'ViewNativeComponent';
 
 export const unstable_TextAncestorContext = 'TextAncestorContext';
 
-export const useColorScheme = jest.fn().mockReturnValue('light');
-
-export const useWindowDimensions = jest
-  .fn()
-  .mockReturnValue({ fontScale: 1, height: 1000, scale: 1, width: 2000 });
+export const useWindowDimensions = jest.fn(() => windowDimensions);

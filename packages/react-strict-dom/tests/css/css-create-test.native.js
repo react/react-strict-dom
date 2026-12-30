@@ -2173,17 +2173,23 @@ describe('css.create()', () => {
 
     describe('fontScale', () => {
       const ReactNative = require('../../src/native/react-native');
-      const windowDimensions = ReactNative.useWindowDimensions();
+      const windowDimensions = ReactNative.Dimensions.get('window');
       const platform = ReactNative.Platform.OS;
 
       beforeEach(() => {
-        ReactNative.useWindowDimensions.mockReturnValue({
-          ...windowDimensions,
-          fontScale: 2
+        act(() => {
+          ReactNative.Dimensions.set({
+            window: {
+              ...windowDimensions,
+              fontScale: 2
+            }
+          });
         });
       });
       afterEach(() => {
-        ReactNative.useWindowDimensions.mockReturnValue(windowDimensions);
+        act(() => {
+          ReactNative.Dimensions.set({ window: windowDimensions });
+        });
         ReactNative.Platform.OS = platform;
       });
 

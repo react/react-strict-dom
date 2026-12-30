@@ -44,6 +44,25 @@ export const Animated = {
   }
 };
 
+export const Appearance = {
+  addChangeListener: () => ({
+    remove: () => {}
+  }),
+  getColorScheme: () => 'light'
+};
+
+export const Dimensions = {
+  addEventListener: () => ({
+    remove: () => {}
+  }),
+  get: () => ({
+    fontScale: 1,
+    height: 1000,
+    scale: 1,
+    width: 2000
+  })
+};
+
 export const Easing = {
   linear: () => {},
   ease: () => {},
@@ -108,8 +127,6 @@ export const unstable_TextAncestorContext = 'TextAncestorContext';
 export const View = 'View';
 
 export const experimental_LayoutConformance = 'LayoutConformance';
-
-export const useColorScheme = () => 'light';
 
 export const useWindowDimensions = () => ({
   fontScale: 1,

@@ -15,11 +15,10 @@ import type {
 } from '../../types/renderer.native';
 
 import * as css from '../css';
-import * as ReactNative from '../react-native';
 
 import { useInheritedStyles } from './ContextInheritedStyles';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 import { usePseudoStates } from './usePseudoStates';
+import { useStyleEnvironment } from './useStyleEnvironment';
 import {
   getTransitionProperties,
   useStyleTransition
@@ -112,8 +111,13 @@ export function useStyleProps(
     writingDirection: dir
   } = options;
 
-  const { fontScale, height, width } = ReactNative.useWindowDimensions();
-  const colorScheme = ReactNative.useColorScheme();
+  const {
+    colorScheme,
+    fontScale,
+    prefersReducedMotion,
+    viewportHeight,
+    viewportWidth
+  } = useStyleEnvironment();
   const { scale: viewportScale } = useViewportScale();
 
   // These values are already computed
@@ -139,13 +143,12 @@ export function useStyleProps(
   } = useInheritedStyles();
 
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   // Get the computed style props
   const styleProps = css.props.call(
     {
       active,
-      colorScheme: colorScheme === 'unspecified' ? 'light' : colorScheme,
+      colorScheme,
       customProperties: customProperties ?? emptyObject,
       focus,
       fontScale,
@@ -153,9 +156,9 @@ export function useStyleProps(
       inheritedFontSize:
         typeof inheritedFontSize === 'number' ? inheritedFontSize : undefined,
       prefersReducedMotion,
-      viewportHeight: height,
+      viewportHeight,
       viewportScale,
-      viewportWidth: width
+      viewportWidth
     },
     flatStyle
   );
