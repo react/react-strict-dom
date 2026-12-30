@@ -6,6 +6,10 @@
 
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 
+### New features
+
+* [Native] `textDecorationColor` and `textDecorationStyle` work on Android.
+
 ### Fixes
 
 * [Web] Unsupported CSS shorthands, such as `border`, `background`, and `animation`, fail the build again instead of being silently removed.
@@ -18,6 +22,7 @@
 * [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
 * [Native] When several media queries match, `prefers-color-scheme: dark` now wins if it is last, as on web.
 * [Native] `@media screen` queries now match, and `@media not` inverts the whole query.
+* [Native] `textAlign` values `start` and `end` follow the layout direction in Android text inputs.
 * [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
 * [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
 
