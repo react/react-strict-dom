@@ -6,16 +6,21 @@
   "license": "MIT",
   "scripts": {
     "compare": "node compare.js",
-    "perf": "NODE_ENV=production rollup --config ./perf/rollup.config.mjs && node --jitless perf/run.js",
+    "memory": "node render/build.js && node --jitless --expose-gc --min-semi-space-size=128 --max-semi-space-size=128 memory/run.js",
+    "perf": "node render/build.js && node --jitless perf/run.js",
     "size": "node size/run.js"
   },
   "dependencies": {
-    "@rollup/plugin-alias": "^5.1.0",
-    "@rollup/plugin-node-resolve": "^15.2.3",
-    "@rollup/plugin-replace": "^5.0.7",
-    "benchmark": "^2.1.4",
+    "@babel/preset-env": "^7.27.2",
+    "@babel/preset-react": "^7.27.1",
+    "@react-native/babel-preset": "0.88.2",
+    "@react-native/metro-config": "0.88.2",
     "brotli-size": "^4.0.0",
-    "rollup": "^4.22.4",
+    "metro": "^0.87.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-strict-dom": "0.0.55",
     "terser": "^5.51.4",
     "yargs": "17.7.2"
   },

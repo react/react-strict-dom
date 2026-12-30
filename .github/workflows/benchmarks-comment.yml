@@ -26,8 +26,12 @@ jobs:
             description: 'Comparison of minified (terser) and compressed (brotli) size results, measured in bytes. Smaller is better.'
           - artifact: benchmarks-perf
             marker: '<!-- workflow-benchmarks-perf-data -->'
-            heading: 'workflow: benchmarks/perf (native)'
-            description: 'Comparison of performance test results, measured in operations per second. Larger is better.'
+            heading: 'workflow: benchmarks/perf'
+            description: 'The number of times per second that each test can run. Larger is better.'
+          - artifact: benchmarks-memory
+            marker: '<!-- workflow-benchmarks-memory-data -->'
+            heading: 'workflow: benchmarks/memory'
+            description: 'The memory (in bytes) retained and allocated when each element or screen mounts, and the number of native nodes created or updated. Smaller is better.'
     steps:
     - name: 'Download artifact'
       uses: actions/download-artifact@v5
