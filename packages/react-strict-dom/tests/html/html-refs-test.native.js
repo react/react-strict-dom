@@ -129,6 +129,58 @@ describe('<html.*> refs', () => {
       expect(receivers.blur).toBe(hostNode);
     });
 
+    test('strict refs passed to host node methods are unwrapped', () => {
+      const received = [];
+      const prototype = {
+        contains(otherNode) {
+          return otherNode === this || otherNode?.parentNode === this;
+        },
+        measureLayout(...args) {
+          received.push(...args);
+        }
+      };
+      const hostNodes = {};
+      function createNodeMock(element) {
+        const id = element.props.nativeID;
+        hostNodes[id] = Object.assign(
+          Object.create(prototype),
+          buildHostNodeMock()
+        );
+        return hostNodes[id];
+      }
+      const parentRef = React.createRef();
+      const childRef = React.createRef();
+      act(() => {
+        create(
+          <html.div id="parent" ref={parentRef}>
+            <html.div id="child" ref={childRef} />
+          </html.div>,
+          { createNodeMock }
+        );
+      });
+      const parent = parentRef.current;
+      const child = childRef.current;
+      hostNodes.child.parentNode = hostNodes.parent;
+
+      expect(parent).not.toBe(hostNodes.parent);
+      expect(parent.contains(parent)).toBe(true);
+      expect(parent.contains(hostNodes.parent)).toBe(true);
+      expect(parent.contains(child)).toBe(true);
+      expect(child.contains(parent)).toBe(false);
+
+      const onSuccess = () => {};
+      const derived = Object.create(hostNodes.parent);
+      const bare = Object.create(null);
+      child.measureLayout(parent, onSuccess, undefined, null, derived, bare);
+      expect(received).toHaveLength(6);
+      expect(received[0]).toBe(hostNodes.parent);
+      expect(received[1]).toBe(onSuccess);
+      expect(received[2]).toBe(undefined);
+      expect(received[3]).toBe(null);
+      expect(received[4]).toBe(derived);
+      expect(received[5]).toBe(bare);
+    });
+
     test('input ref does not throw when host node is null', () => {
       act(() => {
         create(
