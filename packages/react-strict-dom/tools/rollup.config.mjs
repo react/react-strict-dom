@@ -40,8 +40,6 @@ const sharedPlugins = [
   babelPlugin,
   ossLicensePlugin(),
   resolve(),
-  // commonjs packages: postcss-value-parser, styleq
-  commonjs({ strictRequires: 'auto' }),
 ];
 
 /**
@@ -93,7 +91,11 @@ const nativeConfigs = [
       file: path.join(__dirname, '../dist/native/index.js'),
       format: 'es'
     },
-    plugins: [...sharedPlugins]
+    plugins: [
+      ...sharedPlugins,
+      // commonjs packages: postcss-value-parser
+      commonjs({ strictRequires: 'auto' })
+    ]
   }
 ];
 

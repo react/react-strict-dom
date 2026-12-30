@@ -9,24 +9,14 @@
 
 'use strict';
 
+import type { InlineStyle, Styles } from 'styleq';
+
 import { styleq } from 'styleq';
-
-type CompiledStyle = Readonly<{
-  $$css: true,
-  [key: string]: string
-}>;
-
-type InlineStyle = Readonly<{
-  $$css?: void,
-  [key: string]: string
-}>;
-
-type StylesArray<out T> = T | ReadonlyArray<StylesArray<T>>;
 
 type Props = Readonly<{
   className?: string,
   'data-style-src'?: string,
-  style?: Readonly<{ [key: string]: string | number | null | void }>
+  style?: InlineStyle
 }>;
 
 const optimizedStyleq = styleq.factory({
@@ -37,26 +27,16 @@ const optimizedStyleq = styleq.factory({
   disableMix: true
 });
 
-export function merge(
-  ...styles: ReadonlyArray<
-    StylesArray<
-      false | ?CompiledStyle | ?Readonly<[CompiledStyle, InlineStyle]>
-    >
-  >
-): Props {
+export function merge(...styles: ReadonlyArray<Styles>): Props {
   const [className, style, dataStyleSrc] = optimizedStyleq(styles);
-  const result: {
-    className?: string,
-    'data-style-src'?: string,
-    style?: Readonly<{ [string]: string | number | null | void }>
-  } = {};
-  if (className != null && className !== '') {
+  const result: { ...Props } = {};
+  if (className !== '') {
     result.className = className;
   }
-  if (style != null) {
+  if (style !== null) {
     result.style = style;
   }
-  if (dataStyleSrc != null && dataStyleSrc !== '') {
+  if (dataStyleSrc !== '') {
     // Deduplicate paths from debug string if present
     // <path>:<line-1>; <path>:<line-2> => <path>:<line-1>,<line-2>
     const chunks = dataStyleSrc.split(';');

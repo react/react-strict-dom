@@ -7,15 +7,13 @@
  * @flow strict
  */
 
+import type { CompiledStyle } from 'styleq';
 import type { StrictProps } from '../../types/StrictProps';
 
 import * as React from 'react';
 import { errorMsg } from '../../shared/logUtils';
 import { isPropAllowed } from '../../shared/isPropAllowed';
 import { merge } from '../css/merge';
-
-// Compiled-style shape for the debug-style object `stylex.create` doesn't generate.
-type DebugCompiledStyle = Readonly<{ $$css: true, [string]: string }>;
 
 // $FlowFixMe[unclear-type] precise typing would block the in-place `delete` of invalid keys.
 function validateStrictProps(props: any) {
@@ -32,7 +30,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
   TagName: string,
   defaultStyle: StrictProps['style']
 ): component(ref?: React.RefSetter<T>, ...P) {
-  const debugStyle: DebugCompiledStyle = {
+  const debugStyle: CompiledStyle = {
     $$css: true,
     'debug::name': `html-${TagName}`
   };
