@@ -400,4 +400,82 @@ describe('css.* themes', () => {
     expect(root.toJSON().props.style.backgroundColor).toBe('purple');
     expect(console.warn).not.toHaveBeenCalled();
   });
+
+  describe('css.types', () => {
+    test.each([
+      ['angle', '40deg'],
+      ['color', 'red'],
+      ['image', 'url(image.png)'],
+      ['integer', 4],
+      ['length', '1em'],
+      ['lengthPercentage', '50%'],
+      ['number', 4.4],
+      ['percentage', '50%'],
+      ['resolution', '96dpi'],
+      ['time', '1s'],
+      ['transformFunction', 'translateX(10px)'],
+      ['transformList', 'translateX(10px) rotate(40deg)'],
+      ['url', 'url(image.png)']
+    ])('%s returns the value', (type, value) => {
+      expect(css.types[type](value)).toBe(value);
+    });
+
+    test('numbers are converted to units', () => {
+      expect(css.types.length(10)).toBe('10px');
+      expect(css.types.lengthPercentage(10)).toBe('10px');
+      expect(css.types.percentage(0.5)).toBe('50%');
+      expect(
+        css.types.length({
+          default: 10,
+          '@media (min-width: 400px)': { default: 20 }
+        })
+      ).toEqual({
+        default: '10px',
+        '@media (min-width: 400px)': { default: '20px' }
+      });
+    });
+
+    test('resolves in css.defineVars and css.createTheme', () => {
+      const tokens = css.defineVars({
+        color: css.types.color({
+          default: 'blue',
+          '@media (prefers-color-scheme: dark)': 'green'
+        }),
+        lineHeight: css.types.length(20),
+        opacity: css.types.number(0.5),
+        width: css.types.percentage(0.5)
+      });
+      const theme = css.createTheme(tokens, {
+        color: css.types.color('red')
+      });
+      const styles = css.create({
+        root: {
+          color: tokens.color,
+          lineHeight: tokens.lineHeight,
+          opacity: tokens.opacity,
+          width: tokens.width
+        }
+      });
+      const render = (style) => {
+        let root;
+        act(() => {
+          root = create(<html.span style={style} />);
+        });
+        return root.toJSON().props.style;
+      };
+
+      expect(render(styles.root)).toMatchObject({
+        color: 'blue',
+        lineHeight: 20,
+        opacity: 0.5,
+        width: '50%'
+      });
+      expect(render([theme, styles.root]).color).toBe('red');
+
+      act(() => {
+        ReactNative.Appearance.setColorScheme('dark');
+      });
+      expect(render(styles.root).color).toBe('green');
+    });
+  });
 });
