@@ -41,7 +41,8 @@ const sharedPlugins = [
   babelPlugin,
   ossLicensePlugin(),
   resolve(),
-  commonjs() // commonjs packages: postcss-value-parser, styleq
+  // commonjs packages: postcss-value-parser, styleq
+  commonjs({ strictRequires: 'auto' })
 ];
 
 /**
