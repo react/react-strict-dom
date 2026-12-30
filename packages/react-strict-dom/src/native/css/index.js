@@ -13,6 +13,9 @@ import type { CustomProperties } from '../../types/styles';
 import type { MutableCustomProperties } from '../../types/styles';
 import type { IStyleX } from '../../types/styles';
 
+// $FlowFixMe[nonstrict-import]
+import * as ReactNative from '../react-native';
+
 import { CSSLengthUnitValue } from './CSSLengthUnitValue';
 import { CSSTransformValue } from './CSSTransformValue';
 import { CSSUnparsedValue } from './typed-om/CSSUnparsedValue';
@@ -135,6 +138,16 @@ type ResolveStyleOptions = Readonly<{
  */
 const mqDark = '@media (prefers-color-scheme: dark)';
 
+// React Native applies the font scale to these text styles itself.
+// It only scales letterSpacing on Android.
+function isScaledByReactNative(propName: string): boolean {
+  return (
+    propName === 'fontSize' ||
+    propName === 'lineHeight' ||
+    (propName === 'letterSpacing' && ReactNative.Platform.OS === 'android')
+  );
+}
+
 function resolveStyle(
   style: ReadonlyArray<?{ +[string]: unknown }> | { +[string]: unknown },
   options: ResolveStyleOptions
@@ -142,7 +155,6 @@ function resolveStyle(
   const {
     active,
     focus,
-    fontScale,
     fontSize: _fontSize,
     hover,
     inheritedFontSize,
@@ -176,6 +188,7 @@ function resolveStyle(
 
     // Resolve length units
     if (styleValue instanceof CSSLengthUnitValue) {
+      const fontScale = isScaledByReactNative(propName) ? 1 : options.fontScale;
       const fontSize =
         flatStyle.fontSize != null ? flatStyle.fontSize : _fontSize;
       // If fontSize is being resolved, or there is no fontSize for this style,
