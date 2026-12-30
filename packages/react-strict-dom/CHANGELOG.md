@@ -18,6 +18,8 @@
 * [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
 * [Native] When several media queries match, `prefers-color-scheme: dark` now wins if it is last, as on web.
 * [Native] `@media screen` queries now match, and `@media not` inverts the whole query.
+* [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
+* [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
 
 ### Internal
 

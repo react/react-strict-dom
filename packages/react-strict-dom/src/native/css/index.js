@@ -374,16 +374,6 @@ export function props(
     } else if (styleProp === 'borderInlineStartWidth') {
       nextStyle.borderStartWidth = styleValue;
     }
-    // borderRadius
-    else if (styleProp === 'borderStartStartRadius') {
-      nextStyle.borderTopStartRadius = styleValue;
-    } else if (styleProp === 'borderEndStartRadius') {
-      nextStyle.borderBottomStartRadius = styleValue;
-    } else if (styleProp === 'borderStartEndRadius') {
-      nextStyle.borderTopEndRadius = styleValue;
-    } else if (styleProp === 'borderEndEndRadius') {
-      nextStyle.borderBottomEndRadius = styleValue;
-    }
     // borderStyle:"none" polyfill
     else if (styleProp === 'borderStyle' && styleValue === 'none') {
       nextStyle.borderWidth = 0;
@@ -398,46 +388,9 @@ export function props(
         nativeProps.cursorColor = styleValue;
       }
     }
-    // inset
-    else if (styleProp === 'inset') {
-      nextStyle.top ??= styleValue;
-      nextStyle.start ??= styleValue;
-      nextStyle.end ??= styleValue;
-      nextStyle.bottom ??= styleValue;
-    } else if (styleProp === 'insetBlock') {
-      nextStyle.top ??= styleValue;
-      nextStyle.bottom ??= styleValue;
-    } else if (styleProp === 'insetBlockEnd') {
-      nextStyle.bottom = flatStyle.bottom ?? styleValue;
-    } else if (styleProp === 'insetBlockStart') {
-      nextStyle.top = flatStyle.top ?? styleValue;
-    } else if (styleProp === 'insetInline') {
-      nextStyle.end ??= styleValue;
-      nextStyle.start ??= styleValue;
-    } else if (styleProp === 'insetInlineEnd') {
-      nextStyle.end = flatStyle.end ?? styleValue;
-    } else if (styleProp === 'insetInlineStart') {
-      nextStyle.start = flatStyle.start ?? styleValue;
-    }
     // lineClamp polyfill
     else if (styleProp === 'lineClamp') {
       nativeProps.numberOfLines = styleValue;
-    }
-    // marginBlock
-    else if (styleProp === 'marginBlock') {
-      nextStyle.marginVertical = styleValue;
-    } else if (styleProp === 'marginBlockStart') {
-      nextStyle.marginTop ??= styleValue;
-    } else if (styleProp === 'marginBlockEnd') {
-      nextStyle.marginBottom ??= styleValue;
-    }
-    // marginInline
-    else if (styleProp === 'marginInline') {
-      nextStyle.marginHorizontal = styleValue;
-    } else if (styleProp === 'marginInlineStart') {
-      nextStyle.marginStart = styleValue;
-    } else if (styleProp === 'marginInlineEnd') {
-      nextStyle.marginEnd = styleValue;
     }
     // outlineStyle:"none" polyfill
     else if (styleProp === 'outlineStyle' && styleValue === 'none') {
@@ -446,6 +399,7 @@ export function props(
       nextStyle.outlineWidth ??= styleValue;
     }
     // paddingBlock
+    // Android text inputs use their default padding if given the logical styles.
     else if (styleProp === 'paddingBlock') {
       nextStyle.paddingVertical = styleValue;
     } else if (styleProp === 'paddingBlockStart') {
