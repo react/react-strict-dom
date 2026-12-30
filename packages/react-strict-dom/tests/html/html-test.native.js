@@ -474,6 +474,17 @@ describe('<html.*> (native polyfills)', () => {
         expect(getAccessible(<html.div role="heading" />)).toBe(true);
         expect(getAccessible(<html.div role="img" />)).toBe(true);
         expect(getAccessible(<html.div role="switch" />)).toBe(true);
+        // roles that can contain interactive elements must only contain text
+        expect(getAccessible(<html.div role="heading">text</html.div>)).toBe(
+          true
+        );
+        expect(
+          getAccessible(
+            <html.div role="heading">
+              <html.button>text</html.button>
+            </html.div>
+          )
+        ).toBeUndefined();
         // container roles keep their descendants reachable on iOS
         expect(getAccessible(<html.div />)).toBeUndefined();
         expect(getAccessible(<html.div role="list" />)).toBeUndefined();

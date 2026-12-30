@@ -30,18 +30,13 @@ type StrictProps = Readonly<{
   children?: React.Node | ((ReactNativeProps) => React.Node)
 }>;
 
-// Roles that represent a single unit to assistive technology. React Native
-// only exposes the role of a View if it is an accessibility element, and iOS
-// doesn't expose the descendants of an accessibility element. Container roles
-// (e.g., "list", "group") are excluded so their descendants remain reachable.
+// React Native only exposes the role of a View that is an accessibility
+// element, but iOS then hides the View's descendants. These are the roles whose
+// children are presentational in ARIA, so there is nothing to hide.
 const accessibleRoles = new Set([
   'button',
   'checkbox',
-  'heading',
   'img',
-  'link',
-  'math',
-  'menuitem',
   'menuitemcheckbox',
   'menuitemradio',
   'meter',
@@ -51,9 +46,18 @@ const accessibleRoles = new Set([
   'scrollbar',
   'separator',
   'slider',
-  'spinbutton',
   'switch',
   'tab'
+]);
+
+// Roles that can contain interactive elements (e.g., a button in a heading).
+// They are only accessibility elements if they contain nothing but text.
+const accessibleTextRoles = new Set([
+  'heading',
+  'link',
+  'math',
+  'menuitem',
+  'spinbutton'
 ]);
 
 const AnimatedPressable = ReactNative.Animated.createAnimatedComponent(
@@ -107,7 +111,15 @@ function applyViewProps(
     nativeProps.role ??= 'list';
   }
 
-  if (nativeProps.role != null && accessibleRoles.has(nativeProps.role)) {
+  const textContent = getTextContent(nativeProps.children);
+
+  const { role } = nativeProps;
+  if (
+    role != null &&
+    (accessibleRoles.has(role) ||
+      (accessibleTextRoles.has(role) &&
+        (nativeProps.children == null || textContent != null)))
+  ) {
     nativeProps.accessible = true;
   }
 
@@ -124,7 +136,6 @@ function applyViewProps(
 
   // Workaround: React Native doesn't support raw text children of View
   // Sometimes we can auto-fix this
-  const textContent = getTextContent(nativeProps.children);
   if (textContent != null) {
     nativeProps.children = <TextString children={textContent} />;
   }
