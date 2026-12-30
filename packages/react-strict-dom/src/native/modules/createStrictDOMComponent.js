@@ -23,6 +23,10 @@ import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { TextString } from './TextString';
 import { errorMsg } from '../../shared/logUtils';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
+import {
+  renderFunctionChildren,
+  renderWithStyleEffects
+} from './renderWithStyleEffects';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
@@ -183,15 +187,12 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
      * Resolve global HTML and style props
      */
 
-    const { customProperties, nativeProps, inheritableStyle } = useNativeProps(
-      defaultProps,
-      props,
-      {
+    const { customProperties, nativeProps, inheritableStyle, styleEffects } =
+      useNativeProps(defaultProps, props, {
         provideInheritableStyle,
         withInheritedStyle: false,
         withTextStyle: false
-      }
-    );
+      });
 
     if (
       nativeProps.onPress != null &&
@@ -226,7 +227,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
-        props.children(nativeProps)
+        renderFunctionChildren(props.children, nativeProps)
       ) : (
         // $FlowFixMe[incompatible-type]
         <NativeComponent {...nativeProps} />
@@ -268,14 +269,14 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
     }
 
     if (hasTextAncestor) {
-      return (
+      element = (
         <ReactNative.TextAncestorContext.Provider value={false}>
           {element}
         </ReactNative.TextAncestorContext.Provider>
       );
     }
 
-    return element;
+    return renderWithStyleEffects(element, styleEffects);
   }
 
   // eslint-disable-next-line no-unreachable

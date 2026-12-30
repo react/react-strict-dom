@@ -23,7 +23,7 @@ type AnimatedStyle = {
   [string]: ?ReactNativeStyleValue | ReadonlyArray<unknown>
 };
 
-type Transition = Readonly<{
+export type Transition = Readonly<{
   animatedValue: ReactNative.Animated.Value,
   delay: number,
   duration: number,
@@ -273,7 +273,44 @@ function getAnimation(
   });
 }
 
-export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
+/**
+ * Starts a transition after an element has rendered. This isn't part of the
+ * hook because most elements never start a transition.
+ */
+export function StyleTransitionEffect({
+  transition
+}: Readonly<{ transition: Transition }>): React.Node {
+  // REMEMBER: it is super important that this effect only depends on the
+  // transition object, which is only replaced when a new transition starts
+  React.useEffect(() => {
+    const {
+      animatedValue,
+      delay,
+      duration,
+      timingFunction,
+      shouldUseNativeDriver
+    } = transition;
+
+    const animation = getAnimation(
+      animatedValue,
+      delay,
+      duration,
+      timingFunction,
+      shouldUseNativeDriver
+    );
+    animation.start();
+
+    return () => {
+      animation.stop();
+    };
+  }, [transition]);
+
+  return null;
+}
+
+export function useStyleTransition(
+  style: ReactNativeStyle
+): [ReactNativeStyle, ?Transition] {
   const {
     transitionDelay: _delay,
     transitionDuration: _duration,
@@ -306,34 +343,6 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
 
   const animatedValue = transition?.animatedValue;
 
-  // effect to trigger a transition
-  // REMEMBER: it is super important that this effect only depends on the
-  // transition object, which is only replaced when a new transition starts
-  React.useEffect(() => {
-    if (transition !== undefined) {
-      const {
-        animatedValue,
-        delay,
-        duration,
-        timingFunction,
-        shouldUseNativeDriver
-      } = transition;
-
-      const animation = getAnimation(
-        animatedValue,
-        delay,
-        duration,
-        timingFunction,
-        shouldUseNativeDriver
-      );
-      animation.start();
-
-      return () => {
-        animation.stop();
-      };
-    }
-  }, [transition]);
-
   if (
     _delay == null &&
     _duration == null &&
@@ -341,7 +350,7 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
     _timingFunction == null
   ) {
     // Avoid further calculations if we don't have anything to animate
-    return style;
+    return [style, transition];
   }
 
   if (transitionStyleHasChanged(transitionStyle, currentStyle)) {
@@ -357,11 +366,11 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
       }
     });
     // This commit will be thrown away due to the above state setter so we can bail out early
-    return style;
+    return [style, transition];
   }
 
   if (transitionStyle === undefined) {
-    return style;
+    return [style, transition];
   }
 
   const outputAnimatedStyle: AnimatedStyle = Object.entries(
@@ -615,5 +624,5 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
   // $FlowExpectedError[unsafe-object-assign]
   Object.assign(styleWithAnimations, outputAnimatedStyle);
 
-  return styleWithAnimations;
+  return [styleWithAnimations, transition];
 }

@@ -18,6 +18,10 @@ import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { useNativeProps } from './useNativeProps';
+import {
+  renderFunctionChildren,
+  renderWithStyleEffects
+} from './renderWithStyleEffects';
 import { useStrictDOMElement } from './useStrictDOMElement';
 import * as css from '../css';
 
@@ -120,7 +124,7 @@ export function createStrictDOMImageComponent<
           }
         : _defaultProps;
 
-    const { nativeProps } = useNativeProps(defaultProps, props, {
+    const { nativeProps, styleEffects } = useNativeProps(defaultProps, props, {
       provideInheritableStyle: false,
       withInheritedStyle: false,
       withTextStyle: false
@@ -135,7 +139,7 @@ export function createStrictDOMImageComponent<
 
     const element: React.Node =
       typeof props.children === 'function' ? (
-        props.children(nativeProps)
+        renderFunctionChildren(props.children, nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact
         // ImageProps; harmless extras are ignored at runtime.
@@ -144,7 +148,7 @@ export function createStrictDOMImageComponent<
         <NativeComponent {...nativeProps} />
       );
 
-    return element;
+    return renderWithStyleEffects(element, styleEffects);
   }
 
   // eslint-disable-next-line no-unreachable

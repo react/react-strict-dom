@@ -21,6 +21,10 @@ import * as ReactNative from '../react-native';
 import { errorMsg } from '../../shared/logUtils';
 import { mergeRefs } from '../../shared/mergeRefs';
 import { useNativeProps } from './useNativeProps';
+import {
+  renderFunctionChildren,
+  renderWithStyleEffects
+} from './renderWithStyleEffects';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 const AnimatedTextInput = ReactNative.Animated.createAnimatedComponent(
@@ -233,7 +237,7 @@ export function createStrictDOMTextInputComponent<
      * Resolve global HTML and style props
      */
 
-    const { nativeProps } = useNativeProps(defaultProps, props, {
+    const { nativeProps, styleEffects } = useNativeProps(defaultProps, props, {
       provideInheritableStyle: false,
       withInheritedStyle: false,
       withTextStyle: true
@@ -264,7 +268,7 @@ export function createStrictDOMTextInputComponent<
 
     const element =
       typeof props.children === 'function' ? (
-        props.children(nativeProps)
+        renderFunctionChildren(props.children, nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact
         // TextInputProps; harmless extras are ignored at runtime.
@@ -273,7 +277,7 @@ export function createStrictDOMTextInputComponent<
         <NativeComponent {...nativeProps} />
       );
 
-    return element;
+    return renderWithStyleEffects(element, styleEffects);
   }
 
   // eslint-disable-next-line no-unreachable

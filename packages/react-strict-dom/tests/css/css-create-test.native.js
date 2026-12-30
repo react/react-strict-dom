@@ -6,7 +6,7 @@
  */
 
 import * as React from 'react';
-import { css, html } from 'react-strict-dom';
+import { compat, css, html } from 'react-strict-dom';
 import { act, create } from 'react-test-renderer';
 
 describe('css.create()', () => {
@@ -1711,6 +1711,77 @@ describe('css.create()', () => {
       });
       expect(Animated.timing).toHaveBeenCalled();
       expect(root.toJSON()).toMatchSnapshot('green to blue');
+    });
+
+    test('starts and stops each transition once', () => {
+      const getAnimations = () =>
+        Animated.timing.mock.results.map((result) => result.value);
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.opacity(1)} />);
+      });
+      expect(getAnimations()).toHaveLength(0);
+      act(() => {
+        root.update(<html.div style={styles.opacity(0)} />);
+      });
+      act(() => {
+        // no change
+        root.update(<html.div style={styles.opacity(0)} />);
+      });
+      expect(getAnimations()).toHaveLength(1);
+      expect(getAnimations()[0].start).toHaveBeenCalledTimes(1);
+      expect(getAnimations()[0].stop).not.toHaveBeenCalled();
+      act(() => {
+        root.update(<html.div style={styles.opacity(1)} />);
+      });
+      expect(getAnimations()).toHaveLength(2);
+      expect(getAnimations()[0].stop).toHaveBeenCalledTimes(1);
+      expect(getAnimations()[1].start).toHaveBeenCalledTimes(1);
+      act(() => {
+        root.unmount();
+      });
+      expect(getAnimations()).toHaveLength(2);
+      expect(getAnimations()[1].stop).toHaveBeenCalledTimes(1);
+    });
+
+    test('starting a transition does not remount children', () => {
+      const onMount = jest.fn();
+      const onUnmount = jest.fn();
+      function Child() {
+        React.useEffect(() => {
+          onMount();
+          return onUnmount;
+        }, []);
+        return null;
+      }
+      const render = (opacity) => (
+        <>
+          <html.div style={styles.opacity(opacity)}>
+            <Child />
+          </html.div>
+          <compat.native style={styles.opacity(opacity)}>
+            {() => [<Child key="a" />, <Child key="b" />]}
+          </compat.native>
+          <compat.native style={styles.opacity(opacity)}>
+            {() => (
+              <>
+                <Child />
+                <Child />
+              </>
+            )}
+          </compat.native>
+        </>
+      );
+      let root;
+      act(() => {
+        root = create(render(1));
+      });
+      act(() => {
+        root.update(render(0));
+      });
+      expect(Animated.timing).toHaveBeenCalledTimes(3);
+      expect(onMount).toHaveBeenCalledTimes(5);
+      expect(onUnmount).not.toHaveBeenCalled();
     });
 
     test('backgroundColor transition', () => {

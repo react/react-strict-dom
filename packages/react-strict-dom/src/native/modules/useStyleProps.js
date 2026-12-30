@@ -13,6 +13,7 @@ import type {
   ReactNativeStyle,
   ReactNativeStyleValue
 } from '../../types/renderer.native';
+import type { StyleEffects } from './renderWithStyleEffects';
 
 import * as css from '../css';
 
@@ -108,7 +109,8 @@ export function useStyleProps(
   options: StyleOptions
 ): {
   nativeProps: ReactNativeProps,
-  inheritableStyle: ?Style
+  inheritableStyle: ?Style,
+  styleEffects: ?StyleEffects
 } {
   const {
     customProperties,
@@ -169,7 +171,9 @@ export function useStyleProps(
 
   // Polyfill CSS transitions
   const { transitionProperty } = styleProps.style;
-  const styleWithAnimations = useStyleTransition(styleProps.style);
+  const [styleWithAnimations, transition] = useStyleTransition(
+    styleProps.style
+  );
   if (styleProps.style !== styleWithAnimations) {
     // This is an internal prop used to track components that need Animated renderers
     styleProps.animated = true;
@@ -185,7 +189,8 @@ export function useStyleProps(
 
   return {
     nativeProps: styleProps,
-    inheritableStyle
+    inheritableStyle,
+    styleEffects: transition != null ? { transition } : null
   };
 }
 

@@ -21,6 +21,10 @@ import { ProvideCustomProperties } from './ContextCustomProperties';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { errorMsg } from '../../shared/logUtils';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
+import {
+  renderFunctionChildren,
+  renderWithStyleEffects
+} from './renderWithStyleEffects';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
@@ -108,17 +112,14 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
      * Resolve global HTML and style props
      */
 
-    const { customProperties, nativeProps, inheritableStyle } = useNativeProps(
-      defaultProps,
-      props,
-      {
+    const { customProperties, nativeProps, inheritableStyle, styleEffects } =
+      useNativeProps(defaultProps, props, {
         provideInheritableStyle:
           (tagName !== 'br' && tagName !== 'option') ||
           hasElementChildren(props.children),
         withInheritedStyle: true,
         withTextStyle: true
-      }
-    );
+      });
 
     applyTextProps(nativeProps, props, tagName, elementRef);
     applyToggleButtonRole(nativeProps, props);
@@ -134,7 +135,7 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
-        props.children(nativeProps)
+        renderFunctionChildren(props.children, nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact Text
         // props; harmless extras are ignored at runtime.
@@ -161,7 +162,7 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
       }
     }
 
-    return element;
+    return renderWithStyleEffects(element, styleEffects);
   }
 
   // eslint-disable-next-line no-unreachable

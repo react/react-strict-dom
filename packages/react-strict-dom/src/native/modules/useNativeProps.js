@@ -14,6 +14,7 @@ import type {
 } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
 import type { Style } from '../../types/styles';
+import type { StyleEffects } from './renderWithStyleEffects';
 
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { extractStyleThemes } from './extractStyleThemes';
@@ -402,7 +403,8 @@ type OptionsType = {|
 type ReturnType = {|
   customProperties: ?CustomProperties,
   nativeProps: ReactNativeProps,
-  inheritableStyle: ?Style
+  inheritableStyle: ?Style,
+  styleEffects: ?StyleEffects
 |};
 
 export function useNativeProps(
@@ -426,13 +428,16 @@ export function useNativeProps(
     extractStyleThemes(renderStyle);
   const customProperties = useCustomProperties(customPropertiesFromThemes);
 
-  const { nativeProps, inheritableStyle } = useStyleProps(extractedStyle, {
-    customProperties,
-    provideInheritableStyle: options.provideInheritableStyle,
-    withTextStyle: options.withTextStyle,
-    withInheritedStyle: options.withInheritedStyle,
-    writingDirection: dir
-  });
+  const { nativeProps, inheritableStyle, styleEffects } = useStyleProps(
+    extractedStyle,
+    {
+      customProperties,
+      provideInheritableStyle: options.provideInheritableStyle,
+      withTextStyle: options.withTextStyle,
+      withInheritedStyle: options.withInheritedStyle,
+      writingDirection: dir
+    }
+  );
 
   applyHtmlProps(nativeProps, props);
 
@@ -440,6 +445,7 @@ export function useNativeProps(
     customProperties:
       customPropertiesFromThemes != null ? customProperties : null,
     nativeProps,
-    inheritableStyle
+    inheritableStyle,
+    styleEffects
   };
 }
