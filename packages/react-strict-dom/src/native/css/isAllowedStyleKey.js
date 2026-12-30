@@ -142,9 +142,9 @@ const allowedStyleKeySet = new Set<string>([
   'right',
   'rowGap',
   'textAlign',
-  'textDecorationColor', // iOS Only
+  'textDecorationColor',
   'textDecorationLine',
-  'textDecorationStyle', // iOS Only
+  'textDecorationStyle',
   'textShadow',
   'textTransform',
   'transform',

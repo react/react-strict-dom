@@ -235,9 +235,9 @@ The following tables represent the compatibility status of the strict CSS API fo
 | scale | ❌ | ❌ | |
 | scrollSnap* | ❌ | ❌ | |
 | textAlign | ✅ | ✅ | |
-| textDecorationColor | ❌ | ✅ | |
+| textDecorationColor | ✅ | ✅ | |
 | textDecorationLine | ✅ | ✅ | |
-| textDecorationStyle | ❌ | ✅ | |
+| textDecorationStyle | ✅ | ✅ | |
 | textShadow | 🟡 | 🟡 | |
 | textTransform | ✅ | ✅ | |
 | top | ✅ | ✅ | |
