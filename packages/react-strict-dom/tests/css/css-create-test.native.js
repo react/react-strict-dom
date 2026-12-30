@@ -2531,6 +2531,31 @@ describe('css.create()', () => {
       });
       expect(getBackgroundColor(getElement(root))).toBe('green');
     });
+
+    test('repeated events do not render again', () => {
+      const onRender = jest.fn();
+      let root;
+      act(() => {
+        root = create(
+          <React.Profiler id="root" onRender={onRender}>
+            <html.div style={styles.all} />
+          </React.Profiler>
+        );
+      });
+      const enter = () => {
+        act(() => {
+          getElement(root).props.onPointerEnter();
+        });
+      };
+      // React may render once more before it can ignore an unchanged state
+      enter();
+      enter();
+      expect(getBackgroundColor(getElement(root))).toBe('red');
+      onRender.mockClear();
+      enter();
+      enter();
+      expect(onRender).not.toHaveBeenCalled();
+    });
   });
 
   /**
