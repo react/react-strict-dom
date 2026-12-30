@@ -4,7 +4,7 @@
 
 ### Breaking changes
 
-* [Native] React Strict DOM and React Strict Animated now require `react-native >=0.85.0` for native builds that use RN DOM Node APIs.
+* [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 
 ### Fixes
 

@@ -145,7 +145,7 @@ export function useStyleProps(
   const styleProps = css.props.call(
     {
       active,
-      colorScheme: colorScheme === 'unspecified' ? 'light' : colorScheme,
+      colorScheme,
       customProperties: customProperties ?? emptyObject,
       focus,
       fontScale,
