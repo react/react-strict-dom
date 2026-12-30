@@ -738,6 +738,92 @@ describe('<html.*> (native polyfills)', () => {
       expect(getFontSize(secondSecond)).toBe(1.5 * 3 * 16);
     });
 
+    test('inherited color from a transitioned parent', () => {
+      const styles = css.create({
+        button: {
+          transitionProperty: 'backgroundColor, color',
+          transitionDuration: '300ms',
+          color: {
+            default: 'white',
+            ':active': 'green'
+          }
+        },
+        inherit: {
+          color: 'inherit'
+        }
+      });
+
+      let root;
+      act(() => {
+        root = create(
+          <html.button style={styles.button}>
+            <html.span style={styles.inherit}>span</html.span>
+            <html.div>
+              <html.span>nested span</html.span>
+            </html.div>
+            <html.div>string</html.div>
+            <html.input style={styles.inherit} />
+          </html.button>
+        );
+      });
+
+      const getTextElements = () => {
+        const [span, div, stringDiv, input] = root.toJSON().children;
+        return [span, div.children[0], stringDiv.children[0], input];
+      };
+      const expectInheritedColor = (color) => {
+        const elements = getTextElements();
+        // The type must not change, or elements remount during the press
+        expect(elements.map((element) => element.type)).toEqual([
+          'Animated.Text',
+          'Animated.Text',
+          'Animated.Text',
+          'Animated.TextInput'
+        ]);
+        elements.forEach((element) => {
+          expect(element.props.style.color).toEqual(color);
+        });
+      };
+
+      expectInheritedColor('white');
+
+      act(() => {
+        root.toJSON().props.onPointerDown();
+      });
+      expectInheritedColor({
+        inputRange: [0, 1],
+        outputRange: ['white', 'green']
+      });
+
+      act(() => {
+        root.toJSON().props.onPointerUp();
+      });
+      expectInheritedColor({
+        inputRange: [0, 1],
+        outputRange: ['green', 'white']
+      });
+    });
+
+    test('inherited styles from a parent transitioning other properties', () => {
+      const styles = css.create({
+        root: {
+          color: 'red',
+          transitionProperty: 'opacity',
+          transitionDuration: '300ms'
+        }
+      });
+
+      let root;
+      act(() => {
+        root = create(
+          <html.div style={styles.root}>
+            <html.span>text</html.span>
+          </html.div>
+        );
+      });
+      expect(root.toJSON().children[0].type).toBe('Text');
+    });
+
     test('inherited lineHeight (unitless)', () => {
       const styles = css.create({
         root: {

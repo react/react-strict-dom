@@ -32,10 +32,15 @@ export function TextString(props: Props): React.Node {
     withTextStyle: true
   });
 
+  const NativeComponent =
+    nativeProps.animated === true
+      ? ReactNative.Animated.Text
+      : ReactNative.Text;
+
   return (
     // strict-dom's wide ReactNativeProps spreads onto RN's exact TextProps;
     // harmless extras are ignored at runtime.
     // $FlowFixMe[incompatible-type]
-    <ReactNative.Text {...nativeProps} children={children} />
+    <NativeComponent {...nativeProps} children={children} />
   );
 }
