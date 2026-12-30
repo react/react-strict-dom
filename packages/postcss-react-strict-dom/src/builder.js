@@ -11,7 +11,7 @@ const { normalize, resolve } = require('path');
 const { globSync } = require('fast-glob');
 const isGlob = require('is-glob');
 const globParent = require('glob-parent');
-const createBundler = require('./bundler');
+const bundler = require('./bundler');
 
 // Parses a glob pattern and extracts its base directory and pattern.
 // Returns an object with `base` and `glob` properties.
@@ -64,9 +64,9 @@ function parseDependency(fileOrGlob) {
 function createBuilder() {
   let config = null;
 
-  const bundler = createBundler();
-
-  const fileModifiedMap = new Map();
+  // The transform of each file in the latest build: `mtimeMs` and a promise of
+  // its style `rules`. Builds that run at the same time share these promises.
+  let transforms = new Map();
 
   // Configures the builder with the provided options.
   function configure(options) {
@@ -102,56 +102,57 @@ function createBuilder() {
     });
   }
 
+  // Extracts the style rules of a file.
+  async function transformFile(filePath) {
+    const { babelConfig, isDev } = getConfig();
+    const contents = fs.readFileSync(filePath, 'utf-8');
+    if (!bundler.shouldTransform(contents)) {
+      return [];
+    }
+    return bundler.transform(filePath, contents, babelConfig, { isDev });
+  }
+
   // Transforms the included files, bundles the CSS, and returns the result.
   async function build({ shouldSkipTransformError }) {
-    const { cwd, babelConfig, useCSSLayers, isDev } = getConfig();
+    const { cwd, useCSSLayers } = getConfig();
 
-    const files = getFiles();
-    const filesToTransform = [];
+    const previousTransforms = transforms;
+    const currentTransforms = new Map();
+    transforms = currentTransforms;
 
-    // Remove deleted files since the last build
-    for (const file of fileModifiedMap.keys()) {
-      if (!files.includes(file)) {
-        fileModifiedMap.delete(file);
-        bundler.remove(file);
-      }
-    }
-
-    for (const file of files) {
+    for (const file of getFiles()) {
       const filePath = path.resolve(cwd, file);
-      const mtimeMs = fs.existsSync(filePath)
-        ? fs.statSync(filePath).mtimeMs
-        : -Infinity;
-
-      // Skip files that have not been modified since the last build
-      // On first run, all files will be transformed
-      const shouldSkip =
-        fileModifiedMap.has(file) && mtimeMs === fileModifiedMap.get(file);
-
-      if (shouldSkip) {
+      const mtimeMs = fs.statSync(filePath, { throwIfNoEntry: false })?.mtimeMs;
+      if (mtimeMs == null) {
+        // Deleted after the glob found it
         continue;
       }
 
-      fileModifiedMap.set(file, mtimeMs);
-      filesToTransform.push(file);
+      const previous = previousTransforms.get(file);
+      if (previous?.mtimeMs === mtimeMs) {
+        currentTransforms.set(file, previous);
+        continue;
+      }
+
+      const transform = { mtimeMs, rules: null };
+      transform.rules = transformFile(filePath).catch((error) => {
+        if (!shouldSkipTransformError) {
+          // Try again in the next build
+          transform.mtimeMs = null;
+          throw error;
+        }
+        console.warn(
+          `[postcss-react-strict-dom] Failed to transform "${filePath}": ${error.message}`
+        );
+        return previous?.rules ?? [];
+      });
+      currentTransforms.set(file, transform);
     }
 
-    await Promise.all(
-      filesToTransform.map((file) => {
-        const filePath = path.resolve(cwd, file);
-        const contents = fs.readFileSync(filePath, 'utf-8');
-        if (!bundler.shouldTransform(contents)) {
-          return;
-        }
-        return bundler.transform(filePath, contents, babelConfig, {
-          isDev,
-          shouldSkipTransformError
-        });
-      })
+    const rules = await Promise.all(
+      Array.from(currentTransforms.values(), (transform) => transform.rules)
     );
-
-    const css = bundler.bundle({ useCSSLayers });
-    return css;
+    return bundler.bundle(rules.flat(), { useCSSLayers });
   }
 
   // Retrieves the dependencies that PostCSS should watch.

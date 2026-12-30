@@ -7,6 +7,8 @@
 
 'use strict';
 
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const postcss = require('postcss');
 const createPlugin = require('../src/plugin');
@@ -175,5 +177,126 @@ describe('postcss-react-strict-dom', () => {
 .x193iq5w{max-width:100%}
 }"
 `);
+  });
+
+  test('skips files that Babel ignores', async () => {
+    const result = await runPlugin({
+      babelConfig: {
+        configFile: path.join(fixturesDir, '.babelrc.js'),
+        ignore: [path.join(fixturesDir, 'styles-second.js')]
+      }
+    });
+
+    expect(result.css).toContain('red');
+    expect(result.css).not.toContain('green');
+  });
+
+  describe('repeated builds', () => {
+    const source = (color) => `import { css } from 'react-strict-dom';
+export const styles = css.create({ box: { color: '${color}' } });
+`;
+
+    let tempDir;
+    let mtime;
+    let transformed;
+    let build;
+
+    beforeEach(() => {
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postcss-rsd-'));
+      mtime = Date.now() / 1000;
+      transformed = [];
+
+      const processor = postcss([
+        createPlugin()({
+          cwd: tempDir,
+          include: ['*.js'],
+          babelConfig: {
+            configFile: path.join(fixturesDir, '.babelrc.js'),
+            plugins: [
+              () => ({
+                pre: (file) =>
+                  transformed.push(path.basename(file.opts.filename))
+              })
+            ]
+          }
+        })
+      ]);
+      build = async (name = 'input.css') => {
+        const { css } = await processor.process('@react-strict-dom;', {
+          from: path.join(tempDir, name)
+        });
+        return css;
+      };
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    });
+
+    // The builder finds changed files by mtime, so give each write its own
+    function writeFile(name, contents) {
+      const file = path.join(tempDir, name);
+      fs.writeFileSync(file, contents);
+      mtime += 1;
+      fs.utimesSync(file, mtime, mtime);
+    }
+
+    test('concurrent builds get the same styles', async () => {
+      const countTransforms = () =>
+        transformed.filter((name) => name === 'a.js').length;
+
+      writeFile('a.js', source('red'));
+      let [a, b] = await Promise.all([build('a.css'), build('b.css')]);
+      expect(a).toContain('color:red');
+      expect(b).toBe(a);
+      expect(countTransforms()).toBe(1);
+
+      writeFile('a.js', source('blue'));
+      [a, b] = await Promise.all([build('a.css'), build('b.css')]);
+      expect(a).toContain('color:blue');
+      expect(a).not.toContain('color:red');
+      expect(b).toBe(a);
+      expect(countTransforms()).toBe(2);
+    });
+
+    test('removes the styles of deleted files', async () => {
+      writeFile('a.js', source('red'));
+      expect(await build()).toContain('color:red');
+
+      fs.rmSync(path.join(tempDir, 'a.js'));
+      expect(await build()).not.toContain('color:red');
+    });
+
+    test.each([
+      ['has no styles', "import { css } from 'react-strict-dom';\n"],
+      ['does not use react-strict-dom', 'export const styles = {};\n']
+    ])('removes the styles of a file that now %s', async (_, contents) => {
+      writeFile('a.js', source('red'));
+      expect(await build()).toContain('color:red');
+
+      writeFile('a.js', contents);
+      expect(await build()).not.toContain('color:red');
+    });
+
+    test('keeps the styles of a file that fails to transform', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      writeFile('a.js', source('red'));
+      expect(await build()).toContain('color:red');
+
+      writeFile('a.js', `${source('blue')}export const broken = ;\n`);
+      expect(await build()).toContain('color:red');
+      expect(await build()).toContain('color:red');
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    test('repeats an error until the first build succeeds', async () => {
+      writeFile('a.js', 'import "react-strict-dom"; export const broken = ;\n');
+      await expect(build()).rejects.toThrow('Unexpected token');
+      await expect(build()).rejects.toThrow('Unexpected token');
+
+      writeFile('a.js', source('red'));
+      expect(await build()).toContain('color:red');
+    });
   });
 });
