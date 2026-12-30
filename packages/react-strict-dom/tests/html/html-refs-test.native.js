@@ -232,6 +232,38 @@ describe('<html.*> refs', () => {
       expect(inputRef.clear()[1]).toBe(inputNode);
     });
 
+    test('ref methods can be replaced', () => {
+      const hostFocus = jest.fn();
+      const hostNode = Object.assign(
+        Object.create({ focus: hostFocus }),
+        buildHostNodeMock()
+      );
+      delete hostNode.focus;
+      const ref = React.createRef();
+      act(() => {
+        create(
+          <ViewportProvider viewportWidth={1000}>
+            <html.input ref={ref} />
+          </ViewportProvider>,
+          { createNodeMock: () => hostNode }
+        );
+      });
+      const element = ref.current;
+
+      ['focus', 'getBoundingClientRect', 'setSelectionRange'].forEach(
+        (name) => {
+          const original = element[name];
+          const spy = jest.spyOn(element, name).mockReturnValue('mock');
+          expect(element[name]()).toBe('mock');
+          spy.mockRestore();
+          expect(element[name]).toBe(original);
+        }
+      );
+      expect(hostFocus).not.toHaveBeenCalled();
+      element.focus();
+      expect(hostFocus).toHaveBeenCalledTimes(1);
+    });
+
     test('input ref does not throw when host node is null', () => {
       act(() => {
         create(
