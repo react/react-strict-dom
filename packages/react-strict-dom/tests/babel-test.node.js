@@ -204,4 +204,43 @@ describe('react-strict-dom/babel-preset', () => {
       expect(transform(source, opts)).toMatchSnapshot();
     });
   });
+
+  describe('[transform] css.create', () => {
+    test.each([
+      ['all', 'unset'],
+      ['animation', 'fade 1s'],
+      ['background', 'red'],
+      ['border', '1px solid red'],
+      ['borderBlock', '1px solid red'],
+      ['borderBlockEnd', '1px solid red'],
+      ['borderBlockStart', '1px solid red'],
+      ['borderBottom', '1px solid red'],
+      ['borderInline', '1px solid red'],
+      ['borderInlineEnd', '1px solid red'],
+      ['borderInlineStart', '1px solid red'],
+      ['borderLeft', '1px solid red'],
+      ['borderRight', '1px solid red'],
+      ['borderTop', '1px solid red']
+    ])('throws on unsupported shorthand "%s"', (property, value) => {
+      expect(() =>
+        transform(`
+          import {css} from 'react-strict-dom';
+          export const styles = css.create({
+            root: { ${property}: '${value}' }
+          });
+        `)
+      ).toThrow('is not supported');
+    });
+
+    test('supports other shorthands', () => {
+      expect(() =>
+        transform(`
+          import {css} from 'react-strict-dom';
+          export const styles = css.create({
+            root: { borderWidth: 1, margin: 1, padding: 1 }
+          });
+        `)
+      ).not.toThrow();
+    });
+  });
 });
