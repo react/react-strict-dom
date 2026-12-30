@@ -9,6 +9,7 @@
 ### Fixes
 
 * [Native] Call inherited host node methods, such as `focus` and `blur`, on the host node so imperative ref APIs work again.
+* [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
 
 ### Internal
 

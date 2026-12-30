@@ -66,6 +66,15 @@ const lengthPropertySet: ReadonlySet<string> = new Set([
   'scrollWidth'
 ]);
 
+// RN methods such as `contains` compare arguments with `this` by identity.
+function unwrapStrictRef(value: unknown): unknown {
+  if (value == null || typeof value !== 'object') {
+    return value;
+  }
+  const node: $FlowFixMe = Object.getPrototypeOf(value);
+  return node != null && memoizedStrictRefs.get(node) === value ? node : value;
+}
+
 /**
  * Re-exposes the host node's inherited methods as own properties that call
  * through to the node.
@@ -97,7 +106,7 @@ function bindInheritedMethods(strictRef: StrictRefTarget, node: HostInstance) {
       Object.defineProperty(strictRef, name, {
         value: (...args: Array<unknown>) =>
           // $FlowFixMe[prop-missing] - dynamic method call on the RN host node.
-          node[name](...args),
+          node[name](...args.map(unwrapStrictRef)),
         configurable: true
       });
     }
