@@ -88,6 +88,13 @@ exports[`react-strict-dom/babel-preset [transform] ignore unrelated elements noo
 ;"
 `;
 
+exports[`react-strict-dom/babel-preset [transform] ignore unrelated elements noop <div sx={styles.one}> 1`] = `
+"function App() {
+  return <div sx={styles.one} />;
+}
+;"
+`;
+
 exports[`react-strict-dom/babel-preset [transform] ignore unrelated elements noop <div> 1`] = `
 "function App() {
   return <div />;

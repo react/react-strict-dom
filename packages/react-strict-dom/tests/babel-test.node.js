@@ -96,6 +96,16 @@ describe('react-strict-dom/babel-preset', () => {
         `)
       ).toMatchSnapshot();
     });
+
+    test('noop <div sx={styles.one}>', () => {
+      expect(
+        transform(`
+          function App() {
+            return <div sx={styles.one} />;
+          };
+        `)
+      ).toMatchSnapshot();
+    });
   });
 
   describe('[transform] <html.*> elements', () => {
