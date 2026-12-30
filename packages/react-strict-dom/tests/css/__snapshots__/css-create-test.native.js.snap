@@ -200,7 +200,7 @@ exports[`css.create() properties borderInline: borderInlineStart 1`] = `
 
 exports[`css.create() properties borderRadius: endend 1`] = `
 {
-  "borderBottomEndRadius": 10,
+  "borderEndEndRadius": 10,
   "boxSizing": "content-box",
   "position": "static",
 }
@@ -208,7 +208,7 @@ exports[`css.create() properties borderRadius: endend 1`] = `
 
 exports[`css.create() properties borderRadius: endstart 1`] = `
 {
-  "borderBottomStartRadius": 10,
+  "borderEndStartRadius": 10,
   "boxSizing": "content-box",
   "position": "static",
 }
@@ -216,7 +216,7 @@ exports[`css.create() properties borderRadius: endstart 1`] = `
 
 exports[`css.create() properties borderRadius: startend 1`] = `
 {
-  "borderTopEndRadius": 10,
+  "borderStartEndRadius": 10,
   "boxSizing": "content-box",
   "position": "static",
 }
@@ -224,7 +224,7 @@ exports[`css.create() properties borderRadius: startend 1`] = `
 
 exports[`css.create() properties borderRadius: startstart 1`] = `
 {
-  "borderTopStartRadius": 10,
+  "borderStartStartRadius": 10,
   "boxSizing": "content-box",
   "position": "static",
 }
@@ -424,13 +424,10 @@ exports[`css.create() properties inlineSize: minInlineSize after minWidth 1`] = 
 
 exports[`css.create() properties inset: inset 1`] = `
 {
-  "bottom": 1,
   "boxSizing": "content-box",
-  "end": 1,
+  "inset": 1,
   "overflow": "visible",
   "position": "static",
-  "start": 1,
-  "top": 1,
 }
 `;
 
@@ -438,23 +435,21 @@ exports[`css.create() properties inset: inset vs phys 1`] = `
 {
   "bottom": 100,
   "boxSizing": "content-box",
-  "end": 1,
+  "inset": 1,
   "left": 10,
   "overflow": "visible",
   "position": "static",
   "right": 10,
-  "start": 1,
   "top": 100,
 }
 `;
 
 exports[`css.create() properties inset: insetBlock 1`] = `
 {
-  "bottom": 2,
   "boxSizing": "content-box",
+  "insetBlock": 2,
   "overflow": "visible",
   "position": "static",
-  "top": 2,
 }
 `;
 
@@ -462,6 +457,7 @@ exports[`css.create() properties inset: insetBlock vs phys 1`] = `
 {
   "bottom": 100,
   "boxSizing": "content-box",
+  "insetBlock": 2,
   "overflow": "visible",
   "position": "static",
   "top": 100,
@@ -470,8 +466,8 @@ exports[`css.create() properties inset: insetBlock vs phys 1`] = `
 
 exports[`css.create() properties inset: insetBlockEnd 1`] = `
 {
-  "bottom": 4,
   "boxSizing": "content-box",
+  "insetBlockEnd": 4,
   "overflow": "visible",
   "position": "static",
 }
@@ -479,8 +475,8 @@ exports[`css.create() properties inset: insetBlockEnd 1`] = `
 
 exports[`css.create() properties inset: insetBlockEnd vs phys 1`] = `
 {
-  "bottom": 4,
   "boxSizing": "content-box",
+  "insetBlockEnd": 4,
   "overflow": "visible",
   "position": "static",
   "top": 100,
@@ -490,9 +486,9 @@ exports[`css.create() properties inset: insetBlockEnd vs phys 1`] = `
 exports[`css.create() properties inset: insetBlockStart 1`] = `
 {
   "boxSizing": "content-box",
+  "insetBlockStart": 3,
   "overflow": "visible",
   "position": "static",
-  "top": 3,
 }
 `;
 
@@ -500,26 +496,25 @@ exports[`css.create() properties inset: insetBlockStart vs phys 1`] = `
 {
   "bottom": 100,
   "boxSizing": "content-box",
+  "insetBlockStart": 3,
   "overflow": "visible",
   "position": "static",
-  "top": 3,
 }
 `;
 
 exports[`css.create() properties inset: insetInline 1`] = `
 {
   "boxSizing": "content-box",
-  "end": 5,
+  "insetInline": 5,
   "overflow": "visible",
   "position": "static",
-  "start": 5,
 }
 `;
 
 exports[`css.create() properties inset: insetInlineEnd 1`] = `
 {
   "boxSizing": "content-box",
-  "end": 7,
+  "insetInlineEnd": 7,
   "overflow": "visible",
   "position": "static",
 }
@@ -528,9 +523,9 @@ exports[`css.create() properties inset: insetInlineEnd 1`] = `
 exports[`css.create() properties inset: insetInlineStart 1`] = `
 {
   "boxSizing": "content-box",
+  "insetInlineStart": 6,
   "overflow": "visible",
   "position": "static",
-  "start": 6,
 }
 `;
 
@@ -611,7 +606,7 @@ exports[`css.create() properties margin (with multiple values) 1`] = `
 exports[`css.create() properties margin*: marginBlock 1`] = `
 {
   "boxSizing": "content-box",
-  "marginVertical": 1,
+  "marginBlock": 1,
   "position": "static",
 }
 `;
@@ -619,7 +614,7 @@ exports[`css.create() properties margin*: marginBlock 1`] = `
 exports[`css.create() properties margin*: marginBlockEnd 1`] = `
 {
   "boxSizing": "content-box",
-  "marginBottom": 3,
+  "marginBlockEnd": 3,
   "position": "static",
 }
 `;
@@ -627,7 +622,7 @@ exports[`css.create() properties margin*: marginBlockEnd 1`] = `
 exports[`css.create() properties margin*: marginBlockStart 1`] = `
 {
   "boxSizing": "content-box",
-  "marginTop": 2,
+  "marginBlockStart": 2,
   "position": "static",
 }
 `;
@@ -635,7 +630,7 @@ exports[`css.create() properties margin*: marginBlockStart 1`] = `
 exports[`css.create() properties margin*: marginInline 1`] = `
 {
   "boxSizing": "content-box",
-  "marginHorizontal": 1,
+  "marginInline": 1,
   "position": "static",
 }
 `;
@@ -643,7 +638,7 @@ exports[`css.create() properties margin*: marginInline 1`] = `
 exports[`css.create() properties margin*: marginInlineEnd 1`] = `
 {
   "boxSizing": "content-box",
-  "marginEnd": 3,
+  "marginInlineEnd": 3,
   "position": "static",
 }
 `;
@@ -651,7 +646,7 @@ exports[`css.create() properties margin*: marginInlineEnd 1`] = `
 exports[`css.create() properties margin*: marginInlineStart 1`] = `
 {
   "boxSizing": "content-box",
-  "marginStart": 2,
+  "marginInlineStart": 2,
   "position": "static",
 }
 `;

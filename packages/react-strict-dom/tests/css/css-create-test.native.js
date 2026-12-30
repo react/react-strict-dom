@@ -1627,6 +1627,11 @@ describe('css.create()', () => {
         transitionDuration: 500,
         transitionProperty: 'width',
         transitionTimingFunction: 'ease-out'
+      }),
+      marginInlineStart: (marginInlineStart) => ({
+        marginInlineStart,
+        transitionDuration: 500,
+        transitionProperty: 'marginInlineStart'
       })
     });
 
@@ -1809,6 +1814,21 @@ describe('css.create()', () => {
           useNativeDriver: false
         })
       );
+    });
+
+    test('marginInlineStart transition', () => {
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.marginInlineStart(10)} />);
+      });
+      act(() => {
+        root.update(<html.div style={styles.marginInlineStart(20)} />);
+      });
+      expect(root.toJSON().props.style.marginInlineStart).toEqual({
+        inputRange: [0, 1],
+        outputRange: [10, 20]
+      });
+      expect(Animated.timing).toHaveBeenCalledTimes(1);
     });
 
     test('cubic-bezier() timing function', () => {
