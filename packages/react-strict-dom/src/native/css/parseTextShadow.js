@@ -10,8 +10,8 @@
 import { warnMsg } from '../../shared/logUtils';
 
 const VALUES_REG = /,(?![^(]*\))/;
-const PARTS_REG = /\s(?![^(]*\))/;
-const LENGTH_REG = /^[0-9]+[a-zA-Z%]+?$/;
+const PARTS_REG = /\s+(?![^(]*\))/;
+const LENGTH_REG = /^[-+]?[0-9]*\.?[0-9]+[a-zA-Z%]+$/;
 
 function isLength(v: string): boolean {
   return v === '0' || LENGTH_REG.test(v);
@@ -26,8 +26,8 @@ function toMaybeNum(v: string): number | string {
 function parseValue(str: string) {
   const parts = str.split(PARTS_REG);
   const inset = parts.includes('inset');
-  const last = parts.slice(-1)[0];
-  const color = !isLength(last) ? last : null;
+  // The color can come before or after the lengths
+  const color = parts.find((n) => n !== 'inset' && !isLength(n)) ?? null;
 
   const nums = parts
     .filter((n) => n !== 'inset')
