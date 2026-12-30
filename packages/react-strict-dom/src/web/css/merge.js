@@ -26,7 +26,7 @@ type StylesArray<out T> = T | ReadonlyArray<StylesArray<T>>;
 type Props = Readonly<{
   className?: string,
   'data-style-src'?: string,
-  style?: Readonly<{ [key: string]: string | number }>
+  style?: Readonly<{ [key: string]: string | number | null | void }>
 }>;
 
 const optimizedStyleq = styleq.factory({
@@ -40,7 +40,7 @@ const optimizedStyleq = styleq.factory({
 export function merge(
   ...styles: ReadonlyArray<
     StylesArray<
-      ?boolean | ?CompiledStyle | ?Readonly<[CompiledStyle, InlineStyle]>
+      false | ?CompiledStyle | ?Readonly<[CompiledStyle, InlineStyle]>
     >
   >
 ): Props {
@@ -48,7 +48,7 @@ export function merge(
   const result: {
     className?: string,
     'data-style-src'?: string,
-    style?: Readonly<{ [string]: string | number }>
+    style?: Readonly<{ [string]: string | number | null | void }>
   } = {};
   if (className != null && className !== '') {
     result.className = className;
