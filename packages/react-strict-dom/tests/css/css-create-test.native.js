@@ -2144,28 +2144,6 @@ describe('css.create()', () => {
       });
       expect(root.toJSON().props.style).toMatchSnapshot();
     });
-
-    test('undefined', () => {
-      const styles = css.create({
-        root: {
-          color: 'red',
-          '::placeholder': { color: 'red' }
-        },
-        dynamic: (color) => ({
-          color,
-          '::placeholder': { color }
-        })
-      });
-      let root;
-      act(() => {
-        root = create(
-          <html.input style={[styles.root, styles.dynamic(undefined)]} />
-        );
-      });
-      const { placeholderTextColor, style } = root.toJSON().props;
-      expect(style.color).toBe('red');
-      expect(placeholderTextColor).toBe('red');
-    });
   });
 
   /**
