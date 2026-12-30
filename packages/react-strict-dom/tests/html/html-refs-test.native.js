@@ -181,6 +181,57 @@ describe('<html.*> refs', () => {
       expect(received[5]).toBe(bare);
     });
 
+    test('inherited host node methods are looked up once per host node class', () => {
+      class BaseNode {
+        measure() {
+          return ['base', this];
+        }
+        focus() {
+          return ['base', this];
+        }
+      }
+      class ViewNode extends BaseNode {
+        focus() {
+          return ['view', this];
+        }
+      }
+      class InputNode extends BaseNode {
+        clear() {
+          return ['input', this];
+        }
+      }
+      const getStrictRef = (hostNode) => {
+        const ref = React.createRef();
+        act(() => {
+          create(<html.div ref={ref} />, { createNodeMock: () => hostNode });
+        });
+        return ref.current;
+      };
+      const getOwnPropertyNames = jest.spyOn(Object, 'getOwnPropertyNames');
+      const countLookups = () =>
+        getOwnPropertyNames.mock.calls.filter(
+          ([object]) => object === BaseNode.prototype
+        ).length;
+
+      const viewNodes = [new ViewNode(), new ViewNode()];
+      const inputNode = new InputNode();
+      const viewRefs = viewNodes.map(getStrictRef);
+      expect(countLookups()).toBe(1);
+      const inputRef = getStrictRef(inputNode);
+      expect(countLookups()).toBe(2);
+      getOwnPropertyNames.mockRestore();
+
+      viewRefs.forEach((viewRef, i) => {
+        expect(viewRef.focus()[0]).toBe('view');
+        expect(viewRef.focus()[1]).toBe(viewNodes[i]);
+        expect(viewRef.measure()[1]).toBe(viewNodes[i]);
+        expect(viewRef.clear).toBe(undefined);
+      });
+      expect(inputRef.focus()[0]).toBe('base');
+      expect(inputRef.focus()[1]).toBe(inputNode);
+      expect(inputRef.clear()[1]).toBe(inputNode);
+    });
+
     test('input ref does not throw when host node is null', () => {
       act(() => {
         create(

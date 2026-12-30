@@ -49,6 +49,11 @@ type StrictRefTarget = {
 const memoizedStrictRefs: WeakMap<HostInstance, StrictRefTarget> =
   new WeakMap();
 
+const memoizedMethodNames: WeakMap<
+  interface {},
+  ReadonlyArray<string>
+> = new WeakMap();
+
 const objectPrototype: interface {} | null = Object.getPrototypeOf({});
 
 const lengthPropertySet: ReadonlySet<string> = new Set([
@@ -75,6 +80,40 @@ function unwrapStrictRef(value: unknown): unknown {
   return node != null && memoizedStrictRefs.get(node) === value ? node : value;
 }
 
+// Host nodes of the same class share a prototype, so it is only walked once.
+function getInheritedMethodNames(node: HostInstance): ReadonlyArray<string> {
+  const nodePrototype: interface {} | null = Object.getPrototypeOf(node);
+  if (nodePrototype == null) {
+    return [];
+  }
+  const memoizedNames = memoizedMethodNames.get(nodePrototype);
+  if (memoizedNames != null) {
+    return memoizedNames;
+  }
+
+  const methodNames: Set<string> = new Set();
+  let proto: interface {} | null = nodePrototype;
+  while (proto != null && proto !== objectPrototype) {
+    const names: ReadonlyArray<string> = Object.getOwnPropertyNames(proto);
+    for (const name of names) {
+      // Accessors are left on the prototype chain: they read the plain
+      // instance fields that the wrapper already inherits.
+      if (
+        name !== 'constructor' &&
+        typeof Object.getOwnPropertyDescriptor(proto, name)?.value ===
+          'function'
+      ) {
+        methodNames.add(name);
+      }
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+
+  const result = Array.from(methodNames);
+  memoizedMethodNames.set(nodePrototype, result);
+  return result;
+}
+
 /**
  * Re-exposes the host node's inherited methods as own properties that call
  * through to the node.
@@ -87,30 +126,13 @@ function unwrapStrictRef(value: unknown): unknown {
  * the node, so their receiver does not matter.
  */
 function bindInheritedMethods(strictRef: StrictRefTarget, node: HostInstance) {
-  let proto: interface {} | null = Object.getPrototypeOf(node);
-  while (proto != null && proto !== objectPrototype) {
-    const names: ReadonlyArray<string> = Object.getOwnPropertyNames(proto);
-    for (const name of names) {
-      if (
-        name === 'constructor' ||
-        Object.getOwnPropertyDescriptor(strictRef, name) != null
-      ) {
-        continue;
-      }
-      const descriptor = Object.getOwnPropertyDescriptor(proto, name);
-      // Accessors are left on the prototype chain: they read the plain
-      // instance fields that the wrapper already inherits.
-      if (descriptor == null || typeof descriptor.value !== 'function') {
-        continue;
-      }
-      Object.defineProperty(strictRef, name, {
-        value: (...args: Array<unknown>) =>
-          // $FlowFixMe[prop-missing] - dynamic method call on the RN host node.
-          node[name](...args.map(unwrapStrictRef)),
-        configurable: true
-      });
-    }
-    proto = Object.getPrototypeOf(proto);
+  for (const name of getInheritedMethodNames(node)) {
+    Object.defineProperty(strictRef, name, {
+      value: (...args: Array<unknown>) =>
+        // $FlowFixMe[prop-missing] - dynamic method call on the RN host node.
+        node[name](...args.map(unwrapStrictRef)),
+      configurable: true
+    });
   }
 }
 
