@@ -55,10 +55,10 @@ describe('react-strict-dom/babel-preset', () => {
     expect(css.split('\n')).toEqual([
       expect.stringMatching(/^:root.*\{--rsd-size:1rem;\}$/),
       expect.stringMatching(
-        /^@media \(prefers-color-scheme: dark\).*--rsd-size:1\.5rem;/
+        /^@media \(min-width: 400px\).*--rsd-size:2rem;--rsd-opacity:0;/
       ),
       expect.stringMatching(
-        /^@media \(min-width: 400px\).*--rsd-size:2rem;--rsd-opacity:0;/
+        /^@media \(prefers-color-scheme: dark\).*--rsd-size:1\.5rem;/
       ),
       expect.stringMatching(
         /^@media \(prefers-color-scheme: dark\).*@media \(min-width: 400px\).*--rsd-size:3rem;/
@@ -206,6 +206,17 @@ describe('react-strict-dom/babel-preset', () => {
   });
 
   describe('[transform] css.create', () => {
+    test('omits undefined values returned by style functions', () => {
+      expect(
+        transform(`
+          import {css} from 'react-strict-dom';
+          export const styles = css.create({
+            root: (gap) => ({ rowGap: gap })
+          });
+        `)
+      ).toMatchSnapshot();
+    });
+
     test.each([
       ['all', 'unset'],
       ['animation', 'fade 1s'],
