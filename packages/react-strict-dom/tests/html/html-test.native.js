@@ -8,7 +8,7 @@
 import * as React from 'react';
 import { css, html } from 'react-strict-dom';
 import { act, create } from 'react-test-renderer';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 
 describe('<html.*> (native polyfills)', () => {
   beforeEach(() => {
@@ -255,6 +255,26 @@ describe('<html.*> (native polyfills)', () => {
           expect.stringContaining(
             `"display:flex" is required on the parent for "${styleProp}" to have an effect.`
           )
+        );
+      });
+
+      test(`no error for child of React Native element: "${styleProp}"`, () => {
+        const styles = css.create({
+          root: {
+            [styleProp]: 1
+          }
+        });
+        let root;
+        act(() => {
+          root = create(
+            <View>
+              <html.div style={styles.root} />
+            </View>
+          );
+        });
+        expect(root.toJSON().children[0].props.style[styleProp]).toBe(1);
+        expect(console.error).not.toHaveBeenCalledWith(
+          expect.stringContaining('"display:flex" is required on the parent')
         );
       });
     });
