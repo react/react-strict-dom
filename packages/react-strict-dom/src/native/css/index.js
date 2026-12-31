@@ -7,8 +7,11 @@
  * @flow strict
  */
 
-import type { ReactNativeProps } from '../../types/renderer.native';
-import type { ReactNativeStyle } from '../../types/renderer.native';
+import type {
+  ReactNativeProps,
+  ReactNativeStyle,
+  ReactNativeStyleValue
+} from '../../types/renderer.native';
 import type { CustomProperties } from '../../types/styles';
 import type { MutableCustomProperties } from '../../types/styles';
 import type { IStyleX } from '../../types/styles';
@@ -23,7 +26,7 @@ import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { flattenStyle } from './flattenStyleXStyles';
 import { lengthStyleKeySet } from './isLengthStyleKey';
 import { mediaQueryMatches } from './mediaQueryMatches';
-import { processStyle } from './processStyle';
+import { CURRENT_COLOR, processStyle } from './processStyle';
 import { resolveVariableReferences } from './customProperties';
 
 export { types } from './types';
@@ -127,7 +130,10 @@ type ResolveStyleOptions = Readonly<{
   fontScale: number | void,
   fontSize?: ?number,
   hover?: ?boolean,
+  inheritedColor?: ?ReactNativeStyleValue,
   inheritedFontSize: ?number,
+  inheritedTransitionProperty?: ?ReactNativeStyleValue,
+  initialColor?: ?ReactNativeStyleValue,
   prefersReducedMotion: boolean,
   viewportHeight: number,
   viewportScale: number | void,
@@ -143,6 +149,20 @@ function isScaledByReactNative(propName: string): boolean {
     propName === 'lineHeight' ||
     (propName === 'letterSpacing' && ReactNative.Platform.OS === 'android')
   );
+}
+
+/**
+ * Resolve 'currentcolor' to the color of the element
+ */
+function resolveCurrentColor(
+  color: ?ReactNativeStyleValue,
+  { inheritedColor, initialColor }: ResolveStyleOptions
+): ReactNativeStyleValue {
+  const currentColor =
+    color === 'inherit' || color === 'unset'
+      ? inheritedColor
+      : (color ?? initialColor);
+  return currentColor ?? 'black';
 }
 
 /**
@@ -314,7 +334,15 @@ export function props(
   const flatStyle = resolveStyle(style, options) as $FlowFixMe;
 
   for (const styleProp in flatStyle) {
-    const styleValue = flatStyle[styleProp];
+    let styleValue = flatStyle[styleProp];
+
+    if (styleValue === CURRENT_COLOR) {
+      styleValue = resolveCurrentColor(flatStyle.color, options) as $FlowFixMe;
+      if (options.inheritedTransitionProperty != null) {
+        // The inherited color can be an animated value
+        nativeProps.animated = true;
+      }
+    }
 
     // block/inlineSize
     if (styleProp === 'blockSize') {

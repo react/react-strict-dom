@@ -367,7 +367,11 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
   const outputAnimatedStyle: AnimatedStyle = Object.entries(
     transitionStyle
   ).reduce<AnimatedStyle>((animatedStyle, [property, value]) => {
-    const prevValue = previousStyle?.[property] ?? value;
+    let prevValue = previousStyle?.[property] ?? value;
+    if (typeof prevValue === 'object' && !Array.isArray(prevValue)) {
+      // Can't interpolate from an inherited color that is an animated value
+      prevValue = value;
+    }
 
     if (animatedValue === undefined || prevValue === value) {
       animatedStyle[property] = value;

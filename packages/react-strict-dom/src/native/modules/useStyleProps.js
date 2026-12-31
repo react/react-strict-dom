@@ -127,6 +127,11 @@ export function useStyleProps(
   } = useStyleEnvironment();
   const { scale: viewportScale } = useViewportScale();
   const inheritedStyles = useInheritedStyles();
+  // The inherited styles are already computed React Native values
+  const {
+    color: inheritedColor,
+    transitionProperty: inheritedTransitionProperty
+  } = inheritedStyles as $FlowFixMe;
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
 
   // Get the computed style props
@@ -138,10 +143,15 @@ export function useStyleProps(
       focus,
       fontScale,
       hover,
+      inheritedColor,
       inheritedFontSize:
         typeof inheritedStyles.fontSize === 'number'
           ? inheritedStyles.fontSize
           : undefined,
+      inheritedTransitionProperty,
+      // Text inputs only inherit color if their styles ask for it
+      initialColor:
+        withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
       prefersReducedMotion,
       viewportHeight,
       viewportScale,
@@ -271,6 +281,9 @@ export function applyInheritedStyles(
       hasInheritableStyle = true;
       inheritableStyle[key] = val;
       styleProps.style[key] = val;
+    } else if (value != null) {
+      // There is nothing to inherit, and React Native doesn't support 'inherit'
+      delete styleProps.style[key];
     }
   }
 
