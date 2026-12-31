@@ -61,7 +61,7 @@ type StrictPropsOnlyCompat<T> = {
   ...StrictProps,
   as?: 'div' | 'img' | 'input' | 'span' | 'textarea',
   children: (nativeProps: T) => React.Node,
-  styleProps?: ?Readonly<{ [string]: ?StrictProps['style'] }>
+  styleProps?: ?Readonly<{ [key: string]: ?StrictProps['style'] }>
 };
 
 const StrictText: component(
@@ -97,7 +97,10 @@ const Strict: component(
   ...StrictReactDOMProps
 ) = createStrict<HTMLDivElement, StrictReactDOMProps>('div', defaultProps);
 
-component Native<T>(...htmlProps: StrictPropsOnlyCompat<T>) {
+component Native<T, TElement = HTMLElement>(
+  ref?: React.RefSetter<TElement>,
+  ...htmlProps: StrictPropsOnlyCompat<T>
+) {
   const { as, styleProps, ...rest } = htmlProps;
   const { children } = rest;
   if (typeof children !== 'function') {
@@ -121,7 +124,7 @@ component Native<T>(...htmlProps: StrictPropsOnlyCompat<T>) {
 
   if (styleProps != null) {
     return (
-      <Component {...rest}>
+      <Component {...rest} ref={ref}>
         {(nativeProps: $FlowFixMe) => (
           <StyleProps
             children={children}
@@ -133,7 +136,7 @@ component Native<T>(...htmlProps: StrictPropsOnlyCompat<T>) {
     );
   }
 
-  return <Component {...rest} />;
+  return <Component {...rest} ref={ref} />;
 }
 
 // eslint-disable-next-line no-unreachable

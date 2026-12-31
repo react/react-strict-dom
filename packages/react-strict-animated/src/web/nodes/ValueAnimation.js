@@ -13,8 +13,8 @@ import type { GenerateResult } from '../animations/Animation';
  * A running animation of an AnimatedValue
  */
 export class ValueAnimation {
-  +startTime: number;
-  +endTime: number;
+  readonly startTime: number;
+  readonly endTime: number;
   #values: ReadonlyArray<number>;
 
   constructor(currentTime: number, result: GenerateResult) {

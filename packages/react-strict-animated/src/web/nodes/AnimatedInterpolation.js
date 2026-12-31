@@ -159,7 +159,7 @@ function mapStringToNumericComponents(
   } else {
     const components: Array<string | number> = [];
     let lastMatchEnd = 0;
-    let match: RegExp$matchResult | null = null;
+    let match: RegExpExecArray | null = null;
     while ((match = numericComponentRegex.exec(input)) != null) {
       if (match != null) {
         if (match.index > lastMatchEnd) {
@@ -204,7 +204,6 @@ function createStringInterpolation(
       if (output.isColor) {
         return output.components;
       } else {
-        // $FlowFixMe[incompatible-call]
         return output.components.filter((c) => typeof c === 'number');
       }
     });
@@ -276,7 +275,7 @@ class AnimatedInterpolation<
 
 function createInterpolator<TOutput extends number | string>(
   config: InterpolationConfig<TOutput>
-): ((number) => TOutput) | null {
+): ((input: number) => TOutput) | null {
   switch (typeof config.outputRange[0]) {
     case 'number': {
       return createNumericInterpolation(config as $FlowFixMe) as $FlowFixMe;
@@ -298,6 +297,5 @@ export function Interpolate<TOutput extends number | string>(
   if (interpolator == null) {
     throw new Error('Invalid output range');
   }
-  // $FlowFixMe[incompatible-type] - Flow currently doesn't have a mechanism to refine the polymorphic config type
   return new AnimatedInterpolation(value, interpolator);
 }

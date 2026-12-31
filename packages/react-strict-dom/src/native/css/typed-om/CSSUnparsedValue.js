@@ -183,7 +183,7 @@ export class CSSUnparsedValue /*extends CSSStyleValue*/ {
     return this._tokens.length;
   }
 
-  values(): Iterator<CSSUnparsedSegment> {
+  values(): IterableIterator<CSSUnparsedSegment> {
     return this._tokens.values();
   }
 

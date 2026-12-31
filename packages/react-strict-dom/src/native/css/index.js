@@ -43,10 +43,12 @@ export const __customProperties: MutableCustomProperties = {};
  * which can be done at initialization-time (could potentially be done at
  * compile-time in the future).
  */
-function _create<S extends { +[string]: { +[string]: unknown } }>(styles: S): {
-  [string]: unknown
+function _create<
+  S extends { readonly [key: string]: { readonly [key: string]: unknown } }
+>(styles: S): {
+  [key: string]: unknown
 } {
-  const result: { [string]: unknown } = {};
+  const result: { [key: string]: unknown } = {};
   for (const styleName in styles) {
     const val = styles[styleName];
     if (typeof val === 'function') {
@@ -77,12 +79,12 @@ export const createTheme = (
 };
 
 export const defineConsts = (constants: {
-  [string]: string
-}): { [string]: string } => {
+  [key: string]: string
+}): { readonly [key: string]: string } => {
   return Object.freeze(constants);
 };
 
-type Tokens = { [string]: string };
+type Tokens = { [key: string]: string };
 let defineVarsCount = 1;
 export const defineVars = (tokens: CustomProperties): Tokens => {
   const result: Tokens = {};
@@ -111,7 +113,7 @@ export const firstThatWorks = <T extends string | number>(
 export { keyframes } from './keyframes';
 
 type PositionTry = {
-  +[k: string]: string | number
+  readonly [k: string]: string | number
 };
 function _positionTry(p: PositionTry): PositionTry {
   if (__DEV__) {
@@ -119,7 +121,8 @@ function _positionTry(p: PositionTry): PositionTry {
   }
   return p;
 }
-export const positionTry: (PositionTry) => string = _positionTry as $FlowFixMe;
+export const positionTry: (positionTry: PositionTry) => string =
+  _positionTry as $FlowFixMe;
 
 export type ColorScheme = 'light' | 'dark' | 'normal';
 
@@ -195,9 +198,11 @@ function resolveColorScheme(
  * Resolve 'props'
  */
 function resolveStyle(
-  style: ReadonlyArray<?{ +[string]: unknown }> | { +[string]: unknown },
+  style:
+    | ReadonlyArray<?{ readonly [key: string]: unknown }>
+    | { readonly [key: string]: unknown },
   options: ResolveStyleOptions
-): { +[string]: unknown } {
+): { readonly [key: string]: unknown } {
   const {
     active,
     focus,
@@ -210,8 +215,8 @@ function resolveStyle(
   } = options;
   const customProperties = options.customProperties || __customProperties;
 
-  const result: { [string]: unknown } = {};
-  const stylesToReprocess: { [string]: unknown } = {};
+  const result: { [key: string]: unknown } = {};
+  const stylesToReprocess: { [key: string]: unknown } = {};
   const flatStyle = flattenStyle(style);
 
   for (const propName in flatStyle) {
@@ -351,7 +356,7 @@ function resolveStyle(
 
 export function props(
   this: ResolveStyleOptions,
-  ...style: ReadonlyArray<?{ +[key: string]: unknown }>
+  ...style: ReadonlyArray<?{ readonly [key: string]: unknown }>
 ): ReactNativeProps {
   let options = this;
 

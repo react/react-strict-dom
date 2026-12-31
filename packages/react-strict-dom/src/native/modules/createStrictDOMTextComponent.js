@@ -27,7 +27,7 @@ import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
   ...StrictPropsOriginal,
-  children?: React.Node | ((ReactNativeProps) => React.Node)
+  children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
 
 function hasElementChildren(children: unknown): boolean {
@@ -129,6 +129,7 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact Text

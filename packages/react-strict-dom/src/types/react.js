@@ -7,8 +7,6 @@
  * @flow strict
  */
 
-import * as React from 'react';
-
 export type CallbackRef<T> = (node: T | null) => unknown;
 export type ObjectRef<T> = { writeonly current: T, ... };
-export type Ref<T> = CallbackRef<T> | ObjectRef<T | null> | React.RefObject<T>;
+export type Ref<T> = CallbackRef<T> | ObjectRef<T | null>;

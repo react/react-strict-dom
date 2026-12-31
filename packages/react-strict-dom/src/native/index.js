@@ -23,7 +23,7 @@ import {
   useViewportScale
 } from './modules/ContextViewportScale';
 
-type ProviderValue = Readonly<{ [string]: string | number }>;
+type ProviderValue = Readonly<{ [key: string]: string | number }>;
 
 type ProviderProps = Readonly<{
   children: React.Node,

@@ -7,14 +7,14 @@
  * @flow strict
  */
 
-type Value = string | number | { +[condition: string]: Value };
+type Value = string | number | { readonly [condition: string]: Value };
 
 type TypeFunction = (value: Value) => Value;
 
 const identity: TypeFunction = (value) => value;
 
 // Numbers are converted to the same units as StyleX on web
-const withUnit = (toUnit: (number) => string): TypeFunction => {
+const withUnit = (toUnit: (value: number) => string): TypeFunction => {
   const convert: TypeFunction = (value) => {
     if (typeof value === 'number') {
       return toUnit(value);

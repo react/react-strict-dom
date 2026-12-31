@@ -21,8 +21,8 @@ if (__DEV__) {
 }
 
 export const ProvideCustomProperties: React.ComponentType<{
-  +value: CustomProperties,
-  +children?: React.Node
+  readonly value: CustomProperties,
+  readonly children?: React.Node
 }> = ContextCustomProperties.Provider;
 
 /**

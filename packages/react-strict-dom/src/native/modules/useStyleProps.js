@@ -180,6 +180,7 @@ export function useStyleProps(
     viewportScale,
     viewportWidth
   };
+  // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
   const styleProps = css.props.call(styleOptions, flatStyle);
   // React Native doesn't support this style. It is only used by light-dark().
   const { colorScheme: elementColorScheme } = styleProps.style;
@@ -233,6 +234,7 @@ export function useStyleProps(
       {
         inheritsAnimation,
         resolveKeyframe: (keyframe) => {
+          // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
           const { style } = css.props.call(
             {
               ...styleOptions,
@@ -328,7 +330,7 @@ export function applyInheritedStyles(
   } = inheritedStyles;
 
   // Create inherited values lookup for performance
-  const inheritedValues: Readonly<{ [string]: ?ReactNativeStyleValue }> = {
+  const inheritedValues: Readonly<{ [key: string]: ?ReactNativeStyleValue }> = {
     color: inheritedColor,
     cursor: inheritedCursor,
     fontFamily: inheritedFontFamily,

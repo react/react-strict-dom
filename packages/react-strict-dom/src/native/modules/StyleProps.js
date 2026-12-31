@@ -32,7 +32,7 @@ import { useViewportScale } from './ContextViewportScale';
 type Props = Readonly<{
   children: (nativeProps: $FlowFixMe) => React.Node,
   nativeProps: ReactNativeProps,
-  styleProps: Readonly<{ [string]: ?Styles }>
+  styleProps: Readonly<{ [key: string]: ?Styles }>
 }>;
 
 const CONTENT_CONTAINER_STYLE = 'contentContainerStyle';
@@ -72,6 +72,7 @@ export component StyleProps(...props: Props) {
         ? extendCustomProperties(inheritedCustomProperties, theme)
         : inheritedCustomProperties;
 
+    // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
     const resolvedProps = css.props.call(
       {
         ...environment,
