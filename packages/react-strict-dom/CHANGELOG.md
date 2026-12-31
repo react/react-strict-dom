@@ -7,6 +7,8 @@
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
+* [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
+* [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
 
 ### New features
 
@@ -14,6 +16,7 @@
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
+* [Native] `css.defineVars` supports variables with fixed names. A key that starts with `--` is used as the name, as on web.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
 * [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.

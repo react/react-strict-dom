@@ -58,7 +58,7 @@ function _create<S extends { +[string]: { +[string]: unknown } }>(styles: S): {
 }
 export const create: IStyleX['create'] = _create as $FlowFixMe;
 
-const RE_CAPTURE_VAR_NAME = /^var\(--(.*)\)$/;
+const RE_CAPTURE_VAR_NAME = /^var\((--.*)\)$/;
 export const createTheme = (
   baseTokens: Tokens,
   overrides: CustomProperties
@@ -66,8 +66,8 @@ export const createTheme = (
   const result: MutableCustomProperties = { $$theme: 'theme' };
   for (const key in baseTokens) {
     const varName: string = baseTokens[key];
-    const normalizedKey = varName.replace(RE_CAPTURE_VAR_NAME, '$1');
-    result[normalizedKey] = overrides[key];
+    const customPropName = varName.replace(RE_CAPTURE_VAR_NAME, '$1');
+    result[customPropName] = overrides[key];
   }
   return result;
 };
@@ -84,8 +84,12 @@ export const defineVars = (tokens: CustomProperties): Tokens => {
   const result: Tokens = {};
   for (const key in tokens) {
     const value = tokens[key];
-    const customPropName = `${key}__id__${defineVarsCount++}`;
-    result[key] = `var(--${customPropName})`;
+    // Keys that start with '--' are used as the name of the variable.
+    // Other keys are given a unique name.
+    const customPropName = key.startsWith('--')
+      ? key
+      : `--${key}__id__${defineVarsCount++}`;
+    result[key] = `var(${customPropName})`;
     // NOTE: it's generally not a good idea to mutate the default context,
     // but defineVars is always called before any component body is evaluated,
     // and so it's safe to do so here.

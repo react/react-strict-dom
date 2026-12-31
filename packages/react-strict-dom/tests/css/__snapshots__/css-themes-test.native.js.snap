@@ -3,7 +3,7 @@
 exports[`css.* themes css.createTheme: theme 1`] = `
 {
   "$$theme": "theme",
-  "rootColor__id__3": "green",
+  "--rootColor__id__3": "green",
 }
 `;
 
