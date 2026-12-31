@@ -53,6 +53,7 @@
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 * [Native] `onClick` is called on links that have an `href`.
+* [Native] Flex styles, such as `flex: 1`, no longer log an error on an outermost `html.*` element, because its parent is a React Native element.
 
 ### Internal
 
