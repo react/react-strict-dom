@@ -17,7 +17,7 @@ export default function ParallelAnimation(
   let doneCount = 0;
   // Make sure we only call stop() at most once for each animation
   const hasEnded: { [number]: boolean } = {};
-  const stopTogether = config?.stopTogether ?? false;
+  const stopTogether = config?.stopTogether ?? true;
 
   const result = {
     reset() {
