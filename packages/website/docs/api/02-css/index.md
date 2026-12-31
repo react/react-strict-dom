@@ -47,6 +47,7 @@ The following tables represent the compatibility status of the strict CSS API fo
 | clamp() | ❌ | ❌ | |
 | `currentcolor` | 🟡 Partial | 🟡 Partial | Not supported within longer values, e.g., `boxShadow` |
 | `em` units | 🟡 | 🟡 | |
+| `light-dark()` | 🟡 | 🟡 | |
 | max() | ❌ | ❌ | |
 | min() | ❌ | ❌ | |
 | minmax() | ❌ | ❌ | |
@@ -131,6 +132,7 @@ The following tables represent the compatibility status of the strict CSS API fo
 | caretColor | 🟡 | ❌ | |
 | clipPath | ❌ | ❌ | |
 | color | ✅ | ✅ | |
+| colorScheme | 🟡 Partial | 🟡 Partial | Only affects `light-dark()` |
 | columnGap | ✅ | ✅ | |
 | cursor | ❌ | ✅ Partial | |
 | direction | ❌ | ❌ | |

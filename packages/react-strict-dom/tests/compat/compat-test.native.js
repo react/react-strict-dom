@@ -280,6 +280,23 @@ describe('<compat.native>', () => {
       expect(nativeProps).not.toHaveProperty('styleProps');
     });
 
+    test('resolves light-dark() using the inherited "colorScheme"', () => {
+      const schemeStyles = css.create({
+        color: { color: 'light-dark(black, white)' },
+        dark: { colorScheme: 'dark' },
+        light: { colorScheme: 'light' }
+      });
+      const { icon, overridden } = getNativeProps({
+        style: schemeStyles.dark,
+        styleProps: {
+          icon: schemeStyles.color,
+          overridden: [schemeStyles.color, schemeStyles.light]
+        }
+      });
+      expect(icon).toEqual({ color: 'white' });
+      expect(overridden).toEqual({ color: 'black' });
+    });
+
     test('inherits from the styles of the element and its ancestors', () => {
       const wrap = (element) => (
         <html.div style={styles.root}>{element}</html.div>

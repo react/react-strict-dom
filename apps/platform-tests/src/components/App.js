@@ -66,8 +66,35 @@ const themedStyles = css.create({
     borderColor: systemColors.outlineColor,
     borderStyle: 'solid',
     borderWidth: 5
+  },
+  lightDark: {
+    backgroundColor: systemColors.lightDarkColor
+  },
+  colorSchemeLight: {
+    colorScheme: 'light'
+  },
+  colorSchemeDark: {
+    colorScheme: 'dark'
   }
 });
+
+function ColorSchemeExample() {
+  const square = (
+    // $FlowFixMe[incompatible-type]
+    <html.div style={[themedStyles.square, themedStyles.lightDark]} />
+  );
+  return (
+    // $FlowFixMe[incompatible-type]
+    <html.div style={themedStyles.container}>
+      {/* system color scheme */}
+      {square}
+      {/* always yellow */}
+      <html.div style={themedStyles.colorSchemeLight}>{square}</html.div>
+      {/* always blue */}
+      <html.div style={themedStyles.colorSchemeDark}>{square}</html.div>
+    </html.div>
+  );
+}
 
 function ThemeExample() {
   return (
@@ -557,6 +584,7 @@ function Shell(): React.MixedElement {
           </html.div>
 
           <ThemeExample />
+          <ColorSchemeExample />
         </ExampleBlock>
 
         {/* hover */}

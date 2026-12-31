@@ -17,6 +17,7 @@
 * Export the `StyleTypes` type.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
 * [Native] `css.defineVars` supports variables with fixed names. A key that starts with `--` is used as the name, as on web.
+* [Native] Polyfill `light-dark()`, and the `colorScheme` style that it depends on. If `colorScheme` isn't set, it uses the color scheme of the app.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
 * [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.

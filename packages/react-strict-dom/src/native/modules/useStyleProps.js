@@ -89,6 +89,8 @@ const eventHandlerNames: ReadonlyArray<EventHandlerName> = [
 type InheritedStyleOptions = Readonly<{
   // The names of properties with transitions or animations
   animatedProperties?: ?ReadonlyArray<string>,
+  // The color scheme that descendants inherit
+  colorScheme?: ?ReactNativeStyleValue,
   provideInheritableStyle: boolean,
   withTextStyle: boolean,
   withInheritedStyle: boolean
@@ -150,6 +152,7 @@ export function useStyleProps(
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,
+    colorScheme: inheritedColorScheme,
     transitionProperty: inheritedTransitionProperty
   } = inheritedStyles as $FlowFixMe;
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
@@ -159,6 +162,7 @@ export function useStyleProps(
     active,
     colorScheme,
     customProperties: customProperties ?? emptyObject,
+    elementColorScheme: inheritedColorScheme,
     focus,
     fontScale,
     hover,
@@ -177,6 +181,9 @@ export function useStyleProps(
     viewportWidth
   };
   const styleProps = css.props.call(styleOptions, flatStyle);
+  // React Native doesn't support this style. It is only used by light-dark().
+  const { colorScheme: elementColorScheme } = styleProps.style;
+  delete styleProps.style.colorScheme;
 
   if (handlers != null) {
     for (const handler of eventHandlerNames) {
@@ -229,6 +236,8 @@ export function useStyleProps(
           const { style } = css.props.call(
             {
               ...styleOptions,
+              elementColorScheme: (elementColorScheme ??
+                inheritedColorScheme) as $FlowFixMe,
               // The styles that 'currentcolor' and 'em' refer to
               inheritedFontSize:
                 keyframe.fontSize == null && typeof fontSize === 'number'
@@ -240,6 +249,7 @@ export function useStyleProps(
             { display: 'flex' },
             keyframe
           );
+          delete style.colorScheme;
           delete style.display;
           return style;
         }
@@ -265,6 +275,7 @@ export function useStyleProps(
             ...getAnimatedProperties(animationName)
           ]
         : transitionProperties,
+    colorScheme: elementColorScheme,
     provideInheritableStyle,
     withInheritedStyle,
     withTextStyle
@@ -288,6 +299,7 @@ export function applyInheritedStyles(
 ): ?Style {
   const {
     animatedProperties,
+    colorScheme,
     provideInheritableStyle,
     withInheritedStyle,
     withTextStyle
@@ -393,6 +405,11 @@ export function applyInheritedStyles(
     ) {
       inheritableStyle.transitionProperty = animatedProperties.join(', ');
     }
+  }
+
+  if (colorScheme != null && provideInheritableStyle === true) {
+    hasInheritableStyle = true;
+    inheritableStyle.colorScheme = colorScheme;
   }
 
   return hasInheritableStyle && provideInheritableStyle === true

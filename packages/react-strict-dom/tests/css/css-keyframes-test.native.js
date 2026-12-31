@@ -476,6 +476,34 @@ describe('css.keyframes()', () => {
     expect(getStyle(root).backgroundColor).toBe('rgba(0, 0, 255, 1)');
   });
 
+  test('light-dark()', () => {
+    const color = 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))';
+    const animationName = css.keyframes({
+      from: { backgroundColor: color },
+      to: { backgroundColor: 'light-dark(red, green)', colorScheme: 'dark' }
+    });
+    const styles = css.create({
+      dark: { colorScheme: 'dark' },
+      root: { animationDuration: '1s', animationName }
+    });
+    const LIGHT = 'rgba(0, 0, 0, 1)';
+    const DARK = 'rgba(255, 255, 255, 1)';
+
+    const root = render(<html.div style={styles.root} />);
+    expect(getStyle(root).backgroundColor).toBe(LIGHT);
+    // The element, or an ancestor, sets the color scheme
+    update(root, <html.div style={[styles.root, styles.dark]} />);
+    expect(getStyle(root).backgroundColor).toBe(DARK);
+    expect(getStyle(root)).not.toHaveProperty('colorScheme');
+    const inherited = render(
+      <html.div style={styles.dark}>
+        <html.div style={styles.root} />
+      </html.div>
+    );
+    const [child] = inherited.toJSON().children;
+    expect(JSON.stringify(child.props.style)).toContain(DARK);
+  });
+
   test('variables', () => {
     const vars = css.defineVars({ width: '200px' });
     const theme = css.createTheme(vars, { width: '400px' });
