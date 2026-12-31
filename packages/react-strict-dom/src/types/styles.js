@@ -11,17 +11,15 @@ import type {
   InlineStyles,
   StyleXArray,
   StyleXStyles,
-  Theme,
-  VarGroup
+  Theme
 } from '@stylexjs/stylex';
 
 import typeof * as TStyleX from '@stylexjs/stylex';
 
 export type Style = InlineStyles;
 
-export type Styles = StyleXArray<
-  StyleXStyles<> | Theme<VarGroup<{ readonly [key: string]: unknown }>>
->;
+// Themes can be for any group of variables
+export type Styles = StyleXArray<StyleXStyles<> | Theme<$FlowFixMe>>;
 
 export type IStyleX = Readonly<{
   create: TStyleX['create'],

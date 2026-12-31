@@ -28,6 +28,7 @@ jobs:
     - run: npm install
     - run: npm run build
     - run: npm run flow
+    - run: npm run typescript
 
   lint:
     runs-on: ubuntu-latest
