@@ -31,13 +31,15 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
       metric: 'loads per second',
       type: 'load'
     })),
-    ...renderTests.map(({ create, name }) => ({
-      name,
-      platform,
-      setup: () => ({ run: () => mount(create(0)).unmount() }),
-      metric: 'mount',
-      type: 'render'
-    })),
+    ...renderTests
+      .filter(({ isUpdateOnly }) => !isUpdateOnly)
+      .map(({ create, name }) => ({
+        name,
+        platform,
+        setup: () => ({ run: () => mount(create(0)).unmount() }),
+        metric: 'mount',
+        type: 'render'
+      })),
     ...renderTests.map(({ create, name }) => ({
       name,
       platform,
