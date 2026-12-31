@@ -21,7 +21,11 @@ import * as React from 'react';
 import * as compat from './compat';
 import * as html from './html';
 import * as _css from './css';
-import { ProvideCustomProperties } from './modules/ContextCustomProperties';
+import {
+  extendCustomProperties,
+  ProvideCustomProperties,
+  useCustomProperties
+} from './modules/ContextCustomProperties';
 import {
   ProvideViewportScale,
   useViewportScale
@@ -53,9 +57,18 @@ export type {
 
 function ThemeProvider(props: ProviderProps): React.Node {
   const { children, customProperties } = props;
+  const inheritedCustomProperties = useCustomProperties(null);
 
-  return customProperties ? (
-    <ProvideCustomProperties children={children} value={customProperties} />
+  const value = React.useMemo(
+    () =>
+      customProperties
+        ? extendCustomProperties(inheritedCustomProperties, customProperties)
+        : null,
+    [inheritedCustomProperties, customProperties]
+  );
+
+  return value != null ? (
+    <ProvideCustomProperties children={children} value={value} />
   ) : (
     children
   );
