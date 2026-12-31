@@ -21,6 +21,7 @@ import { ProvideCustomProperties } from './ContextCustomProperties';
 import { ProvideDisplayInside, useDisplayInside } from './ContextDisplayInside';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { TextString } from './TextString';
+import { applyDisplayStyle } from './applyDisplayStyle';
 import { errorMsg } from '../../shared/logUtils';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
@@ -140,11 +141,6 @@ function applyViewProps(
     nativeProps.children = <TextString children={textContent} />;
   }
 
-  // Polyfill for default of "display:block"
-  // which implies "displayInside:flow"
-  let nextDisplayInsideValue: 'flow' | 'flex' = 'flow';
-  const displayValue = nativeProps.style.display;
-
   if (__DEV__) {
     const nativeStyle = nativeProps.style;
     if (displayInsideValue !== 'flex') {
@@ -167,33 +163,7 @@ function applyViewProps(
     }
   }
 
-  if (displayValue === 'flex') {
-    nextDisplayInsideValue = 'flex';
-    nativeProps.style.alignContent ??= 'stretch';
-    nativeProps.style.alignItems ??= 'stretch';
-    nativeProps.style.flexBasis ??= 'auto';
-    nativeProps.style.flexDirection ??= 'row';
-    nativeProps.style.flexShrink ??= 1;
-    nativeProps.style.flexWrap ??= 'nowrap';
-    nativeProps.style.justifyContent ??= 'flex-start';
-  } else if (displayValue === 'block' && displayInsideValue === 'flow') {
-    // Force the block emulation styles
-    nextDisplayInsideValue = 'flow';
-    nativeProps.style.alignItems = 'stretch';
-    nativeProps.style.display = 'flex';
-    nativeProps.style.flexBasis = 'auto';
-    nativeProps.style.flexDirection = 'column';
-    nativeProps.style.flexShrink = 0;
-    nativeProps.style.flexWrap = 'nowrap';
-    nativeProps.style.justifyContent = 'flex-start';
-  }
-
-  if (displayInsideValue === 'flex') {
-    // flex child should not shrink by default
-    nativeProps.style.flexShrink ??= 1;
-  }
-
-  return nextDisplayInsideValue;
+  return applyDisplayStyle(nativeProps.style, displayInsideValue);
 }
 
 export function createStrictDOMComponent<T, P extends StrictProps>(

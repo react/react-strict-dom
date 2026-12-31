@@ -44,6 +44,9 @@ export component Foo(...props: FooProps) {
 * `as: 'div' | 'img' | 'input' | 'span' | 'textarea'`
   * Tells the component which base HTML element type to use when translating the props for native. For example, if rendering to a multiline `TextInput`, use `textarea`. Defaults to `div`.
 
+* `styleProps: { [string]: Style }`
+  * Additional styles to resolve. Each one is added to `nativeProps` using the same name. See [Styling other props](#styling-other-props).
+
 #### Styling SVG elements
 
 SVG properties such as `fill` and `stroke` can be set using `css.create`. The [`react-native-svg`](https://github.com/software-mansion/react-native-svg) library reads these properties from `style`, so its elements don't need any other props to be styled. The value `currentColor` is the text color of the element, which can be inherited.
@@ -69,3 +72,39 @@ const styles = css.create({
 
 <Path d="M0 0h24v24H0z" style={styles.mark} />
 ```
+
+#### Styling other props
+
+Use `styleProps` if a React Native component has other props that are styles. For example, the `contentContainerStyle` prop of `ScrollView`.
+
+```jsx
+export component ScrollView(...props: ScrollViewProps) {
+  const { children, contentContainerStyle, ...rest } = props;
+  return (
+    <compat.native {...rest} styleProps={{ contentContainerStyle }}>
+      {(nativeProps: React.PropsOf<NativeScrollView>) => (
+        <NativeScrollView {...nativeProps}>{children}</NativeScrollView>
+      )}
+    </compat.native>
+  );
+}
+```
+
+It can also be used for props that need a value from a style. The name can be anything that isn't already used by `nativeProps`.
+
+```jsx
+const styles = css.create({
+  icon: { color: 'inherit', width: tokens.iconSize }
+});
+
+<compat.native style={style} styleProps={{ icon: styles.icon }}>
+  {({ icon, ...nativeProps }: IconProps) => (
+    <Icon {...nativeProps} color={icon.color} size={icon.width} />
+  )}
+</compat.native>
+```
+
+* Each style is resolved as if it belonged to a child of the element. It uses the themes and inherited text styles of the element, unless `as` is `img`, `input`, or `textarea`, in which case it uses those of the element's ancestors.
+* Inherited text styles are only included if the value is `inherit`.
+* The `contentContainerStyle` name is special. Its themes, text styles, and `display` are provided to the children of the element, because that is where they are rendered.
+* Interactive states (e.g., `:hover`) use their default value, and transitions are ignored.
