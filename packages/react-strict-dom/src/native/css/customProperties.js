@@ -23,27 +23,6 @@ type ResolveContext = Readonly<{
   ...
 }>;
 
-const memoizedValues = new Map<string, string>();
-
-function camelize(s: string): string {
-  const memoizedValue = memoizedValues.get(s);
-  if (memoizedValue != null) {
-    return memoizedValue;
-  }
-  const result = s.replace(/-./g, (x) => x.toUpperCase()[1]);
-  memoizedValues.set(s, result);
-  return result;
-}
-
-function getVariableName(name: string): string {
-  if (__DEV__) {
-    if (!name.startsWith('--')) {
-      throw new Error("Invalid variable name, must begin with '--'");
-    }
-  }
-  return name.substring(2);
-}
-
 export function stringNeedsResolution(input: string): boolean {
   return input.includes('var(') || input.includes('light-dark(');
 }
@@ -87,13 +66,9 @@ function resolveVariableReferenceValue(
   propertyRegistry: CustomProperties,
   context: ResolveContext
 ) {
-  const variableName = getVariableName(variable.variable);
   const fallbackValue = variable.fallback;
 
-  // TODO: remove camelize
-  // https://github.com/facebook/react-strict-dom/pull/73
-  let variableValue: unknown =
-    propertyRegistry[variableName] ?? propertyRegistry[camelize(variableName)];
+  let variableValue: unknown = propertyRegistry[variable.variable];
   if (variableValue != null && typeof variableValue === 'object') {
     variableValue = selectVariableValue(variableValue, context)?.value;
   }

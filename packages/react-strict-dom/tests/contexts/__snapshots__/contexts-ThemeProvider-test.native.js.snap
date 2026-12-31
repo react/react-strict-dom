@@ -19,6 +19,7 @@ exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
     style={
       {
         "boxSizing": "content-box",
+        "color": "green",
         "overflow": "visible",
         "position": "static",
       }
@@ -29,7 +30,6 @@ exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
   <Text
     style={
       {
-        "backgroundColor": "red",
         "boxSizing": "content-box",
         "color": "red",
         "overflow": "visible",
@@ -39,31 +39,6 @@ exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
   >
     Expect color:red
   </Text>,
-]
-`;
-
-exports[`<contexts.*> <ThemeProvider> kebab case string var to camel case 1`] = `
-[
-  <Text
-    style={
-      {
-        "boxSizing": "content-box",
-        "color": "red",
-        "overflow": "visible",
-        "position": "static",
-      }
-    }
-  />,
-  <Text
-    style={
-      {
-        "boxSizing": "content-box",
-        "color": "red",
-        "overflow": "visible",
-        "position": "static",
-      }
-    }
-  />,
 ]
 `;
 

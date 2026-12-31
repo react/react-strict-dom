@@ -13,13 +13,14 @@ import { css } from 'react-strict-dom';
 
 export const tokens: StyleVars<
   Readonly<{
-    squareColor: string,
+    '--square-color': string,
     textColor: string,
     inputColor: string,
     inputPlaceholderColor: string
   }>
 > = css.defineVars({
-  squareColor: 'red',
+  // The '--' prefix gives the variable a fixed name
+  '--square-color': 'red',
   textColor: {
     default: 'darkred',
     '@media (prefers-color-scheme: dark)': 'lightred'

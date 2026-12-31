@@ -7,6 +7,8 @@
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
+* [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
+* [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
 
 ### New features
 
@@ -14,6 +16,7 @@
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
+* [Native] `css.defineVars` supports variables with fixed names. A key that starts with `--` is used as the name, as on web.
 * [Native] Polyfill `light-dark()`, and the `colorScheme` style that it depends on. If `colorScheme` isn't set, it uses the color scheme of the app.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
@@ -44,6 +47,8 @@
   * Properties can have different durations, delays, and timing functions. Delays can be negative.
   * Percentages in `transform` are animated, `opacity`, `transform`, and `backgroundColor` can be added or removed, and values that can't be interpolated, such as `auto`, no longer result in invalid styles.
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
+* [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
+* [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 
 ### Internal
