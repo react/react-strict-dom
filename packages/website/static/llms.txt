@@ -317,7 +317,8 @@ function CustomText(props) {
 ### Limitations
 - No flow/grid layout or inline flexbox on native
 - No margin collapse
-- No `calc()`, `min()`, `max()`, `clamp()`
+- `calc()` can't combine `%` with other units, except for `px` in `translateX()` and `translateY()`
+- No `min()`, `max()`, `clamp()`
 - No `url()` values
 - No 3D transforms
 - No animation properties (use React Native Animated)

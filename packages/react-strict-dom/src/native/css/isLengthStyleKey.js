@@ -81,3 +81,15 @@ export const lengthStyleKeySet: Set<string> = new Set([
   'top',
   'width'
 ]);
+
+const RE_SIGNED_LENGTH = /^(bottom|inset|left|margin|outlineOffset|right|top)/;
+
+/**
+ * Lengths that can't be negative, e.g., sizes and padding
+ */
+export function isNonNegativeLengthStyleKey(propName: string): boolean {
+  return (
+    propName === 'flexBasis' ||
+    (lengthStyleKeySet.has(propName) && !RE_SIGNED_LENGTH.test(propName))
+  );
+}

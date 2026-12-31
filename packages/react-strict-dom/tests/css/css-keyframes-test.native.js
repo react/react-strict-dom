@@ -504,6 +504,28 @@ describe('css.keyframes()', () => {
     expect(JSON.stringify(child.props.style)).toContain(DARK);
   });
 
+  test('calc()', () => {
+    const name = css.keyframes({
+      from: {
+        transform: 'translateX(calc(-50% + 0px))',
+        width: 'calc(0px * 2)'
+      },
+      to: { transform: 'translateX(-100%)', width: 'calc(100vh - 100px)' }
+    });
+    const styles = css.create({
+      root: {
+        animationDuration: 'calc(500ms * 2)',
+        animationName: name,
+        animationTimingFunction: 'linear'
+      }
+    });
+    const root = render(<html.div style={styles.root} />);
+    advance(500);
+    const { transform, width } = getStyle(root);
+    expect(width / 900).toBeCloseTo(0.5, 1);
+    expect(parseFloat(transform[0].translateX) / -75).toBeCloseTo(1, 1);
+  });
+
   test('variables', () => {
     const vars = css.defineVars({ width: '200px' });
     const theme = css.createTheme(vars, { width: '400px' });
