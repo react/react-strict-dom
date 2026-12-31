@@ -14,6 +14,7 @@ import type {
 } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
 import type { Style } from '../../types/styles';
+import type { StyleAnimationProps } from './styleAnimation';
 
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { extractStyleThemes } from './extractStyleThemes';
@@ -400,6 +401,7 @@ type OptionsType = {|
   withInheritedStyle: boolean
 |};
 type ReturnType = {|
+  animation: ?StyleAnimationProps,
   customProperties: ?CustomProperties,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
@@ -426,17 +428,21 @@ export function useNativeProps(
     extractStyleThemes(renderStyle);
   const customProperties = useCustomProperties(customPropertiesFromThemes);
 
-  const { nativeProps, inheritableStyle } = useStyleProps(extractedStyle, {
-    customProperties,
-    provideInheritableStyle: options.provideInheritableStyle,
-    withTextStyle: options.withTextStyle,
-    withInheritedStyle: options.withInheritedStyle,
-    writingDirection: dir
-  });
+  const { animation, nativeProps, inheritableStyle } = useStyleProps(
+    extractedStyle,
+    {
+      customProperties,
+      provideInheritableStyle: options.provideInheritableStyle,
+      withTextStyle: options.withTextStyle,
+      withInheritedStyle: options.withInheritedStyle,
+      writingDirection: dir
+    }
+  );
 
   applyHtmlProps(nativeProps, props);
 
   return {
+    animation,
     customProperties:
       customPropertiesFromThemes != null ? customProperties : null,
     nativeProps,

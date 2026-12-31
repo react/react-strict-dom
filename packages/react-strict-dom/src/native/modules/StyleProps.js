@@ -84,11 +84,12 @@ export component StyleProps(...props: Props) {
       flatStyle
     );
 
-    // Transitions are not supported
-    delete resolvedProps.style.transitionDelay;
-    delete resolvedProps.style.transitionDuration;
-    delete resolvedProps.style.transitionProperty;
-    delete resolvedProps.style.transitionTimingFunction;
+    // Animations and transitions are not supported
+    for (const property in resolvedProps.style) {
+      if (/^(animation|transition)/.test(property)) {
+        delete resolvedProps.style[property];
+      }
+    }
 
     // Only inherit the styles that ask for it
     const inheritableStyle = applyInheritedStyles(

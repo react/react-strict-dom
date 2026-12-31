@@ -56,14 +56,13 @@ describe('css.create()', () => {
     });
 
     test('animationName', () => {
-      css.keyframes({
+      const name = css.keyframes({
         '100%': {
           width: 1000
         }
       });
-      expect(console.error).toHaveBeenCalledWith(
-        expect.stringContaining('css.keyframes() is not supported')
-      );
+      expect(name).toEqual(expect.any(String));
+      expect(console.error).not.toHaveBeenCalled();
     });
 
     test('backgroundImage', () => {

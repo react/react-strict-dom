@@ -100,16 +100,7 @@ export const firstThatWorks = <T extends string | number>(
   return values[0];
 };
 
-type Keyframes = {
-  +[key: string]: { +[k: string]: string | number }
-};
-function _keyframes(k: Keyframes): Keyframes {
-  if (__DEV__) {
-    errorMsg('css.keyframes() is not supported.');
-  }
-  return k;
-}
-export const keyframes: (Keyframes) => string = _keyframes as $FlowFixMe;
+export { keyframes } from './keyframes';
 
 type PositionTry = {
   +[k: string]: string | number

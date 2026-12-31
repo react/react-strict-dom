@@ -87,7 +87,9 @@ module.exports = {
       ],
       transform: {
         '\\.[jt]sx?$': ['babel-jest', babelConfig()]
-      }
+      },
+      // The animation tests use the source code of Animated
+      transformIgnorePatterns: ['/node_modules/(?!react-native/)']
     },
     {
       displayName: 'react-strict-dom (Node)',

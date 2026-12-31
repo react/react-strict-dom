@@ -14,6 +14,8 @@ import type {
   ReactNativeTransform
 } from '../../types/renderer.native';
 
+import type { AnimationState } from './styleAnimation';
+
 import * as React from 'react';
 import * as ReactNative from '../react-native';
 
@@ -31,11 +33,18 @@ type Transition = Readonly<{
   shouldUseNativeDriver: boolean
 }>;
 
-type TransitionState = Readonly<{
+// Every element has this state, so it's shared by animations and transitions.
+// Each additional hook makes every element slower and use more memory.
+export type MotionState = Readonly<{
+  animation: AnimationState | void,
   currentStyle: ReactNativeStyle | void,
   previousStyle: ReactNativeStyle | void,
   transition: Transition | void
 }>;
+
+export type SetMotionState = (
+  MotionState | ((prevState: MotionState) => MotionState)
+) => void;
 
 const INPUT_RANGE: ReadonlyArray<number> = [0, 1];
 
@@ -273,7 +282,27 @@ function getAnimation(
   });
 }
 
-export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
+export function useMotionState(
+  style: ReactNativeStyle
+): [MotionState, SetMotionState] {
+  return React.useState<MotionState>({
+    animation: undefined,
+    currentStyle: style,
+    previousStyle: undefined,
+    transition: undefined
+  });
+}
+
+export function useStyleTransition(
+  style: ReactNativeStyle,
+  {
+    animation: cssAnimation,
+    currentStyle,
+    previousStyle,
+    transition
+  }: MotionState,
+  setMotionState: SetMotionState
+): ReactNativeStyle {
   const {
     transitionDelay: _delay,
     transitionDuration: _duration,
@@ -296,13 +325,6 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
     }
     return output;
   }, {});
-
-  const [{ currentStyle, previousStyle, transition }, setTransitionState] =
-    React.useState<TransitionState>({
-      currentStyle: style,
-      previousStyle: undefined,
-      transition: undefined
-    });
 
   const animatedValue = transition?.animatedValue;
 
@@ -345,7 +367,8 @@ export function useStyleTransition(style: ReactNativeStyle): ReactNativeStyle {
   }
 
   if (transitionStyleHasChanged(transitionStyle, currentStyle)) {
-    setTransitionState({
+    setMotionState({
+      animation: cssAnimation,
       currentStyle: style,
       previousStyle: currentStyle,
       transition: {
