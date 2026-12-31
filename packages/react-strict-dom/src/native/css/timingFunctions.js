@@ -36,6 +36,10 @@ export function getEasing(input: string): EasingFunction {
   if (input === 'linear') {
     return Easing.linear;
   }
+  if (isSteps(input)) {
+    const steps = getStepPoints(input).reverse();
+    return (x) => (x < 1 ? (steps.find(([start]) => start <= x)?.[1] ?? 0) : 1);
+  }
   const points = input.startsWith('cubic-bezier(')
     ? input.slice(13, -1).split(',').map(parseFloat)
     : curves[input];

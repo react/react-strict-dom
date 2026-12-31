@@ -14,10 +14,15 @@ import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { warnMsg } from '../../shared/logUtils';
+import {
+  getInitialValue,
+  list,
+  normalizeProperty,
+  time
+} from '../css/interpolation';
 import { resolveKeyframes } from '../css/keyframes';
-import { parseTimeValue } from '../css/parseTimeValue';
 import { getEasing, getPoints, isSteps } from '../css/timingFunctions';
-import { getTransitionProperties } from './useStyleTransition';
+import { hasLayoutTransition } from './useStyleTransition';
 
 export type StyleAnimationProps = Readonly<{
   isPaused: boolean,
@@ -79,42 +84,6 @@ const NATIVE_LAYOUT_PROPERTIES =
 // used by an element must have the same driver, so always use the JS driver.
 const INHERITED_PROPERTIES =
   /^(color|font.*|letterSpacing|lineHeight|text(Decoration|Indent).*)$/;
-
-const ZERO_PROPERTIES =
-  /^(border.*(Radius|Width)|flexGrow|letterSpacing|margin.*|min(Height|Width)|padding.*|.*[gG]ap)$/;
-
-const INITIAL_VALUES: { +[string]: string | number } = {
-  backgroundColor: 'transparent',
-  flexShrink: 0,
-  opacity: 1
-};
-
-const INITIAL_TRANSFORMS: { +[string]: string | number } = {
-  rotate: '0deg',
-  rotateX: '0deg',
-  rotateY: '0deg',
-  rotateZ: '0deg',
-  scale: 1,
-  scaleX: 1,
-  scaleY: 1,
-  scaleZ: 1,
-  skewX: '0deg',
-  skewY: '0deg'
-};
-
-function list(value: unknown, initial: string): Array<string> {
-  // Don't split the arguments of functions, e.g., 'cubic-bezier(0, 0, 1, 1)'
-  return value == null
-    ? [initial]
-    : String(value)
-        .split(/,(?![^(]*\))/)
-        .map((v) => v.trim());
-}
-
-function time(value: string): number {
-  // Lone time values are already parsed by css.create()
-  return /s$/i.test(value) ? parseTimeValue(value) : parseFloat(value) || 0;
-}
 
 /**
  * Shared by every version of the same animation, so that it doesn't restart when
@@ -204,70 +173,6 @@ function getEasedProgress(
     outputRange.push(1);
   }
   return progress.interpolate({ inputRange, outputRange });
-}
-
-function getInitialValue(property: string, value: $FlowFixMe): $FlowFixMe {
-  if (property === 'transform') {
-    return value.map((transform: { +[string]: unknown }) => {
-      const name = Object.keys(transform)[0];
-      const isPercentage = String(transform[name]).endsWith('%');
-      return { [name]: INITIAL_TRANSFORMS[name] ?? (isPercentage ? '0%' : 0) };
-    });
-  }
-  return (
-    INITIAL_VALUES[property] ??
-    (typeof value === 'number' && ZERO_PROPERTIES.test(property) ? 0 : null)
-  );
-}
-
-/**
- * React Native throws an error if it can't interpolate between the values
- */
-function normalizeValues(
-  values: ReadonlyArray<$FlowFixMe>,
-  isColor: boolean
-): ?ReadonlyArray<$FlowFixMe> {
-  if (isColor || values.every((value) => typeof value === 'number')) {
-    return values;
-  }
-  // The unit is optional for zero, e.g., '0' and '100%'
-  const unit = values.some((value) => /^-?[\d.]+%$/.test(value)) ? '%' : '';
-  const strings = values.map((value) =>
-    value === 0 ? `0${unit}` : String(value)
-  );
-  const patterns = strings.map((value) => value.replace(/-?[\d.]+/g, '#'));
-  return patterns.every((v) => v === patterns[0] && v.includes('#'))
-    ? strings
-    : null;
-}
-
-function normalizeProperty(
-  property: string,
-  values: ReadonlyArray<$FlowFixMe>
-): ?ReadonlyArray<$FlowFixMe> {
-  if (property !== 'transform') {
-    return normalizeValues(values, /color$/i.test(property));
-  }
-  const names = values[0].map((t: $FlowFixMe) => Object.keys(t)[0]);
-  const matches = values.every(
-    (transforms) =>
-      transforms.length === names.length &&
-      transforms.every((t: $FlowFixMe, i: number) => t[names[i]] != null)
-  );
-  if (!matches || names.includes('matrix')) {
-    return null;
-  }
-  const columns = names.map((name: string, i: number) =>
-    normalizeValues(
-      values.map((transforms) => transforms[i][name]),
-      false
-    )
-  );
-  return columns.includes(null)
-    ? null
-    : values.map((_, i) =>
-        names.map((name: string, j: number) => ({ [name]: columns[j][i] }))
-      );
 }
 
 function createState(
@@ -442,20 +347,6 @@ function createState(
     timelines,
     useNativeDriver
   };
-}
-
-/**
- * Transitions of these properties use the JS driver
- */
-function hasLayoutTransition(style: ReactNativeStyle): boolean {
-  return (
-    getTransitionProperties(style.transitionProperty)?.some(
-      (property) =>
-        property !== 'opacity' &&
-        property !== 'transform' &&
-        style[property] != null
-    ) === true
-  );
 }
 
 function getPosition(
