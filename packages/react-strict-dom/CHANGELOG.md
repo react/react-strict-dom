@@ -21,6 +21,7 @@
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
 * [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.
 * [Native] Add an Expo config plugin that turns on pointer events, which `onPointer*` events and `:hover` and `:active` styles need. Add `"react-strict-dom"` to `plugins` in `app.json` to use it.
+* [Native] Links open their `href` using `Linking`. Call `event.preventDefault()` in `onClick` to handle a link in the app instead, e.g., with a router. Relative URLs don't open.
 
 ### Fixes
 
@@ -49,6 +50,7 @@
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
+* [Native] `onClick` is called on links that have an `href`.
 
 ### Internal
 
