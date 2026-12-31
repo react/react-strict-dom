@@ -104,7 +104,7 @@ import { LogBox } from 'react-native';
 
 LogBox.ignoreLogs([
   // Specific errors
-  '[error] React Strict DOM: css.keyframes() is not supported',
+  '[error] React Strict DOM: css.positionTry() is not supported',
   // Specific warnings
   '[warn] React Strict DOM: unsupported prop "onInvalid"',
   '[warn] React Strict DOM: unsupported style value in "display:inline-flex"',

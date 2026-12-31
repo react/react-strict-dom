@@ -152,6 +152,55 @@ export function App() {
 }
 ```
 
+## Pointer events
+
+React Native turns off pointer events by default on Android and iOS. Until they are turned on, `onPointer*` event handlers are never called, and `:hover` and `:active` styles have no effect. `onClick` works without them.
+
+### Expo
+
+Add the React Strict DOM [config plugin](https://docs.expo.dev/config-plugins/introduction/) to the app config. It turns on pointer events when Expo generates the native projects.
+
+```json title="app.json"
+{
+  "expo": {
+    "plugins": ["react-strict-dom"]
+  }
+}
+```
+
+Then rebuild the native app, e.g., with `npx expo prebuild` followed by `npx expo run:android` or `npx expo run:ios`. Config plugins have no effect in Expo Go, so you need to use a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
+
+### Other React Native apps
+
+If you maintain the native projects yourself, turn on pointer events before React Native starts. These settings are internal to React Native, and could change in a future release. They apply to React Native 0.88.
+
+On Android, set `dispatchPointerEvents` in the `onCreate` method of `MainApplication.kt`. The compiler warns that `ReactFeatureFlags` is deprecated, but this setting has no replacement yet.
+
+```kotlin title="MainApplication.kt"
+import com.facebook.react.config.ReactFeatureFlags
+
+override fun onCreate() {
+  super.onCreate()
+  ReactFeatureFlags.dispatchPointerEvents = true
+  loadReactNative(this)
+}
+```
+
+On iOS, call `RCTSetDispatchW3CPointerEvents` in `AppDelegate.swift`.
+
+```swift title="AppDelegate.swift"
+import React
+
+func application(
+  _ application: UIApplication,
+  didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+) -> Bool {
+  RCTSetDispatchW3CPointerEvents(true)
+  // ...
+  return true
+}
+```
+
 ## Platform-specific files
 
 Expo supports [platform-specific extensions](https://docs.expo.dev/router/advanced/platform-specific-modules/#platform-specific-extensions) by default. This allows you to create platform-specific implementations of components, hooks, etc.

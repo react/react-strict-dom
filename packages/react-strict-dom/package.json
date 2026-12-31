@@ -13,12 +13,14 @@
         "default": "./dist/web/index.js"
       }
     },
+    "./app.plugin.js": "./app.plugin.js",
     "./babel-preset": "./babel/preset.js",
     "./postcss-plugin": "./postcss/plugin.js",
     "./runtime": "./dist/web/runtime.js",
     "./package.json": "./package.json"
   },
   "files": [
+    "app.plugin.js",
     "babel/*",
     "dist/*",
     "postcss/*",
@@ -58,12 +60,16 @@
   },
   "peerDependencies": {
     "@types/react": "^19.0.0",
+    "expo": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-native": ">=0.88.2"
   },
   "peerDependenciesMeta": {
     "@types/react": {
+      "optional": true
+    },
+    "expo": {
       "optional": true
     }
   },

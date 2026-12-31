@@ -195,6 +195,19 @@ export const darkTheme = css.createTheme(colors, {
 </html.div>
 ```
 
+## Animations
+
+```jsx
+const fadeIn = css.keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 }
+});
+
+const styles = css.create({
+  root: { animationName: fadeIn, animationDuration: '300ms' }
+});
+```
+
 ## HTML Elements & Props
 
 **Available elements:** `div`, `span`, `p`, `h1`-`h6`, `button`, `input`, `textarea`, `img`, `a`, `ul`, `ol`, `li`, `section`, `article`, `header`, `footer`, `nav`, `main`, and more.
@@ -202,6 +215,8 @@ export const darkTheme = css.createTheme(colors, {
 **Common props:** `style`, `children`, `aria-*`, `data-*`, `data-testid`, `dir`, `hidden`, `id`, `lang`, `role`, `ref`, `tabIndex` (0 or -1)
 
 **Common events:** `onClick`, `onPointerDown/Up/Move`, `onKeyDown/Up`, `onFocus/Blur`, `onScroll`, `onCopy/Cut/Paste`
+
+**Pointer events on native:** `onPointer*` events and `:hover`/`:active` styles need pointer events to be turned on in the native app. With Expo, add `"react-strict-dom"` to `plugins` in `app.json` and rebuild the app.
 
 **Examples:**
 

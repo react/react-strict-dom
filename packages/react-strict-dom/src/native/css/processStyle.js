@@ -209,7 +209,10 @@ export function processStyle(
         continue;
       }
       // Polyfill time-valued string values (e.g., '1000ms' => 1000)
-      else if (timeValuedProperties.has(propName)) {
+      else if (
+        timeValuedProperties.has(propName) &&
+        !styleValue.includes(',')
+      ) {
         result[propName] = parseTimeValue(styleValue);
         continue;
       }

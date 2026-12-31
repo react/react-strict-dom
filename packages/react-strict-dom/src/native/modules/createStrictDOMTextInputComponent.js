@@ -20,6 +20,7 @@ import * as ReactNative from '../react-native';
 
 import { errorMsg } from '../../shared/logUtils';
 import { mergeRefs } from '../../shared/mergeRefs';
+import { StyleAnimation } from './styleAnimation';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
@@ -233,7 +234,7 @@ export function createStrictDOMTextInputComponent<
      * Resolve global HTML and style props
      */
 
-    const { nativeProps } = useNativeProps(defaultProps, props, {
+    const { animation, nativeProps } = useNativeProps(defaultProps, props, {
       provideInheritableStyle: false,
       withInheritedStyle: false,
       withTextStyle: true
@@ -262,7 +263,7 @@ export function createStrictDOMTextInputComponent<
       NativeComponent = AnimatedTextInput;
     }
 
-    const element =
+    let element: React.Node =
       typeof props.children === 'function' ? (
         props.children(nativeProps)
       ) : (
@@ -272,6 +273,10 @@ export function createStrictDOMTextInputComponent<
         // $FlowFixMe[incompatible-use]
         <NativeComponent {...nativeProps} />
       );
+
+    if (animation != null) {
+      element = <StyleAnimation {...animation}>{element}</StyleAnimation>;
+    }
 
     return element;
   }
