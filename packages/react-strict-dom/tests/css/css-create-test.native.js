@@ -1761,14 +1761,14 @@ describe('css.create()', () => {
         root = create(<html.div style={styles.backgroundColor()} />);
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.inOut).not.toHaveBeenCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(
           <html.div style={styles.backgroundColor('rgba(255,255,255,0.9)')} />
         );
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.inOut).toHaveBeenCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0.42, 0, 0.58, 1);
       expect(Animated.timing).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -1786,12 +1786,12 @@ describe('css.create()', () => {
         root = create(<html.div style={styles.opacity()} />);
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.in).not.toHaveBeenCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(<html.div style={styles.opacity(0)} />);
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.in).toHaveBeenCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0.42, 0, 1, 1);
       expect(Animated.timing).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -1809,7 +1809,7 @@ describe('css.create()', () => {
         root = create(<html.div style={styles.transform()} />);
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.out).not.toHaveBeenCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(
           <html.div
@@ -1818,7 +1818,7 @@ describe('css.create()', () => {
         );
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.out).toHaveBeenCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0, 0, 0.58, 1);
       expect(Animated.timing).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -1836,12 +1836,12 @@ describe('css.create()', () => {
         root = create(<html.div style={styles.width()} />);
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.out).not.toHaveBeenCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(<html.div style={[styles.width(200)]} />);
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.out).toHaveBeenCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0, 0, 0.58, 1);
       expect(Animated.timing).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -1957,7 +1957,7 @@ describe('css.create()', () => {
         );
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.in).not.toHaveBeenCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(
           <html.div
@@ -1969,7 +1969,7 @@ describe('css.create()', () => {
         );
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.in).toHaveBeenCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0.42, 0, 1, 1);
     });
 
     test('transition multiple properties', () => {
@@ -1983,7 +1983,7 @@ describe('css.create()', () => {
         );
       });
       expect(root.toJSON()).toMatchSnapshot('start');
-      expect(Easing.in).not.toBeCalled();
+      expect(Easing.bezier).not.toHaveBeenCalled();
       act(() => {
         root.update(
           <html.div
@@ -1992,7 +1992,7 @@ describe('css.create()', () => {
         );
       });
       expect(root.toJSON()).toMatchSnapshot('end');
-      expect(Easing.in).toBeCalled();
+      expect(Easing.bezier).toHaveBeenCalledWith(0.42, 0, 1, 1);
     });
 
     test('transition with missing properties', () => {
@@ -2012,7 +2012,7 @@ describe('css.create()', () => {
         root.update(
           <html.div
             style={
-              // attempt to transition to an end value without a start value
+              // transition from the initial value
               styles.transform('translateY(50px) rotateX(90deg)')
             }
           />

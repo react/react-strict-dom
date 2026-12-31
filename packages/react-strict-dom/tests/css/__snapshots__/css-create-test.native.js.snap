@@ -1835,10 +1835,28 @@ exports[`css.create() properties: "transition" transition with missing propertie
       "position": "static",
       "transform": [
         {
-          "translateY": 50,
+          "translateY": {
+            "inputRange": [
+              0,
+              1,
+            ],
+            "outputRange": [
+              0,
+              50,
+            ],
+          },
         },
         {
-          "rotateX": "90deg",
+          "rotateX": {
+            "inputRange": [
+              0,
+              1,
+            ],
+            "outputRange": [
+              "0deg",
+              "90deg",
+            ],
+          },
         },
       ],
     }
@@ -1850,7 +1868,6 @@ exports[`css.create() properties: "transition" transitionDelay 1`] = `
 {
   "boxSizing": "content-box",
   "position": "static",
-  "transitionDelay": 300,
 }
 `;
 
@@ -1858,7 +1875,6 @@ exports[`css.create() properties: "transition" transitionDuration 1`] = `
 {
   "boxSizing": "content-box",
   "position": "static",
-  "transitionDuration": 500,
 }
 `;
 

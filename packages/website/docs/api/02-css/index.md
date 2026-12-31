@@ -283,8 +283,8 @@ The following tables represent the compatibility status of the strict CSS API fo
 | transformStyle | ❌ | ❌ | |
 | transitionDelay | 🟡 | 🟡 | |
 | transitionDuration | 🟡 | 🟡 | |
-| transitionProperty | 🟡 | 🟡 | |
-| transitionTimingFunction | 🟡 | 🟡 | |
+| transitionProperty | 🟡 | 🟡 | Values must have the same units, and the same types of transforms. `all` doesn't include `fontSize` and `lineHeight`. Colors in `boxShadow` aren't supported. |
+| transitionTimingFunction | 🟡 | 🟡 | `linear()` isn't supported. |
 | translate | ❌ | ❌ | |
 | userSelect | 🟡 | 🟡 | |
 | verticalAlign | 🟡 | ❌ | |

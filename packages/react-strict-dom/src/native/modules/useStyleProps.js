@@ -28,6 +28,7 @@ import { usePseudoStates } from './usePseudoStates';
 import { useStyleEnvironment } from './useStyleEnvironment';
 import {
   getTransitionProperties,
+  hasTransition,
   useMotionState,
   useStyleTransition
 } from './useStyleTransition';
@@ -53,6 +54,15 @@ const inheritedProperties: ReadonlyArray<string> = [
   'writingDirection'
 ];
 
+const interpolatedTextProperties = new Set<string>([
+  'color',
+  'fontSize',
+  'letterSpacing',
+  'lineHeight',
+  'textDecorationColor',
+  'textIndent'
+]);
+
 type EventHandlerName =
   | 'onBlur'
   | 'onFocus'
@@ -77,8 +87,9 @@ const eventHandlerNames: ReadonlyArray<EventHandlerName> = [
 ];
 
 type InheritedStyleOptions = Readonly<{
+  // The names of properties with transitions or animations
+  animatedProperties?: ?ReadonlyArray<string>,
   provideInheritableStyle: boolean,
-  transitionProperty?: ?ReactNativeStyleValue,
   withTextStyle: boolean,
   withInheritedStyle: boolean
 }>;
@@ -185,13 +196,22 @@ export function useStyleProps(
   }
 
   // Polyfill CSS transitions
-  const { animationName, animationPlayState, transitionProperty } =
-    styleProps.style;
+  const { animationName, animationPlayState } = styleProps.style;
+  const transitionProperties = getTransitionProperties(styleProps.style);
+  // Inherited values that are animated by an ancestor
+  const inheritsAnimation =
+    inheritedTransitionProperty != null &&
+    (withTextStyle ||
+      Object.values(styleProps.style).some(
+        (value) =>
+          value != null && typeof value === 'object' && !Array.isArray(value)
+      ));
   const [motionState, setMotionState] = useMotionState(styleProps.style);
   let styleWithAnimations = useStyleTransition(
     styleProps.style,
     motionState,
-    setMotionState
+    setMotionState,
+    inheritsAnimation
   );
 
   // Polyfill CSS animations
@@ -204,7 +224,7 @@ export function useStyleProps(
       motionState.animation,
       setMotionState,
       {
-        inheritsAnimation: inheritedTransitionProperty != null,
+        inheritsAnimation,
         resolveKeyframe: (keyframe) => {
           const { style } = css.props.call(
             {
@@ -238,13 +258,14 @@ export function useStyleProps(
   }
 
   const inheritableStyle = applyInheritedStyles(styleProps, inheritedStyles, {
-    provideInheritableStyle,
-    transitionProperty:
+    animatedProperties:
       animationName != null
-        ? [transitionProperty, ...getAnimatedProperties(animationName)]
-            .filter(Boolean)
-            .join(', ')
-        : transitionProperty,
+        ? [
+            ...(transitionProperties ?? []),
+            ...getAnimatedProperties(animationName)
+          ]
+        : transitionProperties,
+    provideInheritableStyle,
     withInheritedStyle,
     withTextStyle
   });
@@ -266,8 +287,8 @@ export function applyInheritedStyles(
   options: InheritedStyleOptions
 ): ?Style {
   const {
+    animatedProperties,
     provideInheritableStyle,
-    transitionProperty,
     withInheritedStyle,
     withTextStyle
   } = options;
@@ -363,11 +384,14 @@ export function applyInheritedStyles(
     // Tell descendants to use Animated renderers before the transition starts.
     // Switching during a press would remount them and lose the 'pointerup' event.
     if (
-      getTransitionProperties(transitionProperty)?.some((property) =>
-        Object.hasOwn(inheritableStyle, property)
+      animatedProperties != null &&
+      Object.keys(inheritableStyle).some(
+        (property) =>
+          interpolatedTextProperties.has(property) &&
+          hasTransition(animatedProperties, property)
       )
     ) {
-      inheritableStyle.transitionProperty = transitionProperty;
+      inheritableStyle.transitionProperty = animatedProperties.join(', ');
     }
   }
 
