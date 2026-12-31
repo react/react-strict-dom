@@ -25,6 +25,22 @@ export const ProvideCustomProperties: React.ComponentType<{
   +children?: React.Node
 }> = ContextCustomProperties.Provider;
 
+/**
+ * Adds custom properties to the ones that are inherited. The inherited values
+ * are the prototype, rather than being copied, so that variables are found even
+ * if they are defined later, e.g., by a lazily-loaded module.
+ */
+export function extendCustomProperties(
+  inheritedCustomProperties: CustomProperties,
+  customProperties: CustomProperties
+): CustomProperties {
+  // $FlowExpectedError[unsafe-object-assign]
+  return Object.assign(
+    Object.create(inheritedCustomProperties),
+    customProperties
+  );
+}
+
 export function useCustomProperties(
   customPropertiesFromThemes: ?CustomProperties
 ): CustomProperties {
@@ -32,9 +48,7 @@ export function useCustomProperties(
   if (customPropertiesFromThemes == null) {
     return inheritedCustomProperties;
   }
-  // $FlowExpectedError[unsafe-object-assign]
-  return Object.assign(
-    {},
+  return extendCustomProperties(
     inheritedCustomProperties,
     customPropertiesFromThemes
   );

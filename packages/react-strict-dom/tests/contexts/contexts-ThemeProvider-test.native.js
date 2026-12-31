@@ -57,6 +57,80 @@ describe('<contexts.*>', () => {
       expect(root.toJSON()).toMatchSnapshot();
     });
 
+    test('adds to inherited custom properties', () => {
+      const tokens = css.defineVars({
+        definedColor: 'red',
+        themedColor: 'red'
+      });
+      const theme = css.createTheme(tokens, {
+        themedColor: 'green'
+      });
+      const styles = css.create({
+        root: {
+          backgroundColor: tokens.themedColor,
+          borderBottomColor: 'var(--outerColor)',
+          borderTopColor: 'var(--innerColor)',
+          color: tokens.definedColor
+        }
+      });
+      let root;
+      act(() => {
+        root = create(
+          <html.div style={theme}>
+            <ThemeProvider
+              customProperties={{ innerColor: 'blue', outerColor: 'blue' }}
+            >
+              <html.span style={styles.root} />
+              <ThemeProvider customProperties={{ innerColor: 'purple' }}>
+                <html.span style={styles.root} />
+              </ThemeProvider>
+            </ThemeProvider>
+          </html.div>
+        );
+      });
+      const [outer, inner] = root.toJSON().children;
+      expect(outer.props.style).toMatchObject({
+        backgroundColor: 'green',
+        borderBottomColor: 'blue',
+        borderTopColor: 'blue',
+        color: 'red'
+      });
+      expect(inner.props.style).toMatchObject({
+        backgroundColor: 'green',
+        borderBottomColor: 'blue',
+        borderTopColor: 'purple',
+        color: 'red'
+      });
+    });
+
+    test('variables defined after the provider has rendered', () => {
+      let setChildren;
+      function Lazy() {
+        const [children, _setChildren] = React.useState(null);
+        setChildren = _setChildren;
+        return children;
+      }
+      let root;
+      act(() => {
+        root = create(
+          <ThemeProvider customProperties={{ color: 'blue' }}>
+            <Lazy />
+          </ThemeProvider>
+        );
+      });
+
+      const tokens = css.defineVars({ lazyColor: 'red' });
+      const styles = css.create({
+        root: {
+          color: tokens.lazyColor
+        }
+      });
+      act(() => {
+        setChildren(<html.span style={styles.root} />);
+      });
+      expect(root.toJSON().props.style.color).toBe('red');
+    });
+
     // Legacy: values without `--` prefix
 
     test('string var', () => {

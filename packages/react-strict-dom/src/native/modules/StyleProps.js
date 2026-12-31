@@ -17,6 +17,7 @@ import { applyDisplayStyle } from './applyDisplayStyle';
 import { applyInheritedStyles } from './useStyleProps';
 import { extractStyleThemes } from './extractStyleThemes';
 import {
+  extendCustomProperties,
   ProvideCustomProperties,
   useCustomProperties
 } from './ContextCustomProperties';
@@ -67,7 +68,7 @@ export component StyleProps(...props: Props) {
     const [flatStyle, theme] = extractStyleThemes(value);
     const customProperties =
       theme != null
-        ? { ...inheritedCustomProperties, ...theme }
+        ? extendCustomProperties(inheritedCustomProperties, theme)
         : inheritedCustomProperties;
 
     const resolvedProps = css.props.call(

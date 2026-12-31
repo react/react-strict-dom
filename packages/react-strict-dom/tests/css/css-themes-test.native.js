@@ -216,6 +216,40 @@ describe('css.* themes', () => {
     expect(root.toJSON()).toMatchSnapshot();
   });
 
+  test('variables defined after a theme has rendered', () => {
+    const tokens = css.defineVars({ color: 'red' });
+    const theme = css.createTheme(tokens, { color: 'green' });
+    let setChildren;
+    function Lazy() {
+      const [children, _setChildren] = React.useState(null);
+      setChildren = _setChildren;
+      return children;
+    }
+    let root;
+    act(() => {
+      root = create(
+        <html.div style={theme}>
+          <Lazy />
+        </html.div>
+      );
+    });
+
+    const lazyTokens = css.defineVars({ color: 'blue' });
+    const styles = css.create({
+      root: {
+        backgroundColor: lazyTokens.color,
+        color: tokens.color
+      }
+    });
+    act(() => {
+      setChildren(<html.span style={styles.root} />);
+    });
+    expect(root.toJSON().children[0].props.style).toMatchObject({
+      backgroundColor: 'blue',
+      color: 'green'
+    });
+  });
+
   test.each(['light', 'dark'])(
     'updates a width-dependent variable in %s mode',
     (colorScheme) => {
