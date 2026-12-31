@@ -107,7 +107,11 @@ renderer.loadTests.forEach((test) => {
   });
 });
 
-renderer.renderTests.forEach((test) => {
+const renderTests = renderer.renderTests.filter(
+  ({ isUpdateOnly }) => !isUpdateOnly
+);
+
+renderTests.forEach((test) => {
   const { name } = test;
   const { allocated, retained } = measureRender(renderer, test);
   Object.entries({ retained, allocated }).forEach(([metric, bytes]) => {

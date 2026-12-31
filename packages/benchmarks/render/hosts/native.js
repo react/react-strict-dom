@@ -51,8 +51,6 @@ const nativeModules = {
   I18nManager: createNativeModule({}, { isRTL: false }),
   ImageLoader: createNativeModule(),
   KeyboardObserver: createNativeModule(),
-  NativeAnimatedModule: createNativeModule(),
-  NativeAnimatedTurboModule: createNativeModule(),
   NativeDOMCxx: createNativeModule({
     getBoundingClientRect: emptyRect,
     linkRootNode: () => ({})
@@ -89,8 +87,22 @@ function createGlobals({ cancel, onNodeChange, priorities, schedule }) {
     return createHostNode();
   };
 
+  const nativeAnimatedModule = createNativeModule({
+    // Native code runs the animation, and then calls back with the last value
+    startAnimatingNode: (id, tag, { toValue }, onEnd) => {
+      schedule(priorities.timer, () => {
+        onEnd({ finished: true, value: toValue });
+      });
+    }
+  });
+  const modules = {
+    ...nativeModules,
+    NativeAnimatedModule: nativeAnimatedModule,
+    NativeAnimatedTurboModule: nativeAnimatedModule
+  };
+
   return {
-    __turboModuleProxy: (name) => nativeModules[name] ?? null,
+    __turboModuleProxy: (name) => modules[name] ?? null,
     nativeFabricUIManager: {
       appendChild: noop,
       appendChildToSet: noop,

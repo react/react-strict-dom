@@ -7,6 +7,7 @@
 
 import * as React from 'react';
 import { css, html } from 'react-strict-dom';
+import { animatedElements, animations } from './animatedElements';
 import {
   baselineElements,
   createRoot,
@@ -51,10 +52,10 @@ const createListTest = ([name, createElement]) => ({
   // The number of times that the element is rendered
   size: LIST_SIZE,
   // Always creates new elements, so that updates don't bail out
-  create: () => (
+  create: (i) => (
     <>
-      {Array.from({ length: LIST_SIZE }, (_, i) => (
-        <React.Fragment key={i}>{createElement()}</React.Fragment>
+      {Array.from({ length: LIST_SIZE }, (_, key) => (
+        <React.Fragment key={key}>{createElement(i)}</React.Fragment>
       ))}
     </>
   )
@@ -68,7 +69,12 @@ const renderTests = [
     size: 1,
     create: (i) => <Screen selectedIndex={i} />
   },
-  ...Object.entries(elements).map(createListTest)
+  ...Object.entries({ ...elements, ...animatedElements }).map(createListTest),
+  ...Object.entries(animations).map((entry) => ({
+    ...createListTest(entry),
+    // These mount in the same way as 'animated.div'
+    isUpdateOnly: true
+  }))
 ];
 
 globalThis.benchmarks = { createRoot, loadTests, renderTests };

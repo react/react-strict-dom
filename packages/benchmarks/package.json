@@ -20,6 +20,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-strict-animated": "0.0.55",
     "react-strict-dom": "0.0.55",
     "terser": "^5.51.4",
     "yargs": "17.7.2"
