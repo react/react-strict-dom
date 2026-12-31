@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "name": "typescript-tests",
+  "version": "0.0.55",
+  "description": "Tests for the TypeScript types published by React Strict DOM packages.",
+  "license": "MIT",
+  "scripts": {
+    "typescript": "node run.js"
+  },
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.0.0",
+    "react-native": "0.88.2",
+    "react-strict-animated": "0.0.55",
+    "react-strict-dom": "0.0.55"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

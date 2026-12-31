@@ -11,7 +11,8 @@
     "jest:report": "npm run jest:report --workspaces --if-present --",
     "lint": "npm run lint:report -- --fix",
     "lint:report": "eslint \"**/*.js\"",
-    "test": "npm run flow && npm run lint:report && npm run jest:report",
+    "test": "npm run flow && npm run typescript && npm run lint:report && npm run jest:report",
+    "typescript": "npm run typescript --workspaces --if-present",
     "postinstall": "npm run jest -- --clearCache && npm run build",
     "prepare": "husky install tools/husky",
     "release": "tools/npm/release.js"

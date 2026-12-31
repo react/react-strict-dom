@@ -52,6 +52,13 @@
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
+* [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.
+* [TypeScript] Themes can be passed to `style`.
+* [TypeScript] Optional props accept `undefined` when using `exactOptionalPropertyTypes`.
+* [TypeScript] The props and refs of `animated` elements are no longer `any`.
+* The type parameters of the `Styles` and `StyleTheme` types are optional.
+* [Native] The types of `compat.native` include `ref`.
+* [Native] `animated.div` renders its children, and `animatedStyle` is optional for `animated.img` and `animated.span`, as on web.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 * [Native] `onClick` is called on links that have an `href`.
 * [Native] Flex styles, such as `flex: 1`, no longer log an error on an outermost `html.*` element, because its parent is a React Native element.
