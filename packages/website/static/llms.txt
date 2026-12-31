@@ -195,6 +195,19 @@ export const darkTheme = css.createTheme(colors, {
 </html.div>
 ```
 
+## Animations
+
+```jsx
+const fadeIn = css.keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 }
+});
+
+const styles = css.create({
+  root: { animationName: fadeIn, animationDuration: '300ms' }
+});
+```
+
 ## HTML Elements & Props
 
 **Available elements:** `div`, `span`, `p`, `h1`-`h6`, `button`, `input`, `textarea`, `img`, `a`, `ul`, `ol`, `li`, `section`, `article`, `header`, `footer`, `nav`, `main`, and more.

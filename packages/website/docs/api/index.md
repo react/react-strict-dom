@@ -18,7 +18,7 @@ sidebar_position: -1
 * [css.defineConsts](/api/css/defineConsts) - How to define constants.
 * [css.defineVars](/api/css/defineVars) - How to define variables.
 * [css.firstThatWorks](/api/css/firstThatWorks) - How to declare fallback values.
-<!-- * [css.keyframes](/api/css/keyframes) - How to declare animation keyframes. -->
+* [css.keyframes](/api/css/keyframes) - How to define animation keyframes.
 <!-- * [css.positionTry](/api/css/positionTry) - How to declare position-try styles. -->
 
 ## html

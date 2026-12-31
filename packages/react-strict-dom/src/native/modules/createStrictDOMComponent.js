@@ -23,6 +23,7 @@ import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { TextString } from './TextString';
 import { applyDisplayStyle } from './applyDisplayStyle';
 import { errorMsg } from '../../shared/logUtils';
+import { StyleAnimation } from './styleAnimation';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
@@ -191,15 +192,12 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
      * Resolve global HTML and style props
      */
 
-    const { customProperties, nativeProps, inheritableStyle } = useNativeProps(
-      defaultProps,
-      props,
-      {
+    const { animation, customProperties, nativeProps, inheritableStyle } =
+      useNativeProps(defaultProps, props, {
         provideInheritableStyle,
         withInheritedStyle: false,
         withTextStyle: false
-      }
-    );
+      });
 
     if (
       nativeProps.onPress != null &&
@@ -239,6 +237,10 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
         // $FlowFixMe[incompatible-type]
         <NativeComponent {...nativeProps} />
       );
+
+    if (animation != null) {
+      element = <StyleAnimation {...animation}>{element}</StyleAnimation>;
+    }
 
     // Enable W3C layout support
     if (props['data-layoutconformance'] === 'strict') {

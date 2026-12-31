@@ -17,6 +17,7 @@ import type { StrictReactDOMImageProps } from '../../types/StrictReactDOMImagePr
 import * as React from 'react';
 import * as ReactNative from '../react-native';
 
+import { StyleAnimation } from './styleAnimation';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 import * as css from '../css';
@@ -120,7 +121,7 @@ export function createStrictDOMImageComponent<
           }
         : _defaultProps;
 
-    const { nativeProps } = useNativeProps(defaultProps, props, {
+    const { animation, nativeProps } = useNativeProps(defaultProps, props, {
       provideInheritableStyle: false,
       withInheritedStyle: false,
       withTextStyle: false
@@ -133,7 +134,7 @@ export function createStrictDOMImageComponent<
       NativeComponent = ReactNative.Animated.Image;
     }
 
-    const element: React.Node =
+    let element: React.Node =
       typeof props.children === 'function' ? (
         props.children(nativeProps)
       ) : (
@@ -143,6 +144,10 @@ export function createStrictDOMImageComponent<
         // $FlowFixMe[incompatible-use]
         <NativeComponent {...nativeProps} />
       );
+
+    if (animation != null) {
+      element = <StyleAnimation {...animation}>{element}</StyleAnimation>;
+    }
 
     return element;
   }

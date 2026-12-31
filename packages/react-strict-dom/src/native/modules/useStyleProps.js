@@ -14,13 +14,21 @@ import type {
   ReactNativeStyleValue
 } from '../../types/renderer.native';
 
+import type { StyleAnimationProps } from './styleAnimation';
+
 import * as css from '../css';
 
 import { useInheritedStyles } from './ContextInheritedStyles';
+import {
+  applyStyleAnimation,
+  getAnimatedProperties,
+  isPaused
+} from './styleAnimation';
 import { usePseudoStates } from './usePseudoStates';
 import { useStyleEnvironment } from './useStyleEnvironment';
 import {
   getTransitionProperties,
+  useMotionState,
   useStyleTransition
 } from './useStyleTransition';
 import { useViewportScale } from './ContextViewportScale';
@@ -107,6 +115,7 @@ export function useStyleProps(
   flatStyle: Style,
   options: StyleOptions
 ): {
+  animation: ?StyleAnimationProps,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
 } {
@@ -135,30 +144,28 @@ export function useStyleProps(
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
 
   // Get the computed style props
-  const styleProps = css.props.call(
-    {
-      active,
-      colorScheme,
-      customProperties: customProperties ?? emptyObject,
-      focus,
-      fontScale,
-      hover,
-      inheritedColor,
-      inheritedFontSize:
-        typeof inheritedStyles.fontSize === 'number'
-          ? inheritedStyles.fontSize
-          : undefined,
-      inheritedTransitionProperty,
-      // Text inputs only inherit color if their styles ask for it
-      initialColor:
-        withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
-      prefersReducedMotion,
-      viewportHeight,
-      viewportScale,
-      viewportWidth
-    },
-    flatStyle
-  );
+  const styleOptions = {
+    active,
+    colorScheme,
+    customProperties: customProperties ?? emptyObject,
+    focus,
+    fontScale,
+    hover,
+    inheritedColor,
+    inheritedFontSize:
+      typeof inheritedStyles.fontSize === 'number'
+        ? inheritedStyles.fontSize
+        : undefined,
+    inheritedTransitionProperty,
+    // Text inputs only inherit color if their styles ask for it
+    initialColor:
+      withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
+    prefersReducedMotion,
+    viewportHeight,
+    viewportScale,
+    viewportWidth
+  };
+  const styleProps = css.props.call(styleOptions, flatStyle);
 
   if (handlers != null) {
     for (const handler of eventHandlerNames) {
@@ -178,8 +185,52 @@ export function useStyleProps(
   }
 
   // Polyfill CSS transitions
-  const { transitionProperty } = styleProps.style;
-  const styleWithAnimations = useStyleTransition(styleProps.style);
+  const { animationName, animationPlayState, transitionProperty } =
+    styleProps.style;
+  const [motionState, setMotionState] = useMotionState(styleProps.style);
+  let styleWithAnimations = useStyleTransition(
+    styleProps.style,
+    motionState,
+    setMotionState
+  );
+
+  // Polyfill CSS animations
+  let animation = null;
+  if (animationName != null || motionState.animation != null) {
+    const { color, fontSize } = styleProps.style;
+    styleWithAnimations = applyStyleAnimation(
+      styleProps.style,
+      styleWithAnimations,
+      motionState.animation,
+      setMotionState,
+      {
+        inheritsAnimation: inheritedTransitionProperty != null,
+        resolveKeyframe: (keyframe) => {
+          const { style } = css.props.call(
+            {
+              ...styleOptions,
+              // The styles that 'currentcolor' and 'em' refer to
+              inheritedFontSize:
+                keyframe.fontSize == null && typeof fontSize === 'number'
+                  ? fontSize
+                  : styleOptions.inheritedFontSize,
+              initialColor: color ?? styleOptions.initialColor
+            },
+            // Don't log an error for styles that need a flex container
+            { display: 'flex' },
+            keyframe
+          );
+          delete style.display;
+          return style;
+        }
+      }
+    );
+    animation = {
+      isPaused: isPaused(animationPlayState),
+      setMotionState,
+      state: motionState.animation
+    };
+  }
   if (styleProps.style !== styleWithAnimations) {
     // This is an internal prop used to track components that need Animated renderers
     styleProps.animated = true;
@@ -188,12 +239,18 @@ export function useStyleProps(
 
   const inheritableStyle = applyInheritedStyles(styleProps, inheritedStyles, {
     provideInheritableStyle,
-    transitionProperty,
+    transitionProperty:
+      animationName != null
+        ? [transitionProperty, ...getAnimatedProperties(animationName)]
+            .filter(Boolean)
+            .join(', ')
+        : transitionProperty,
     withInheritedStyle,
     withTextStyle
   });
 
   return {
+    animation,
     nativeProps: styleProps,
     inheritableStyle
   };

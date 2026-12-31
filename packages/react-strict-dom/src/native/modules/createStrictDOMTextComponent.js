@@ -20,6 +20,7 @@ import * as ReactNative from '../react-native';
 import { ProvideCustomProperties } from './ContextCustomProperties';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
 import { errorMsg } from '../../shared/logUtils';
+import { StyleAnimation } from './styleAnimation';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
@@ -108,17 +109,14 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
      * Resolve global HTML and style props
      */
 
-    const { customProperties, nativeProps, inheritableStyle } = useNativeProps(
-      defaultProps,
-      props,
-      {
+    const { animation, customProperties, nativeProps, inheritableStyle } =
+      useNativeProps(defaultProps, props, {
         provideInheritableStyle:
           (tagName !== 'br' && tagName !== 'option') ||
           hasElementChildren(props.children),
         withInheritedStyle: true,
         withTextStyle: true
-      }
-    );
+      });
 
     applyTextProps(nativeProps, props, tagName, elementRef);
     applyToggleButtonRole(nativeProps, props);
@@ -141,6 +139,10 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
         // $FlowFixMe[incompatible-type]
         <NativeComponent {...nativeProps} />
       );
+
+    if (animation != null) {
+      element = <StyleAnimation {...animation}>{element}</StyleAnimation>;
+    }
 
     if (
       hasElementChildren(nativeProps.children) ||
