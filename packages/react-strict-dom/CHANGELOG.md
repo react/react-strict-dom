@@ -5,6 +5,8 @@
 ### Breaking changes
 
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
+* [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
+* [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
 
 ### New features
 
@@ -25,6 +27,7 @@
 * [Native] `textAlign` values `start` and `end` follow the layout direction in Android text inputs.
 * [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
 * [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
+* [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 
 ### Internal
 
