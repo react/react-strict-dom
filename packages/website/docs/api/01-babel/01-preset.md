@@ -30,6 +30,7 @@ export default function babelConfig() {
 
 ### Preset options
 
+* `aliases: { [alias: string]: string | Array<string> }` (optional). **Web only**. The import aliases of your app, e.g., the `paths` in `tsconfig.json`. This is only needed to import from files that use `css.defineVars` or `css.defineConsts`, because they are resolved when styles are compiled. Paths must be absolute, e.g., `{ '@/*': path.join(__dirname, 'src/*') }`. If the PostCSS plugin has its own `babelConfig`, set the option there too.
 * `debug: boolean` (optional). Default is `false`. If set to `true` there will be debug information included in the generated code. For example, rendered elements include a `data-element-src` attribute containing sourceMap information about the filename and line-number responsible for rendering the element.
 * `dev: boolean` (optional). Default is `false`. If set to `true` there will be development logs included, and styles will not be extracted to static CSS (but injected at runtime.)
 * `platform: 'web' | 'native'` (optional). Default is `web`. The target platform; this must be set to `native` for React Native builds.

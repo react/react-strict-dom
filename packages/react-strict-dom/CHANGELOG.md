@@ -24,6 +24,7 @@
 * [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.
 * [Native] Add an Expo config plugin that turns on pointer events, which `onPointer*` events and `:hover` and `:active` styles need. Add `"react-strict-dom"` to `plugins` in `app.json` to use it.
 * [Native] Links open their `href` using `Linking`. Call `event.preventDefault()` in `onClick` to handle a link in the app instead, e.g., with a router. Relative URLs don't open.
+* [Web] The Babel preset accepts `aliases`, so that files using `css.defineVars` and `css.defineConsts` can be imported using aliases such as `@/*`.
 
 ### Fixes
 
