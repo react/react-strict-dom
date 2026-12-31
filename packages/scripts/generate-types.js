@@ -14,134 +14,70 @@ const path = require('path');
 const translate = require('flow-api-translator');
 const yargs = require('yargs/yargs');
 
-const {
-  findFlowModules,
-  patchFlowModulePaths
-} = require('./handle-flow-modules');
-
 // Tests aren't part of the published types
 const ignoredDirs = ['__tests__', 'flowtests'];
 
-async function generateTypes(inputDir, outputDir, rootDir) {
-  const rootPath = rootDir ?? path.resolve(inputDir, '../');
-  const flowModules = await findFlowModules(inputDir, rootPath);
-
+async function generateTypes(inputDir, outputDir) {
   await fsPromises.mkdir(outputDir, { recursive: true });
-  let dirents = await fsPromises.readdir(inputDir, { withFileTypes: true });
-
-  const jsFlowFiles = dirents
-    .filter((dirent) => dirent.name.endsWith('.js.flow'))
-    .map((dirent) => dirent.name.replace(/\.js\.flow$/, '.js'));
-
-  const dTsFiles = dirents
-    .filter((dirent) => dirent.name.endsWith('.d.ts'))
-    .map((dirent) => dirent.name);
-
-  dirents = dirents.filter((dirents) => !jsFlowFiles.includes(dirents.name));
+  const dirents = await fsPromises.readdir(inputDir, { withFileTypes: true });
+  const names = dirents.map((dirent) => dirent.name);
 
   for (const dirent of dirents) {
-    const inputFullPath = path.join(inputDir, dirent.name);
-    const outputFullPath = path
-      .join(outputDir, dirent.name)
-      .replace(/\.js\.flow$/, '.js');
+    const { name } = dirent;
+    const inputPath = path.join(inputDir, name);
+
     if (dirent.isDirectory()) {
-      if (!ignoredDirs.includes(dirent.name)) {
-        await generateTypes(inputFullPath, outputFullPath, rootPath);
+      if (!ignoredDirs.includes(name)) {
+        await generateTypes(inputPath, path.join(outputDir, name));
       }
-    } else {
-      // // dirent is a file
-      if (dirent.name.endsWith('.d.ts')) {
-        const fileContents = await fsPromises.readFile(inputFullPath, 'utf8');
-        await fsPromises.writeFile(
-          path.join(outputDir, dirent.name),
-          fileContents
-        );
-      }
+      continue;
+    }
 
-      if (dirent.name.endsWith('.js') || dirent.name.endsWith('.js.flow')) {
-        try {
-          let fileContents = await fsPromises.readFile(inputFullPath, 'utf8');
-          const prettierConfig = monorepoPackage.prettier;
-          if (prettierConfig == null) {
-            throw new Error('prettier config not found');
-          }
-          fileContents = preprocessFileContents(fileContents);
-          const outputFlowContents = await translate.translateFlowToFlowDef(
-            // Workaround for making the script work on Windows
-            fileContents.replace(/\r\n/g, '\n'),
-            prettierConfig
-          );
+    // A '.js.flow' file defines the types of the '.js' file next to it
+    if (!/\.js(\.flow)?$/.test(name) || names.includes(`${name}.flow`)) {
+      continue;
+    }
 
-          const tsOutputName = dirent.name
-            .replace(/\.js$/, '.d.ts')
-            .replace(/\.js\.flow$/, '.d.ts');
+    try {
+      const source = await fsPromises.readFile(inputPath, 'utf8');
+      const flowDef = await translate.translateFlowToFlowDef(
+        // `flow-api-translator` can't parse Windows line endings
+        source.replace(/\r\n/g, '\n'),
+        monorepoPackage.prettier
+      );
+      const tsDef = await translateFlowDefToTSDef(flowDef);
 
-          await fsPromises.writeFile(
-            `${outputFullPath}.flow`,
-            patchFlowModulePaths(
-              outputFullPath,
-              outputFlowContents,
-              flowModules
-            )
-          );
-
-          if (dTsFiles.includes(tsOutputName)) {
-            continue;
-          }
-
-          const outputTSContents = await translate.translateFlowDefToTSDef(
-            outputFlowContents
-              .replace(/Stringish/g, 'string')
-              .replace(/...ReactStrictDOMDataProps,/g, '')
-              // `flow-api-translator` replaces these types with `any`
-              .replace(
-                /React\.PropsOf<([\w.]+)>/g,
-                'React.ElementConfig<typeof $1>'
-              )
-              .replace(
-                /React\.RefOf<([\w.]+)>/g,
-                'React.ElementRef<typeof $1>'
-              ),
-
-            monorepoPackage.prettier
-          );
-
-          await fsPromises.writeFile(
-            outputFullPath.replace(/\.js$/, '.d.ts'),
-            postProcessTSOutput(outputTSContents)
-          );
-        } catch (err) {
-          console.log(`Failed to process file: ${inputFullPath}`);
-          throw err;
-        }
-      }
+      const outputPath = path.join(
+        outputDir,
+        name.replace(/\.js(\.flow)?$/, '')
+      );
+      await fsPromises.writeFile(`${outputPath}.js.flow`, flowDef);
+      await fsPromises.writeFile(`${outputPath}.d.ts`, tsDef);
+    } catch (err) {
+      console.log(`Failed to process file: ${inputPath}`);
+      throw err;
     }
   }
 }
 
-// Changes to files before they are processed by `flow-api-translator`
-// to patch the bugs in the translator
-function preprocessFileContents(inputCode) {
-  // `flow-api-translator` doesn't handle Flow comments correctly
-  while (inputCode.includes('/*::')) {
-    const startIndex = inputCode.indexOf('/*::');
-    const endIndex = inputCode.indexOf('*/', startIndex);
+async function translateFlowDefToTSDef(flowDef) {
+  const tsDef = await translate.translateFlowDefToTSDef(
+    flowDef
+      // These global types only exist in Flow
+      .replace(/Stringish/g, 'string')
+      .replace(/\.\.\.ReactStrictDOMDataProps,/g, '')
+      // `flow-api-translator` replaces these types with `any`
+      .replace(/React\.PropsOf<([\w.]+)>/g, 'React.ElementConfig<typeof $1>')
+      .replace(/React\.RefOf<([\w.]+)>/g, 'React.ElementRef<typeof $1>'),
+    monorepoPackage.prettier
+  );
 
-    const comment = inputCode.substring(startIndex, endIndex + 2);
-    const replacement = comment.substring(4, comment.length - 2);
-
-    inputCode = inputCode.replace(comment, replacement);
-  }
-  return inputCode;
-}
-
-function postProcessTSOutput(outputCode) {
   // `flow-api-translator` replaces types that it can't translate with `any`
-  const unsupported = outputCode.match(/Unsupported feature: .*/);
+  const unsupported = tsDef.match(/Unsupported feature: .*/);
   if (unsupported != null) {
     throw new Error(unsupported[0]);
   }
-  return outputCode.replace(/<>/g, '');
+  return tsDef;
 }
 
 const args = yargs(process.argv)
