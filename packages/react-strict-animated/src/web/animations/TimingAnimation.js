@@ -15,6 +15,7 @@ import type {
 } from './Animation';
 
 import { TIMESTEP_COEFFICIENT } from '../utils/constants';
+import { easeInOut } from '../utils/easing';
 
 export default class TimingAnimation implements AnimatedAnimation {
   #toValue: number;
@@ -25,7 +26,7 @@ export default class TimingAnimation implements AnimatedAnimation {
 
   constructor(config: TimingAnimationConfig) {
     this.#toValue = config.toValue;
-    this.#easing = config.easing ?? ((t) => t);
+    this.#easing = config.easing ?? easeInOut;
     this.#duration = config.duration ?? 500;
     this.#delay = config.delay ?? 0;
 

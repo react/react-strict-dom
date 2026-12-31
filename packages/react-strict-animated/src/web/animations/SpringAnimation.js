@@ -164,7 +164,7 @@ export default class SpringAnimation implements AnimatedAnimation {
     const c = this.#damping;
     const m = this.#mass;
     const k = this.#stiffness;
-    const v0 = this.#initialVelocity;
+    const v0 = -this.#initialVelocity;
 
     const zeta = c / (2 * Math.sqrt(k * m)); // damping ratio
     const omega0 = Math.sqrt(k / m); // undamped angular frequency of the oscillator (rad/ms)

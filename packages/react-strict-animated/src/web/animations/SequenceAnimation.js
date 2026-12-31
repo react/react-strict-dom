@@ -17,6 +17,7 @@ export default function SequenceAnimation(
   animations: Array<CompositeAnimation>
 ): CompositeAnimation {
   let current = 0;
+  let finished = false;
   return {
     reset() {
       animations.forEach((animation, idx) => {
@@ -25,20 +26,28 @@ export default function SequenceAnimation(
         }
       });
       current = 0;
+      finished = false;
     },
     start(callback?: EndCallback) {
+      if (finished) {
+        // Starting a finished sequence again runs it from the beginning
+        current = 0;
+        finished = false;
+      }
+
       const onComplete = (result: EndResult) => {
         if (!result.finished) {
           callback?.(result);
           return;
         }
 
-        current++;
-        if (current === animations.length) {
+        if (current === animations.length - 1) {
+          finished = true;
           callback?.(result);
           return;
         }
 
+        current++;
         animations[current].start(onComplete);
       };
 
