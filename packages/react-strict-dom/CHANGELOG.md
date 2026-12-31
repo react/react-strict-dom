@@ -14,6 +14,7 @@
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
+* [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 
 ### Fixes
 
@@ -30,6 +31,7 @@
 * [Native] `textAlign` values `start` and `end` follow the layout direction in Android text inputs.
 * [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
 * [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
+* [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 
 ### Internal

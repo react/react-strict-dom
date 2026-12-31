@@ -46,7 +46,7 @@ export component Foo(...props: FooProps) {
 
 #### Styling SVG elements
 
-SVG properties such as `fill` and `stroke` can be set using `css.create`. The [`react-native-svg`](https://github.com/software-mansion/react-native-svg) library reads these properties from `style`, so its elements don't need any other props to be styled.
+SVG properties such as `fill` and `stroke` can be set using `css.create`. The [`react-native-svg`](https://github.com/software-mansion/react-native-svg) library reads these properties from `style`, so its elements don't need any other props to be styled. The value `currentColor` is the text color of the element, which can be inherited.
 
 ```jsx
 import { compat, css } from 'react-strict-dom';
@@ -64,7 +64,7 @@ export component Path(...props: PathProps) {
 }
 
 const styles = css.create({
-  mark: { fill: tokens.brandColor }
+  mark: { fill: tokens.brandColor, stroke: 'currentColor' }
 });
 
 <Path d="M0 0h24v24H0z" style={styles.mark} />

@@ -68,7 +68,10 @@ const timeValuedProperties = new Set<string>([
   'transitionDuration'
 ]);
 
-const unsupportedValues = new Set<string>(['currentcolor', 'initial']);
+const unsupportedValues = new Set<string>(['initial']);
+
+// Resolved by css.props(), once the color of the element is known
+export const CURRENT_COLOR = 'currentcolor';
 
 export function processStyle(
   style: { +[string]: unknown },
@@ -101,7 +104,11 @@ export function processStyle(
           if (prop === 'color') {
             const { color } = processStyle({ color: styleValue.color });
             if (color !== undefined) {
-              result.placeholderTextColor = color;
+              // The placeholder inherits the color of its element
+              result.placeholderTextColor =
+                color === 'inherit' || color === 'unset'
+                  ? CURRENT_COLOR
+                  : color;
             }
           } else {
             if (__DEV__) {
@@ -121,6 +128,16 @@ export function processStyle(
       // Polyfill support for string '0' on Android
       if (styleValue === '0') {
         result[propName] = 0;
+        continue;
+      }
+      // Polyfill support for 'currentcolor'
+      // (check the length first to avoid allocating a string for every value)
+      if (
+        styleValue.length === CURRENT_COLOR.length &&
+        styleValue.toLowerCase() === CURRENT_COLOR
+      ) {
+        // 'color:currentcolor' is the same as 'color:inherit'
+        result[propName] = propName === 'color' ? 'inherit' : CURRENT_COLOR;
         continue;
       }
       // Polyfill support for custom property references (do this first)

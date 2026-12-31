@@ -2132,20 +2132,172 @@ describe('css.create()', () => {
       expect(root.toJSON().props.style).toMatchSnapshot();
     });
 
-    test('currentcolor', () => {
+    describe('currentcolor', () => {
       const styles = css.create({
-        root: {
-          color: 'currentcolor'
-        }
+        border: { borderColor: 'currentColor' },
+        borderBlock: { borderBlockColor: 'CURRENTCOLOR' },
+        borderHover: {
+          borderColor: { default: 'currentColor', ':hover': 'red' }
+        },
+        borderTransition: (borderColor) => ({
+          borderColor,
+          transitionDuration: '1s',
+          transitionProperty: 'borderColor'
+        }),
+        color: (color) => ({ color }),
+        colorTransition: (color) => ({
+          color,
+          transitionDuration: '1s',
+          transitionProperty: 'color'
+        }),
+        placeholder: { '::placeholder': { color: 'currentColor' } }
       });
-      expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('React Strict DOM')
-      );
-      let root;
-      act(() => {
-        root = create(<html.span style={styles.root} />);
+
+      const render = (element) => {
+        let root;
+        act(() => {
+          root = create(element);
+        });
+        return root;
+      };
+
+      const getProps = (root) =>
+        root.root.find(
+          (node) =>
+            typeof node.type === 'string' && node.props.testID === 'target'
+        ).props;
+
+      test('uses the color of the element', () => {
+        const { style } = getProps(
+          render(
+            <html.div style={styles.color('red')}>
+              <html.span
+                data-testid="target"
+                style={[styles.color('green'), styles.border]}
+              />
+            </html.div>
+          )
+        );
+        expect(style.borderColor).toBe('green');
       });
-      expect(root.toJSON().props.style).toMatchSnapshot();
+
+      test.each([
+        ['no color', null],
+        ['color:inherit', styles.color('inherit')],
+        ['color:currentcolor', styles.color('currentcolor')]
+      ])('uses the inherited color with %s', (_, style) => {
+        const root = render(
+          <html.div style={styles.color('red')}>
+            <html.div
+              data-testid="target"
+              style={[style, styles.borderBlock, styles.borderHover]}
+            />
+          </html.div>
+        );
+        expect(getProps(root).style).toMatchObject({
+          borderBottomColor: 'red',
+          borderColor: 'red',
+          borderTopColor: 'red'
+        });
+        expect(console.warn).not.toHaveBeenCalled();
+      });
+
+      test('is inherited as a color', () => {
+        const root = render(
+          <html.div style={styles.color('red')}>
+            <html.div style={styles.color('currentcolor')}>
+              <html.span data-testid="target" />
+            </html.div>
+          </html.div>
+        );
+        expect(getProps(root).style.color).toBe('red');
+      });
+
+      test('is black if there is no color', () => {
+        const root = render(
+          <html.span
+            data-testid="target"
+            style={[styles.color('currentcolor'), styles.border]}
+          />
+        );
+        expect(getProps(root).style.borderColor).toBe('black');
+        expect(getProps(root).style).not.toHaveProperty('color');
+      });
+
+      test('can be the value of a variable', () => {
+        const vars = css.defineVars({ border: 'currentColor' });
+        const { root: rootStyle } = css.create({
+          root: { borderColor: vars.border, color: 'green' }
+        });
+        const root = render(
+          <html.div data-testid="target" style={rootStyle} />
+        );
+        expect(getProps(root).style.borderColor).toBe('green');
+      });
+
+      test('does not use the inherited color of text inputs', () => {
+        const getInputProps = (style) =>
+          getProps(
+            render(
+              <html.div style={styles.color('red')}>
+                <html.input
+                  data-testid="target"
+                  style={[styles.border, styles.placeholder, style]}
+                />
+              </html.div>
+            )
+          );
+        let props = getInputProps(null);
+        expect(props.style.borderColor).toBe('black');
+        expect(props.placeholderTextColor).toBe('black');
+        props = getInputProps(styles.color('inherit'));
+        expect(props.style.borderColor).toBe('red');
+        expect(props.placeholderTextColor).toBe('red');
+      });
+
+      test('follows transitions of the inherited color', () => {
+        const App = ({ borderStyle, color }) => (
+          <html.div style={styles.colorTransition(color)}>
+            <html.div data-testid="target" style={borderStyle} />
+          </html.div>
+        );
+        const border = styles.borderTransition('currentColor');
+        const root = render(<App borderStyle={border} color="red" />);
+        const isAnimated = () =>
+          root.root.findAll((node) => node.type === 'Animated.View').length > 0;
+        expect(isAnimated()).toBe(true);
+        act(() => {
+          root.update(<App borderStyle={border} color="green" />);
+        });
+        expect(isAnimated()).toBe(true);
+        expect(getProps(root).style.borderColor).toMatchObject({
+          outputRange: ['red', 'green']
+        });
+      });
+
+      test('does not interpolate from an animated value', () => {
+        const App = ({ borderColor, color }) => (
+          <html.div style={styles.colorTransition(color)}>
+            {borderColor != null && (
+              <html.div
+                data-testid="target"
+                style={styles.borderTransition(borderColor)}
+              />
+            )}
+          </html.div>
+        );
+        const root = render(<App color="red" />);
+        act(() => {
+          root.update(<App color="green" />);
+        });
+        act(() => {
+          root.update(<App borderColor="currentColor" color="green" />);
+        });
+        act(() => {
+          root.update(<App borderColor="blue" color="green" />);
+        });
+        expect(getProps(root).style.borderColor).toBe('blue');
+      });
     });
 
     test('inherit', () => {

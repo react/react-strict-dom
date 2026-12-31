@@ -45,6 +45,7 @@ The following tables represent the compatibility status of the strict CSS API fo
 | `%` units | ✅ | ✅ | |
 | calc() | ❌ | ❌ | |
 | clamp() | ❌ | ❌ | |
+| `currentcolor` | 🟡 Partial | 🟡 Partial | Not supported within longer values, e.g., `boxShadow` |
 | `em` units | 🟡 | 🟡 | |
 | max() | ❌ | ❌ | |
 | min() | ❌ | ❌ | |
