@@ -106,7 +106,9 @@ describe('<contexts.*>', () => {
       let setChildren;
       function Lazy() {
         const [children, _setChildren] = React.useState(null);
-        setChildren = _setChildren;
+        React.useEffect(() => {
+          setChildren = _setChildren;
+        }, []);
         return children;
       }
       let root;

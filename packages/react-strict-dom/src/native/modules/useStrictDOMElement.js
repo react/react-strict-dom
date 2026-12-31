@@ -244,9 +244,34 @@ function getOrCreateStrictRef(
 }
 
 /**
+ * Attaches the strict ref, and returns a function that detaches it.
+ */
+function attachRef<T>(
+  ref: NonNullable<React.RefSetter<T>>,
+  strictRef: StrictRefTarget
+): () => void {
+  if (typeof ref === 'function') {
+    // Public ref type is the DOM element `T` (web/native parity); at
+    // runtime we hand over the RN-backed strict wrapper.
+    // $FlowFixMe[incompatible-type] - Flow does not understand ref cleanup.
+    const refCleanup: void | (() => void) = ref(strictRef as $FlowFixMe);
+    return typeof refCleanup === 'function'
+      ? refCleanup
+      : () => {
+          ref(null);
+        };
+  }
+  // $FlowFixMe[incompatible-type] - see the ref-callback note above.
+  ref.current = strictRef;
+  return () => {
+    ref.current = null;
+  };
+}
+
+/**
  * Returns nothing if there is no 'ref', as attaching a ref to a host element
  * has a cost. The callback is responsible for its own cleanup, because not all
- * callers (e.g., 'mergeRefs') support callback refs that return a function.
+ * callers (e.g., text inputs) support callback refs that return a function.
  */
 export function useStrictDOMElement<T>(
   ref: React.RefSetter<T>,
@@ -267,25 +292,10 @@ export function useStrictDOMElement<T>(
       if (node == null) {
         return;
       }
-      const strictRef = getOrCreateStrictRef(node, tagName, viewportScale);
-      if (typeof ref === 'function') {
-        // Public ref type is the DOM element `T` (web/native parity); at
-        // runtime we hand over the RN-backed strict wrapper.
-        // $FlowFixMe[incompatible-type] - Flow does not understand ref cleanup.
-        const refCleanup: void | (() => void) = ref(strictRef as $FlowFixMe);
-        cleanup =
-          typeof refCleanup === 'function'
-            ? refCleanup
-            : () => {
-                ref(null);
-              };
-      } else {
-        // $FlowFixMe[incompatible-type] - see the ref-callback note above.
-        ref.current = strictRef;
-        cleanup = () => {
-          ref.current = null;
-        };
-      }
+      cleanup = attachRef(
+        ref,
+        getOrCreateStrictRef(node, tagName, viewportScale)
+      );
     };
   }, [ref, tagName, viewportScale]);
 }
