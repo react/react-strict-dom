@@ -4,7 +4,7 @@ sidebar_position: -1
 
 # API reference
 
-<p className="text-xl">This section provides detailed reference documentation for working with React Strict DOM. <!--For a general introduction, please visit the [Learn](/learn) section.--></p>
+<p className="text-xl">This section provides detailed reference documentation for working with React Strict DOM. {/*For a general introduction, please visit the [Learn](/learn) section.*/}</p>
 
 ## babel
 
@@ -18,8 +18,8 @@ sidebar_position: -1
 * [css.defineConsts](/api/css/defineConsts) - How to define constants.
 * [css.defineVars](/api/css/defineVars) - How to define variables.
 * [css.firstThatWorks](/api/css/firstThatWorks) - How to declare fallback values.
-<!-- * [css.keyframes](/api/css/keyframes) - How to declare animation keyframes. -->
-<!-- * [css.positionTry](/api/css/positionTry) - How to declare position-try styles. -->
+{/* * [css.keyframes](/api/css/keyframes) - How to declare animation keyframes. */}
+{/* * [css.positionTry](/api/css/positionTry) - How to declare position-try styles. */}
 
 ## html
 

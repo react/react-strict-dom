@@ -18,7 +18,11 @@ const config = {
   baseUrl: '/react-strict-dom/',
   trailingSlash: undefined,
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn'
+    }
+  },
   // GitHub pages deployment config.
   organizationName: 'facebook',
   projectName: 'react-strict-dom',
@@ -36,6 +40,8 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       {
+        // Keep the CSS cascade that src/css/custom.css was written for
+        cssCascadeLayers: false,
         docs: {
           //breadcrumbs: false,
           //editUrl: 'https://github.com/facebook/react-strict-dom/tree/main/packages/website/',

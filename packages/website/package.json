@@ -9,18 +9,18 @@
     "serve": "docusaurus serve"
   },
   "dependencies": {
-    "@docusaurus/core": "3.10.2",
-    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/core": "4.0.0-canary-7330-bcf8972",
+    "@docusaurus/preset-classic": "4.0.0-canary-7330-bcf8972",
     "@mdx-js/react": "^3.1.0",
     "clsx": "^2.0.0",
     "docusaurus-lunr-search": "^3.6.0",
     "prism-react-renderer": "^2.4.1",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@docusaurus/module-type-aliases": "3.10.2",
-    "@docusaurus/types": "3.10.2"
+    "@docusaurus/module-type-aliases": "4.0.0-canary-7330-bcf8972",
+    "@docusaurus/types": "4.0.0-canary-7330-bcf8972"
   },
   "browserslist": {
     "production": [
@@ -35,6 +35,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=26.15.1"
   }
 }
