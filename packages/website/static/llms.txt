@@ -203,7 +203,7 @@ export const darkTheme = css.createTheme(colors, {
 
 **Common events:** `onClick`, `onPointerDown/Up/Move`, `onKeyDown/Up`, `onFocus/Blur`, `onScroll`, `onCopy/Cut/Paste`
 
-**Pointer events on native:** `onPointer*` events and `:hover`/`:active` styles need pointer events to be turned on in the native app. See the Expo setup guide.
+**Pointer events on native:** `onPointer*` events and `:hover`/`:active` styles need pointer events to be turned on in the native app. With Expo, add `"react-strict-dom"` to `plugins` in `app.json` and rebuild the app.
 
 **Examples:**
 

@@ -16,6 +16,7 @@
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
+* [Native] Add an Expo config plugin that turns on pointer events, which `onPointer*` events and `:hover` and `:active` styles need. Add `"react-strict-dom"` to `plugins` in `app.json` to use it.
 
 ### Fixes
 
