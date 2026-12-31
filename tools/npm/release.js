@@ -18,22 +18,14 @@ const args = yargs(hideBin(process.argv))
   .option('commit', {
     type: 'boolean'
   })
-  .option('otp', {
-    type: 'string'
-  })
   .option('pkg-version', {
     alias: 'v',
     type: 'string',
     demandOption: true
-  })
-  .option('publish', {
-    type: 'boolean'
   }).argv;
 
 const commit = args.commit;
-const otp = args.otp;
 const pkgVersion = args['pkg-version'];
-const publish = args.publish;
 
 console.log(`Creating release version "${pkgVersion}"`);
 
@@ -82,6 +74,14 @@ workspaces.forEach(({ packageJson, packageJsonPath }) => {
     if (packageJson.devDependencies && packageJson.devDependencies[name]) {
       packageJson.devDependencies[name] = pkgVersion;
     }
+    // Ranges don't match prerelease versions, which contain a hyphen
+    if (
+      pkgVersion.includes('-') &&
+      packageJson.peerDependencies &&
+      packageJson.peerDependencies[name]
+    ) {
+      packageJson.peerDependencies[name] = pkgVersion;
+    }
   });
 
   fs.writeFileSync(
@@ -103,31 +103,4 @@ if (commit) {
   execSync('git add .', { stdio: 'inherit' });
   // commit
   execSync(`git commit -m "${pkgVersion}" --no-verify`, { stdio: 'inherit' });
-  // tag
-  execSync(`git tag -fam ${pkgVersion} "${pkgVersion}"`, { stdio: 'inherit' });
-}
-
-if (publish) {
-  const publishCmd = otp == null ? 'npm publish' : `npm publish --otp ${otp}`;
-  // publish public packages
-  workspaces.forEach(({ directory, packageJson }) => {
-    if (!packageJson.private) {
-      const version = packageJson.version;
-      const packageName = packageJson.name;
-      try {
-        // Check if the version has already been published
-        execSync(`npm view --silent ${packageName}@${version} version`);
-        console.log(
-          `Skipping ${packageName} as version ${version} has already been published`
-        );
-      } catch (error) {
-        // If the version has not been published, proceed with publishing
-        execSync(`cd ${directory} && ${publishCmd}`, {
-          stdio: 'inherit'
-        });
-      }
-    }
-  });
-  // push changes
-  execSync('git push --tags origin main', { stdio: 'inherit' });
 }

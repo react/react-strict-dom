@@ -77,9 +77,9 @@
     "node": ">=20.11.0"
   },
   "license": "MIT",
-  "homepage": "https://github.com/facebook/react-strict-dom/tree/main/packages/react-strict-dom",
+  "homepage": "https://github.com/react/react-strict-dom/tree/main/packages/react-strict-dom",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/facebook/react-strict-dom.git"
+    "url": "git+https://github.com/react/react-strict-dom.git"
   }
 }
