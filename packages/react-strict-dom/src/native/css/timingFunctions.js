@@ -32,9 +32,8 @@ export function isSteps(input: string): boolean {
 }
 
 export function getEasing(input: string): EasingFunction {
-  const { Easing } = ReactNative;
   if (input === 'linear') {
-    return Easing.linear;
+    return ReactNative.Easing.linear;
   }
   if (isSteps(input)) {
     const steps = getStepPoints(input).reverse();
@@ -47,7 +46,7 @@ export function getEasing(input: string): EasingFunction {
     warnMsg(`unsupported timing function "${input}". Using "ease".`);
   }
   const [x1, y1, x2, y2] = points ?? curves.ease;
-  return Easing.bezier(x1, y1, x2, y2);
+  return ReactNative.Easing.bezier(x1, y1, x2, y2);
 }
 
 function getStepPoints(input: string): Array<[number, number]> {

@@ -8,14 +8,12 @@
  */
 
 import type { CustomProperties } from '../../types/styles';
-import type {
-  GestureResponderEvent,
-  ReactNativeProps
-} from '../../types/renderer.native';
+import type { ReactNativeProps } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
 import type { Style } from '../../types/styles';
 import type { StyleAnimationProps } from './styleAnimation';
 
+import { createClickHandler } from './createClickHandler';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { extractStyleThemes } from './extractStyleThemes';
 import { isPropAllowed } from '../../shared/isPropAllowed';
@@ -233,60 +231,7 @@ function applyHtmlProps(
   }
   // TODO: remove once PointerEvent onClick is available
   if (onClick != null) {
-    nativeProps.onPress = function (e: GestureResponderEvent) {
-      const { nativeEvent } = e;
-      const event: unknown = nativeEvent;
-      let altKey = false;
-      let ctrlKey = false;
-      let metaKey = false;
-      let shiftKey = false;
-      let button = 0;
-      if (event != null) {
-        if (typeof event.altKey === 'boolean') {
-          altKey = event.altKey;
-        }
-        if (typeof event.ctrlKey === 'boolean') {
-          ctrlKey = event.ctrlKey;
-        }
-        if (typeof event.metaKey === 'boolean') {
-          metaKey = event.metaKey;
-        }
-        if (typeof event.shiftKey === 'boolean') {
-          shiftKey = event.shiftKey;
-        }
-        if (typeof event.button === 'number') {
-          button = event.button;
-        }
-      }
-      const getModifierState = (key: string): boolean => {
-        switch (key) {
-          case 'Alt':
-            return altKey;
-          case 'Control':
-            return ctrlKey;
-          case 'Meta':
-            return metaKey;
-          case 'Shift':
-            return shiftKey;
-          default:
-            return false;
-        }
-      };
-      onClick({
-        altKey,
-        button,
-        ctrlKey,
-        defaultPrevented: false,
-        getModifierState,
-        metaKey,
-        pageX: nativeEvent.pageX,
-        pageY: nativeEvent.pageY,
-        preventDefault() {},
-        shiftKey,
-        stopPropagation() {},
-        type: 'click'
-      });
-    };
+    nativeProps.onPress = createClickHandler(onClick);
   }
   if (onFocus != null) {
     nativeProps.onFocus = combineEventHandlers(nativeProps.onFocus, onFocus);

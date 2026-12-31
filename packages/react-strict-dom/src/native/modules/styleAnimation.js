@@ -371,14 +371,13 @@ function createAnimation(
   elapsed: number,
   useNativeDriver: boolean
 ): $FlowFixMe {
-  const { Animated, Easing } = ReactNative;
   const { duration, end, infinite, value } = timeline;
   const from = getPosition(timeline, elapsed);
   value.setValue(from);
   const move = (toValue: number, distance: number) =>
-    Animated.timing(value, {
+    ReactNative.Animated.timing(value, {
       duration: distance * duration,
-      easing: Easing.linear,
+      easing: ReactNative.Easing.linear,
       isInteraction: false,
       toValue,
       useNativeDriver
@@ -387,17 +386,17 @@ function createAnimation(
     return move(end + AFTER, end + AFTER - from);
   }
   if (from === 0) {
-    return Animated.loop(move(end, end));
+    return ReactNative.Animated.loop(move(end, end));
   }
-  return Animated.sequence([
+  return ReactNative.Animated.sequence([
     move(end, end - from),
-    Animated.timing(value, {
+    ReactNative.Animated.timing(value, {
       duration: 0,
       isInteraction: false,
       toValue: 0,
       useNativeDriver
     }),
-    Animated.loop(move(end, end))
+    ReactNative.Animated.loop(move(end, end))
   ]);
 }
 

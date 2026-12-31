@@ -7,6 +7,8 @@
  * @flow strict-local
  */
 
+// Read these as members, e.g., "ReactNative.Linking". Destructuring the module
+// makes the build load all of them, and their native modules, at startup.
 export {
   AccessibilityInfo,
   Animated,
@@ -14,6 +16,7 @@ export {
   Dimensions,
   Easing,
   Image,
+  Linking,
   Platform,
   Pressable,
   Text,

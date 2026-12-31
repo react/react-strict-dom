@@ -112,7 +112,9 @@ export component StyleProps(...props: Props) {
     const { style } = resolvedProps;
     if (name === CONTENT_CONTAINER_STYLE) {
       // If the content could shrink to fit the scroll view, it wouldn't scroll
-      style.flexShrink ??= 0;
+      if (style.flexShrink == null) {
+        style.flexShrink = 0;
+      }
     }
     const displayInside = applyDisplayStyle(style, 'flow');
 

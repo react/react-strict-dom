@@ -186,6 +186,17 @@ function useMemoizedAnimatedStyle(
   return currentData.node;
 }
 
+function setRef<TInstance>(
+  ref: NonNullable<React.RefSetter<TInstance>>,
+  instance: TInstance
+) {
+  if (typeof ref === 'function') {
+    ref(instance);
+  } else {
+    ref.current = instance;
+  }
+}
+
 export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
   style: ?AnimatedStyleValue<AnimatedNode<unknown>>,
   parentRef?: React.RefSetter<TInstance>
@@ -217,11 +228,7 @@ export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
     (instance: TInstance) => {
       domElemRef.current = instance;
       if (parentRef != null) {
-        if (typeof parentRef === 'function') {
-          parentRef(instance);
-        } else {
-          parentRef.current = instance;
-        }
+        setRef(parentRef, instance);
       }
     },
     [parentRef]
