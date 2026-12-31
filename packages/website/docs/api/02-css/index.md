@@ -143,6 +143,9 @@ The following tables represent the compatibility status of the strict CSS API fo
 | display: inline-grid | ❌ | ❌ | [#1](https://github.com/facebook/react-strict-dom/issues/1) |
 | display: list-item | ❌ | ❌ | |
 | display: none | ✅ | ✅ | |
+| fill | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| fillOpacity | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| fillRule | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
 | filter | ✅ | ✅ | |
 | flex | ✅ | ✅ | |
 | flexBasis | ✅ | ✅ | |
@@ -234,6 +237,14 @@ The following tables represent the compatibility status of the strict CSS API fo
 | rowGap | ✅ | ✅ | |
 | scale | ❌ | ❌ | |
 | scrollSnap* | ❌ | ❌ | |
+| stroke | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeDasharray | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeDashoffset | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeLinecap | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeLinejoin | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeMiterlimit | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeOpacity | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
+| strokeWidth | 🟡 Partial | 🟡 Partial | Requires an SVG library, see [compat](/api/other/compat) |
 | textAlign | ✅ | ✅ | |
 | textDecorationColor | ✅ | ✅ | |
 | textDecorationLine | ✅ | ✅ | |
