@@ -86,22 +86,19 @@ export component AnimatedDiv(
   const scaledAnimatedStyle = useViewportScaledAnimatedStyle(animatedStyle);
 
   return (
-    // $FlowFixMe[incompatible-type]
     <compat.native
       {...htmlProps}
       as="div"
       ref={ref}
-      // $FlowFixMe[incompatible-type]
       style={[styles.defaults, htmlProps.style]}
     >
       {(nativeProps: React.PropsOf<View>) => {
         return (
-          // $FlowFixMe[invalid-component-prop]
           <Animated.View
             {...nativeProps}
             style={[nativeProps.style, scaledAnimatedStyle]}
           >
-            {nativeProps.children}
+            {children}
           </Animated.View>
         );
       }}
@@ -110,7 +107,7 @@ export component AnimatedDiv(
 }
 
 export component AnimatedSpan(
-  animatedStyle: AnimatedStyleValue<Animated.Node>,
+  animatedStyle?: AnimatedStyleValue<Animated.Node>,
   children?: React.Node,
   ref?: React.RefSetter<React.RefOf<html.span>>,
   ...htmlProps: Omit<React.PropsOf<html.span>, 'children' | 'ref'>
@@ -118,18 +115,14 @@ export component AnimatedSpan(
   const scaledAnimatedStyle = useViewportScaledAnimatedStyle(animatedStyle);
 
   return (
-    // $FlowFixMe[incompatible-type]
     <compat.native
       {...htmlProps}
       as="span"
       ref={ref}
-      // $FlowFixMe[incompatible-type]
       style={[styles.defaults, htmlProps.style]}
     >
       {(nativeProps: React.PropsOf<Text>) => {
         return (
-          // $FlowFixMe[incompatible-type]
-          // $FlowFixMe[invalid-component-prop]
           <Animated.Text
             {...nativeProps}
             style={[nativeProps.style, scaledAnimatedStyle]}
@@ -143,19 +136,17 @@ export component AnimatedSpan(
 }
 
 export component AnimatedImg(
-  animatedStyle: AnimatedStyleValue<Animated.Node>,
+  animatedStyle?: AnimatedStyleValue<Animated.Node>,
   ref?: React.RefSetter<React.RefOf<html.img>>,
   ...htmlProps: Omit<React.PropsOf<html.img>, 'ref'>
 ) {
   const scaledAnimatedStyle = useViewportScaledAnimatedStyle(animatedStyle);
 
   return (
-    // $FlowFixMe[incompatible-type]
     <compat.native
       {...htmlProps}
       as="img"
       ref={ref}
-      // $FlowFixMe[incompatible-type]
       style={[styles.defaults, htmlProps.style]}
     >
       {(nativeProps: ImageProps) => {
