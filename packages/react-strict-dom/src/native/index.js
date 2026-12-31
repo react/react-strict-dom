@@ -7,14 +7,6 @@
  * @flow
  */
 
-import type {
-  StyleXStyles,
-  StyleXStylesWithout,
-  StaticStyles,
-  Theme,
-  VarGroup
-} from '@stylexjs/stylex';
-
 import typeof * as TStyleX from '@stylexjs/stylex';
 
 import * as React from 'react';
@@ -31,11 +23,6 @@ import {
   useViewportScale
 } from './modules/ContextViewportScale';
 
-type StyleTheme<V, T> = Theme<V, T>;
-type StyleVars<T> = VarGroup<T>;
-type Styles<T> = StyleXStyles<T>;
-type StylesWithout<T> = StyleXStylesWithout<T>;
-
 type ProviderValue = Readonly<{ [string]: string | number }>;
 
 type ProviderProps = Readonly<{
@@ -43,8 +30,14 @@ type ProviderProps = Readonly<{
   customProperties: ProviderValue
 }>;
 
-export type { StaticStyles, StyleTheme, StyleVars, Styles, StylesWithout };
-export type { Types as StyleTypes } from '@stylexjs/stylex';
+export type {
+  StaticStyles,
+  StyleXStyles as Styles,
+  StyleXStylesWithout as StylesWithout,
+  Theme as StyleTheme,
+  Types as StyleTypes,
+  VarGroup as StyleVars
+} from '@stylexjs/stylex';
 export type {
   StrictChangeEvent,
   StrictClickEvent,
