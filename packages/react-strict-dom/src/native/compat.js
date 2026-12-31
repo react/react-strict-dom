@@ -16,6 +16,8 @@ import type { StrictReactDOMTextAreaProps } from '../types/StrictReactDOMTextAre
 import * as React from 'react';
 
 // $FlowFixMe[nonstrict-import]
+import { StyleProps } from './modules/StyleProps';
+// $FlowFixMe[nonstrict-import]
 import { createStrictDOMComponent as createStrict } from './modules/createStrictDOMComponent';
 // $FlowFixMe[nonstrict-import]
 import { createStrictDOMImageComponent as createStrictImage } from './modules/createStrictDOMImageComponent';
@@ -39,6 +41,18 @@ import { createStrictDOMTextInputComponent as createStrictTextInput } from './mo
  *     <Text {...nativeProps} />
  *   )}
  * </compat.native>
+ *
+ * Use 'styleProps' for any other prop of the RN element that is a style, or a
+ * value that comes from a style. Each style is resolved and added to nativeProps.
+ *
+ * <compat.native
+ *   style={style}
+ *   styleProps={{ contentContainerStyle }}
+ * >
+ *   {(nativeProps: React.PropsOf<ScrollView>)) => (
+ *     <ScrollView {...nativeProps} />
+ *   )}
+ * </compat.native>
  */
 
 const defaultProps = {};
@@ -46,7 +60,8 @@ const defaultProps = {};
 type StrictPropsOnlyCompat<T> = {
   ...StrictProps,
   as?: 'div' | 'img' | 'input' | 'span' | 'textarea',
-  children: (nativeProps: T) => React.Node
+  children: (nativeProps: T) => React.Node,
+  styleProps?: ?Readonly<{ [string]: ?StrictProps['style'] }>
 };
 
 const StrictText: component(
@@ -83,8 +98,9 @@ const Strict: component(
 ) = createStrict<HTMLDivElement, StrictReactDOMProps>('div', defaultProps);
 
 component Native<T>(...htmlProps: StrictPropsOnlyCompat<T>) {
-  const { as, ...rest } = htmlProps;
-  if (typeof rest.children !== 'function') {
+  const { as, styleProps, ...rest } = htmlProps;
+  const { children } = rest;
+  if (typeof children !== 'function') {
     throw new Error(
       '<compat.native> requires the "children" prop to be a function.'
     );
@@ -101,6 +117,20 @@ component Native<T>(...htmlProps: StrictPropsOnlyCompat<T>) {
     Component = StrictTextArea;
   } else if (as === 'div') {
     Component = Strict;
+  }
+
+  if (styleProps != null) {
+    return (
+      <Component {...rest}>
+        {(nativeProps: $FlowFixMe) => (
+          <StyleProps
+            children={children}
+            nativeProps={nativeProps}
+            styleProps={styleProps}
+          />
+        )}
+      </Component>
+    );
   }
 
   return <Component {...rest} />;
