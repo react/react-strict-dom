@@ -54,7 +54,4 @@ function createRenderer(platform) {
   };
 }
 
-module.exports = {
-  createRenderer,
-  platforms: Object.keys(platforms)
-};
+module.exports = { createRenderer };
