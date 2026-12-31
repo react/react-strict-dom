@@ -11,6 +11,7 @@
 
 jest.autoMockOff();
 
+const path = require('path');
 const { transformSync } = require('@babel/core');
 const reactStrictPreset = require('../babel/preset');
 const jsx = require('@babel/plugin-syntax-jsx');
@@ -252,6 +253,41 @@ describe('react-strict-dom/babel-preset', () => {
           });
         `)
       ).not.toThrow();
+    });
+  });
+
+  describe('[transform] aliases', () => {
+    const filename = path.join(__dirname, 'nested/styles.js');
+
+    function transformImport(source, options) {
+      return transformSync(
+        `
+          import {css} from 'react-strict-dom';
+          import {consts, tokens} from '${source}';
+          export const styles = css.create({
+            root: { color: tokens.color, width: consts.width }
+          });
+          export const theme = css.createTheme(tokens, { color: 'green' });
+        `,
+        {
+          filename,
+          presets: [[reactStrictPreset, { debug: false, ...options }]]
+        }
+      ).metadata.stylex;
+    }
+
+    test('resolves the same variables as a relative import', () => {
+      const aliases = { '@/*': path.join(__dirname, '*') };
+      const aliased = transformImport('@/__fixtures__/tokens.css', { aliases });
+      const relative = transformImport('../__fixtures__/tokens.css');
+      expect(aliased).not.toHaveLength(0);
+      expect(aliased).toEqual(relative);
+    });
+
+    test('throws if an alias is not configured', () => {
+      expect(() => transformImport('@/__fixtures__/tokens.css')).toThrow(
+        'Could not resolve the path to the imported file'
+      );
     });
   });
 });
