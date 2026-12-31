@@ -12,8 +12,9 @@ import * as React from 'react';
 type Value = 'flow' | 'flex';
 
 // There is no value outside of React Strict DOM elements. The parent is a
-// React Native element, which is usually a flex container.
-const defaultContext = null;
+// React Native element, which is usually a flex container. Only development
+// errors need this, so production avoids an extra provider for outer elements.
+const defaultContext = __DEV__ ? null : 'flow';
 const ContextDisplayInside: React.Context<?Value> =
   React.createContext(defaultContext);
 
