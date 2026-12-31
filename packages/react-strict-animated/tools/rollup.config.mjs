@@ -21,7 +21,7 @@ const babelPlugin = babel({
 
 function ossLicensePlugin() {
   const header = `/**
- * @license react-strict-dom
+ * @license react-strict-animated
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
  * This source code is licensed under the MIT license found in the
@@ -41,7 +41,7 @@ const sharedPlugins = [
   babelPlugin,
   ossLicensePlugin(),
   resolve(),
-  // commonjs packages: postcss-value-parser, styleq
+  // commonjs packages: @react-native/normalize-colors, nullthrows
   commonjs({ strictRequires: 'auto' })
 ];
 

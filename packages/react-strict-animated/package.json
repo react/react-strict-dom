@@ -18,7 +18,8 @@
   "files": [
     "dist/*",
     "LICENSE",
-    "package.json"
+    "package.json",
+    "README.md"
   ],
   "sideEffects": false,
   "scripts": {
@@ -28,15 +29,13 @@
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "prebuild": "npm run clean && generate-types -i src/ -o dist"
   },
-  "dependencies": {
-    "@react-native/normalize-colors": "^0.79.6",
-    "react-strict-dom": "0.0.55"
-  },
   "devDependencies": {
+    "@react-native/normalize-colors": "^0.79.6",
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@testing-library/react": "^16.3.0",
+    "nullthrows": "^1.1.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rollup": "^4.22.4"
@@ -44,6 +43,13 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-native": ">=0.88.2"
+    "react-native": ">=0.88.2",
+    "react-strict-dom": ">=0.0.55"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/react/react-strict-dom/tree/main/packages/react-strict-animated",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/react/react-strict-dom.git"
   }
 }
