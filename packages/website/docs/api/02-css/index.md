@@ -32,9 +32,9 @@ The following tables represent the compatibility status of the strict CSS API fo
 
 | States | Android | iOS | Issue # |
 | ---- | ---- | ---- | ---- |
-| `:active` | 🟡 | 🟡 | |
+| `:active` ([setup](/learn/setup/#pointer-events)) | 🟡 | 🟡 | |
 | `:focus` | 🟡 | 🟡 | |
-| `:hover` | 🟡 | 🟡 | |
+| `:hover` ([setup](/learn/setup/#pointer-events)) | 🟡 | 🟡 | |
 | `::placeholder` | 🟡 | 🟡 | |
 | `@media` | 🟡 | 🟡 | |
 | `@media (prefers-color-scheme)` | 🟡 | 🟡 | |

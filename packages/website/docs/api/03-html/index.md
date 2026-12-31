@@ -197,7 +197,7 @@ The following tables represent the compatibility status of the strict HTML API s
 | onCut | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onError (img) | 🟡 | 🟡 | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onFocus | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onGotPointerCapture | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onGotPointerCapture ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onInput (input) | 🟡 | 🟡 | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onInput (select) | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onInput (textarea) | 🟡 | 🟡 | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
@@ -207,16 +207,16 @@ The following tables represent the compatibility status of the strict HTML API s
 | onKeyDown | 🟡 | 🟡 | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onKeyUp | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onLoad (img) | 🟡 | 🟡 | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onLostPointerCapture | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onLostPointerCapture ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onPaste | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerCancel | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerDown | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerEnter | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerLeave | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerMove | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerOut | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerOver | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
-| onPointerUp | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerCancel ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerDown ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerEnter ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerLeave ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerMove ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerOut ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerOver ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
+| onPointerUp ([setup](/learn/setup/#pointer-events)) | ✅ | ✅ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onSelect | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | onSelectionChange | ❌ | ❌ | [#38](https://github.com/facebook/react-strict-dom/issues/38) |
 | open (dialog) | ❌ | ❌ | |

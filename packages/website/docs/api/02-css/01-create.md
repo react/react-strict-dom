@@ -132,7 +132,7 @@ const styles = css.create({
 });
 ```
 
-The order of precedence for pseudo-states is `active` (highest), then `focus`, then `hover` (lowest). The pseudo-states are currently only supported on native for certain elements that accept the related user interaction. For example, `:focus` is only supported on native elements that implement the `onFocus` and `onBlur` event handlers. The values of pseudo-state fields must be primitive types, and cannot be another style value object.
+The order of precedence for pseudo-states is `active` (highest), then `focus`, then `hover` (lowest). The pseudo-states are currently only supported on native for certain elements that accept the related user interaction. For example, `:focus` is only supported on native elements that implement the `onFocus` and `onBlur` event handlers. On native, `:hover` and `:active` need [pointer events to be turned on](/learn/setup/#pointer-events). The values of pseudo-state fields must be primitive types, and cannot be another style value object.
 
 Example of media queries:
 
