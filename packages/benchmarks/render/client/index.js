@@ -61,15 +61,19 @@ const createListTest = ([name, createElement]) => ({
   )
 });
 
-// The results are reported in this order
-const renderTests = [
+// The results are reported in this order. Each suite runs in its own process.
+const elementTests = [
   ...Object.entries(baselineElements).map(createListTest),
   {
     name: 'screen',
     size: 1,
     create: (i) => <Screen selectedIndex={i} />
   },
-  ...Object.entries({ ...elements, ...animatedElements }).map(createListTest),
+  ...Object.entries(elements).map(createListTest)
+];
+
+const animatedTests = [
+  ...Object.entries(animatedElements).map(createListTest),
   ...Object.entries(animations).map((entry) => ({
     ...createListTest(entry),
     // These mount in the same way as 'animated.div'
@@ -77,4 +81,10 @@ const renderTests = [
   }))
 ];
 
-globalThis.benchmarks = { createRoot, loadTests, renderTests };
+globalThis.benchmarks = {
+  createRoot,
+  suites: {
+    elements: { loadTests, renderTests: elementTests },
+    animated: { loadTests: [], renderTests: animatedTests }
+  }
+};
