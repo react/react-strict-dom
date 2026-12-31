@@ -17,7 +17,8 @@ export {
   Platform,
   Pressable,
   Text,
-  TextInput
+  TextInput,
+  processColor
 } from 'react-native';
 export { LayoutConformance } from './LayoutConformance';
 export { TextAncestorContext } from './TextAncestorContext';

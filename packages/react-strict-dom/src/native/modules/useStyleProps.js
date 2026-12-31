@@ -14,13 +14,22 @@ import type {
   ReactNativeStyleValue
 } from '../../types/renderer.native';
 
+import type { StyleAnimationProps } from './styleAnimation';
+
 import * as css from '../css';
 
 import { useInheritedStyles } from './ContextInheritedStyles';
+import {
+  applyStyleAnimation,
+  getAnimatedProperties,
+  isPaused
+} from './styleAnimation';
 import { usePseudoStates } from './usePseudoStates';
 import { useStyleEnvironment } from './useStyleEnvironment';
 import {
   getTransitionProperties,
+  hasTransition,
+  useMotionState,
   useStyleTransition
 } from './useStyleTransition';
 import { useViewportScale } from './ContextViewportScale';
@@ -44,6 +53,15 @@ const inheritedProperties: ReadonlyArray<string> = [
   'whiteSpace',
   'writingDirection'
 ];
+
+const interpolatedTextProperties = new Set<string>([
+  'color',
+  'fontSize',
+  'letterSpacing',
+  'lineHeight',
+  'textDecorationColor',
+  'textIndent'
+]);
 
 type EventHandlerName =
   | 'onBlur'
@@ -69,8 +87,11 @@ const eventHandlerNames: ReadonlyArray<EventHandlerName> = [
 ];
 
 type InheritedStyleOptions = Readonly<{
+  // The names of properties with transitions or animations
+  animatedProperties?: ?ReadonlyArray<string>,
+  // The color scheme that descendants inherit
+  colorScheme?: ?ReactNativeStyleValue,
   provideInheritableStyle: boolean,
-  transitionProperty?: ?ReactNativeStyleValue,
   withTextStyle: boolean,
   withInheritedStyle: boolean
 }>;
@@ -107,6 +128,7 @@ export function useStyleProps(
   flatStyle: Style,
   options: StyleOptions
 ): {
+  animation: ?StyleAnimationProps,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
 } {
@@ -136,31 +158,32 @@ export function useStyleProps(
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
 
   // Get the computed style props
-  const styleProps = css.props.call(
-    {
-      active,
-      colorScheme,
-      customProperties: customProperties ?? emptyObject,
-      elementColorScheme: inheritedColorScheme,
-      focus,
-      fontScale,
-      hover,
-      inheritedColor,
-      inheritedFontSize:
-        typeof inheritedStyles.fontSize === 'number'
-          ? inheritedStyles.fontSize
-          : undefined,
-      inheritedTransitionProperty,
-      // Text inputs only inherit color if their styles ask for it
-      initialColor:
-        withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
-      prefersReducedMotion,
-      viewportHeight,
-      viewportScale,
-      viewportWidth
-    },
-    flatStyle
-  );
+  const styleOptions = {
+    active,
+    colorScheme,
+    customProperties: customProperties ?? emptyObject,
+    elementColorScheme: inheritedColorScheme,
+    focus,
+    fontScale,
+    hover,
+    inheritedColor,
+    inheritedFontSize:
+      typeof inheritedStyles.fontSize === 'number'
+        ? inheritedStyles.fontSize
+        : undefined,
+    inheritedTransitionProperty,
+    // Text inputs only inherit color if their styles ask for it
+    initialColor:
+      withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
+    prefersReducedMotion,
+    viewportHeight,
+    viewportScale,
+    viewportWidth
+  };
+  const styleProps = css.props.call(styleOptions, flatStyle);
+  // React Native doesn't support this style. It is only used by light-dark().
+  const { colorScheme: elementColorScheme } = styleProps.style;
+  delete styleProps.style.colorScheme;
 
   if (handlers != null) {
     for (const handler of eventHandlerNames) {
@@ -180,8 +203,64 @@ export function useStyleProps(
   }
 
   // Polyfill CSS transitions
-  const { transitionProperty } = styleProps.style;
-  const styleWithAnimations = useStyleTransition(styleProps.style);
+  const { animationName, animationPlayState } = styleProps.style;
+  const transitionProperties = getTransitionProperties(styleProps.style);
+  // Inherited values that are animated by an ancestor
+  const inheritsAnimation =
+    inheritedTransitionProperty != null &&
+    (withTextStyle ||
+      Object.values(styleProps.style).some(
+        (value) =>
+          value != null && typeof value === 'object' && !Array.isArray(value)
+      ));
+  const [motionState, setMotionState] = useMotionState(styleProps.style);
+  let styleWithAnimations = useStyleTransition(
+    styleProps.style,
+    motionState,
+    setMotionState,
+    inheritsAnimation
+  );
+
+  // Polyfill CSS animations
+  let animation = null;
+  if (animationName != null || motionState.animation != null) {
+    const { color, fontSize } = styleProps.style;
+    styleWithAnimations = applyStyleAnimation(
+      styleProps.style,
+      styleWithAnimations,
+      motionState.animation,
+      setMotionState,
+      {
+        inheritsAnimation,
+        resolveKeyframe: (keyframe) => {
+          const { style } = css.props.call(
+            {
+              ...styleOptions,
+              elementColorScheme: (elementColorScheme ??
+                inheritedColorScheme) as $FlowFixMe,
+              // The styles that 'currentcolor' and 'em' refer to
+              inheritedFontSize:
+                keyframe.fontSize == null && typeof fontSize === 'number'
+                  ? fontSize
+                  : styleOptions.inheritedFontSize,
+              initialColor: color ?? styleOptions.initialColor
+            },
+            // Don't log an error for styles that need a flex container
+            { display: 'flex' },
+            keyframe
+          );
+          delete style.colorScheme;
+          delete style.display;
+          return style;
+        }
+      }
+    );
+    animation = {
+      isPaused: isPaused(animationPlayState),
+      setMotionState,
+      state: motionState.animation
+    };
+  }
   if (styleProps.style !== styleWithAnimations) {
     // This is an internal prop used to track components that need Animated renderers
     styleProps.animated = true;
@@ -189,13 +268,21 @@ export function useStyleProps(
   }
 
   const inheritableStyle = applyInheritedStyles(styleProps, inheritedStyles, {
+    animatedProperties:
+      animationName != null
+        ? [
+            ...(transitionProperties ?? []),
+            ...getAnimatedProperties(animationName)
+          ]
+        : transitionProperties,
+    colorScheme: elementColorScheme,
     provideInheritableStyle,
-    transitionProperty,
     withInheritedStyle,
     withTextStyle
   });
 
   return {
+    animation,
     nativeProps: styleProps,
     inheritableStyle
   };
@@ -211,8 +298,9 @@ export function applyInheritedStyles(
   options: InheritedStyleOptions
 ): ?Style {
   const {
+    animatedProperties,
+    colorScheme,
     provideInheritableStyle,
-    transitionProperty,
     withInheritedStyle,
     withTextStyle
   } = options;
@@ -264,12 +352,6 @@ export function applyInheritedStyles(
   const viewStyle: ReactNativeStyle = {};
   let hasInheritableStyle = false;
 
-  // React Native doesn't support this style. It is only used by descendants.
-  const { colorScheme } = styleProps.style;
-  if (colorScheme != null) {
-    delete styleProps.style.colorScheme;
-  }
-
   for (const key of inheritedProperties) {
     const value = styleProps.style[key];
     const inheritedValue = inheritedValues[key];
@@ -314,11 +396,14 @@ export function applyInheritedStyles(
     // Tell descendants to use Animated renderers before the transition starts.
     // Switching during a press would remount them and lose the 'pointerup' event.
     if (
-      getTransitionProperties(transitionProperty)?.some((property) =>
-        Object.hasOwn(inheritableStyle, property)
+      animatedProperties != null &&
+      Object.keys(inheritableStyle).some(
+        (property) =>
+          interpolatedTextProperties.has(property) &&
+          hasTransition(animatedProperties, property)
       )
     ) {
-      inheritableStyle.transitionProperty = transitionProperty;
+      inheritableStyle.transitionProperty = animatedProperties.join(', ');
     }
   }
 

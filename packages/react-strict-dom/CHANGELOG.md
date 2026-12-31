@@ -17,6 +17,8 @@
 * [Native] Polyfill `light-dark()`, and the `colorScheme` style that it depends on. If `colorScheme` isn't set, it uses the color scheme of the app.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
+* [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.
+* [Native] Add an Expo config plugin that turns on pointer events, which `onPointer*` events and `:hover` and `:active` styles need. Add `"react-strict-dom"` to `plugins` in `app.json` to use it.
 
 ### Fixes
 
@@ -33,6 +35,14 @@
 * [Native] `textAlign` values `start` and `end` follow the layout direction in Android text inputs.
 * [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
 * [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
+* [Native] CSS transitions match browsers more closely.
+  * Interrupted transitions start from the value on the screen, and reversed transitions take less time.
+  * Each property has its own transition, so changing one doesn't end the others.
+  * `ease` and `ease-in-out` use the right curves, `ease` is the default, and `steps()` is supported.
+  * `transitionProperty` defaults to `all`, and `all` applies to every property that can be interpolated, not only `opacity` and `transform`. Shorthands such as `margin` apply to their longhands.
+  * There is no transition without a `transitionDuration` or `transitionDelay`. The duration used to be 16ms.
+  * Properties can have different durations, delays, and timing functions. Delays can be negative.
+  * Percentages in `transform` are animated, `opacity`, `transform`, and `backgroundColor` can be added or removed, and values that can't be interpolated, such as `auto`, no longer result in invalid styles.
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 

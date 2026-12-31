@@ -86,17 +86,23 @@ export component StyleProps(...props: Props) {
       flatStyle
     );
 
-    // Transitions are not supported
-    delete resolvedProps.style.transitionDelay;
-    delete resolvedProps.style.transitionDuration;
-    delete resolvedProps.style.transitionProperty;
-    delete resolvedProps.style.transitionTimingFunction;
+    // React Native doesn't support this style. It is only used by light-dark().
+    const { colorScheme } = resolvedProps.style;
+    delete resolvedProps.style.colorScheme;
+
+    // Animations and transitions are not supported
+    for (const property in resolvedProps.style) {
+      if (/^(animation|transition)/.test(property)) {
+        delete resolvedProps.style[property];
+      }
+    }
 
     // Only inherit the styles that ask for it
     const inheritableStyle = applyInheritedStyles(
       resolvedProps,
       inheritedStyles,
       {
+        colorScheme,
         provideInheritableStyle: true,
         withInheritedStyle: false,
         withTextStyle: true

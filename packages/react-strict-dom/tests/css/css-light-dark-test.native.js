@@ -253,6 +253,32 @@ describe('css light-dark()', () => {
     expect(renderStyle([localStyles.root, styles.dark]).color).toBe('blue');
   });
 
+  test('"colorScheme" does not restart transitions', () => {
+    const localStyles = css.create({
+      root: { transitionDuration: '1s' }
+    });
+    const getElement = (style) => (
+      <html.div
+        data-testid="test"
+        style={[localStyles.root, styles.background, style]}
+      />
+    );
+    const timing = jest.spyOn(ReactNative.Animated, 'timing');
+    const root = render(getElement(styles.light));
+    const updateStyle = (style) => {
+      act(() => {
+        root.update(getElement(style));
+      });
+    };
+    updateStyle(styles.light);
+    expect(timing).toHaveBeenCalledTimes(0);
+    updateStyle(styles.dark);
+    expect(timing).toHaveBeenCalledTimes(1);
+    updateStyle(styles.dark);
+    expect(timing).toHaveBeenCalledTimes(1);
+    timing.mockRestore();
+  });
+
   test('"colorScheme" is not passed to React Native', () => {
     const root = render(
       <html.div data-testid="view" style={styles.dark}>
