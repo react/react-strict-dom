@@ -13,6 +13,7 @@
 * [Native] `textDecorationColor` and `textDecorationStyle` work on Android.
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
+* [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
 
 ### Fixes
 

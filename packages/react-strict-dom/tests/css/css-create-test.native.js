@@ -1274,6 +1274,43 @@ describe('css.create()', () => {
       );
     });
 
+    test('SVG presentation properties', () => {
+      const vars = css.defineVars({ brand: 'blue' });
+      const styles = css.create({
+        root: {
+          fill: vars.brand,
+          fillOpacity: 0.5,
+          fillRule: 'evenodd',
+          stroke: 'none',
+          strokeDasharray: '4 2',
+          strokeDashoffset: 1,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'bevel',
+          strokeMiterlimit: 4,
+          strokeOpacity: 0.25,
+          strokeWidth: '2px'
+        }
+      });
+      expect(console.warn).not.toHaveBeenCalled();
+      let root;
+      act(() => {
+        root = create(<html.div style={styles.root} />);
+      });
+      expect(root.toJSON().props.style).toMatchObject({
+        fill: 'blue',
+        fillOpacity: 0.5,
+        fillRule: 'evenodd',
+        stroke: 'none',
+        strokeDasharray: '4 2',
+        strokeDashoffset: 1,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'bevel',
+        strokeMiterlimit: 4,
+        strokeOpacity: 0.25,
+        strokeWidth: 2
+      });
+    });
+
     test('textAlign', () => {
       const styles = css.create({
         center: {

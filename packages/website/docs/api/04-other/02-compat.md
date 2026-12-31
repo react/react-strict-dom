@@ -43,3 +43,29 @@ export component Foo(...props: FooProps) {
   * Must be a function, which receives the computed `nativeProps` as the only argument and returns a React Native element.
 * `as: 'div' | 'img' | 'input' | 'span' | 'textarea'`
   * Tells the component which base HTML element type to use when translating the props for native. For example, if rendering to a multiline `TextInput`, use `textarea`. Defaults to `div`.
+
+#### Styling SVG elements
+
+SVG properties such as `fill` and `stroke` can be set using `css.create`. The [`react-native-svg`](https://github.com/software-mansion/react-native-svg) library reads these properties from `style`, so its elements don't need any other props to be styled.
+
+```jsx
+import { compat, css } from 'react-strict-dom';
+import { Path as NativePath } from 'react-native-svg';
+
+export component Path(...props: PathProps) {
+  const { d, ...rest } = props;
+  return (
+    <compat.native {...rest}>
+      {(nativeProps: React.PropsOf<NativePath>) => (
+        <NativePath {...nativeProps} d={d} />
+      )}
+    </compat.native>
+  );
+}
+
+const styles = css.create({
+  mark: { fill: tokens.brandColor }
+});
+
+<Path d="M0 0h24v24H0z" style={styles.mark} />
+```
