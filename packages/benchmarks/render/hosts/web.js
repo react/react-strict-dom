@@ -25,6 +25,11 @@ class Text extends Node {
   nodeType = 3;
 }
 
+class CSSStyleDeclaration {
+  // React DOM uses this for custom properties
+  setProperty() {}
+}
+
 class Element extends Node {
   nodeType = 1;
   namespaceURI = 'http://www.w3.org/1999/xhtml';
@@ -33,9 +38,13 @@ class Element extends Node {
     super();
     this.nodeName = nodeName.toUpperCase();
     this.ownerDocument = ownerDocument;
-    this.style = {};
+    this.style = new CSSStyleDeclaration();
   }
 
+  // The Web Animations API. A finished animation has no effect on the element.
+  animate() {
+    return { cancel: noop };
+  }
   removeAttribute() {}
   setAttribute() {}
 

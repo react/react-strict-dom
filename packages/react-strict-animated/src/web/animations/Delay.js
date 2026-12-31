@@ -10,7 +10,7 @@
 import type { CompositeAnimation, EndCallback } from '../types/AnimatedTypes';
 
 export default function delay(time: number): CompositeAnimation {
-  let timeoutID: TimeoutID | null = null;
+  let timeoutID: ReturnType<typeof setTimeout> | null = null;
   let cb: EndCallback | null = null;
 
   const stopDelay = () => {
@@ -32,7 +32,9 @@ export default function delay(time: number): CompositeAnimation {
       }
       timeoutID = window.setTimeout(() => {
         timeoutID = null;
-        cb?.({ finished: true });
+        const onEnd = cb;
+        cb = null;
+        onEnd?.({ finished: true });
       }, time);
     },
     stop() {

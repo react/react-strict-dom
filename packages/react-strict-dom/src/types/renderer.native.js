@@ -142,7 +142,7 @@ type ReactNativeStyleValue =
   | ReactNativeTransform[]
   | Animated.Node;
 
-type ReactNativeStyle = { [string]: ?ReactNativeStyleValue };
+type ReactNativeStyle = { [key: string]: ?ReactNativeStyleValue };
 
 type CompositeAnimation = Animated.CompositeAnimation;
 

@@ -59,6 +59,41 @@ export const colors = css.defineVars({
 });
 ```
 
+### Using light-dark()
+
+The CSS `light-dark()` function is a shorter way to define a "dark mode" alternate for a color. The first color is used in light mode, and the second color is used in dark mode.
+
+```js title="tokens.css.js"
+import { css } from 'react-strict-dom';
+
+export const colors = css.defineVars({
+  primaryText: 'light-dark(black, white)',
+  secondaryText: 'light-dark(#333, #ccc)'
+});
+```
+
+Unlike the Media Query, `light-dark()` depends on the `colorScheme` style. This style is inherited, so a part of the app can always be light or dark. Use `'light dark'` to go back to the color scheme of the OS.
+
+```jsx title="Component.js"
+import { css, html } from 'react-strict-dom';
+
+const styles = css.create({
+  dark: {
+    colorScheme: 'dark'
+  }
+});
+
+const AlwaysDark = (props) => <html.div {...props} style={styles.dark} />;
+```
+
+:::info[Web]
+
+Browsers use the light color unless the page supports dark mode. Add `<meta name="color-scheme" content="light dark">` to the `<head>` of the page to follow the OS, as on native.
+
+Don't wrap the value in `css.types.color()` if you use `colorScheme`. Browsers resolve typed variables where they are defined, so they ignore the `colorScheme` of the elements that use them.
+
+:::
+
 ## Using variables or constants in styles
 
 Once variables or constants have been defined, they can be imported and used directly in style rules created with `css.create`.

@@ -22,7 +22,10 @@ export function extractStyleThemes(
   const theme: { ...CustomProperties } = {};
   let hasTheme = false;
 
-  const flatArray = [mixOfStyleAndTheme].flat(Infinity);
+  // Flow can't flatten recursive array types
+  const flatArray: ReadonlyArray<?Readonly<{ [key: string]: unknown }>> = (
+    [mixOfStyleAndTheme] as $FlowFixMe
+  ).flat(Infinity);
   for (let i = 0; i < flatArray.length; i++) {
     const item = flatArray[i];
     if (item !== null && typeof item === 'object') {

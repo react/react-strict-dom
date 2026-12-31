@@ -37,5 +37,10 @@ export const platformElements = {
 export const loadTests = [];
 
 export function createRoot() {
-  return ReactDOM.createRoot(document.createElement('div'));
+  return ReactDOM.createRoot(document.createElement('div'), {
+    // By default, an error is lost and the test measures an empty root
+    onUncaughtError: (error) => {
+      throw error;
+    }
+  });
 }

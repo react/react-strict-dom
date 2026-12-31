@@ -59,15 +59,18 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
     /**
      * get host style props
      */
+    // $FlowFixMe[incompatible-type] styleq doesn't accept an undefined '$$css'
     const hostStyleProps = merge([debugStyle, defaultStyle, style]);
 
     /**
      * Construct tree
      *
-     * Intentional flow error as we are asking for a more specific type
-     * than React itself.
+     * Intentional flow errors as we are asking for a more specific type
+     * than React itself, and the name of the host element can be any string.
      */
     const element = (
+      // $FlowFixMe[incompatible-type]
+      // $FlowFixMe[prop-missing]
       <TagName {...hostProps} {...hostStyleProps} ref={ref as $FlowFixMe} />
     );
     return element;

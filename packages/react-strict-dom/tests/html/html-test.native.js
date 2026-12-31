@@ -8,6 +8,7 @@
 import * as React from 'react';
 import { css, html } from 'react-strict-dom';
 import { act, create } from 'react-test-renderer';
+import { Linking, View } from 'react-native';
 
 describe('<html.*> (native polyfills)', () => {
   beforeEach(() => {
@@ -256,6 +257,26 @@ describe('<html.*> (native polyfills)', () => {
           )
         );
       });
+
+      test(`no error for child of React Native element: "${styleProp}"`, () => {
+        const styles = css.create({
+          root: {
+            [styleProp]: 1
+          }
+        });
+        let root;
+        act(() => {
+          root = create(
+            <View>
+              <html.div style={styles.root} />
+            </View>
+          );
+        });
+        expect(root.toJSON().children[0].props.style[styleProp]).toBe(1);
+        expect(console.error).not.toHaveBeenCalledWith(
+          expect.stringContaining('"display:flex" is required on the parent')
+        );
+      });
     });
   });
 
@@ -499,6 +520,72 @@ describe('<html.*> (native polyfills)', () => {
           root = create(<html.input tabIndex={-1} />);
         });
         expect(root.toJSON()).toMatchSnapshot();
+      });
+    });
+
+    describe('<a>', () => {
+      const press = async (element) => {
+        let root;
+        act(() => {
+          root = create(element);
+        });
+        // Ignore the deprecation warning from "create"
+        console.error.mockClear();
+        await act(async () => {
+          root.root.children[0].props.onPress({ nativeEvent: {} });
+        });
+      };
+
+      test.each(['https://example.com', 'mailto:a@example.com', 'my-app://a'])(
+        '"href" prop opens "%s"',
+        async (href) => {
+          await press(<html.a href={href}>link</html.a>);
+          expect(Linking.openURL).toHaveBeenCalledTimes(1);
+          expect(Linking.openURL).toHaveBeenCalledWith(href);
+          expect(console.error).not.toHaveBeenCalled();
+        }
+      );
+
+      test.each(['', '/path', 'path?a=b:c', '#id', '//example.com'])(
+        '"href" prop does not open relative URL "%s"',
+        async (href) => {
+          await press(<html.a href={href}>link</html.a>);
+          expect(Linking.openURL).not.toHaveBeenCalled();
+          expect(console.error).toHaveBeenCalledWith(
+            expect.stringContaining('relative URLs are not supported')
+          );
+        }
+      );
+
+      test('"href" prop logs an error if the URL fails to open', async () => {
+        Linking.openURL.mockReturnValueOnce(
+          Promise.reject(new Error('No app found'))
+        );
+        await press(<html.a href="unknown:a">link</html.a>);
+        expect(console.error).toHaveBeenCalledWith(
+          expect.stringContaining('failed to open "unknown:a". No app found')
+        );
+      });
+
+      test('"onClick" is called before the link opens', async () => {
+        const onClick = jest.fn((event) => {
+          expect(event.defaultPrevented).toBe(false);
+          expect(Linking.openURL).not.toHaveBeenCalled();
+        });
+        await press(<html.a href="https://example.com" onClick={onClick} />);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(Linking.openURL).toHaveBeenCalledTimes(1);
+      });
+
+      test('"onClick" can prevent the link from opening', async () => {
+        const onClick = jest.fn((event) => {
+          event.preventDefault();
+          expect(event.defaultPrevented).toBe(true);
+        });
+        await press(<html.a href="/path" onClick={onClick} />);
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(Linking.openURL).not.toHaveBeenCalled();
+        expect(console.error).not.toHaveBeenCalled();
       });
     });
 

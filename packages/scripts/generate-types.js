@@ -19,6 +19,9 @@ const {
   patchFlowModulePaths
 } = require('./handle-flow-modules');
 
+// Tests aren't part of the published types
+const ignoredDirs = ['__tests__', 'flowtests'];
+
 async function generateTypes(inputDir, outputDir, rootDir) {
   const rootPath = rootDir ?? path.resolve(inputDir, '../');
   const flowModules = await findFlowModules(inputDir, rootPath);
@@ -42,7 +45,7 @@ async function generateTypes(inputDir, outputDir, rootDir) {
       .join(outputDir, dirent.name)
       .replace(/\.js\.flow$/, '.js');
     if (dirent.isDirectory()) {
-      if (dirent.name !== '__tests__') {
+      if (!ignoredDirs.includes(dirent.name)) {
         await generateTypes(inputFullPath, outputFullPath, rootPath);
       }
     } else {
@@ -88,18 +91,23 @@ async function generateTypes(inputDir, outputDir, rootDir) {
 
           const outputTSContents = await translate.translateFlowDefToTSDef(
             outputFlowContents
-              .replace(/\$ReadOnlyMap/g, 'ReadonlyMap')
-              .replace(/\$ReadOnlySet/g, 'ReadonlySet')
               .replace(/Stringish/g, 'string')
-              .replace(/...ReactStrictDOMDataProps,/g, ''),
+              .replace(/...ReactStrictDOMDataProps,/g, '')
+              // `flow-api-translator` replaces these types with `any`
+              .replace(
+                /React\.PropsOf<([\w.]+)>/g,
+                'React.ElementConfig<typeof $1>'
+              )
+              .replace(
+                /React\.RefOf<([\w.]+)>/g,
+                'React.ElementRef<typeof $1>'
+              ),
 
             monorepoPackage.prettier
           );
 
           await fsPromises.writeFile(
             outputFullPath.replace(/\.js$/, '.d.ts'),
-            // TypeScript Prefers `NodePath` unlike `NodePath<>` in Flow
-            // `flow-api-translator` doesn't handle this case yet.
             postProcessTSOutput(outputTSContents)
           );
         } catch (err) {
@@ -128,13 +136,12 @@ function preprocessFileContents(inputCode) {
 }
 
 function postProcessTSOutput(outputCode) {
-  // `flow-api-translator` doesn't translate this Flow syntax correctly
-  const result = outputCode
-    .replace(/@@iterator\(\):/, '[Symbol.iterator]():')
-    .replace(/\bIterator</, 'IterableIterator<')
-    .replace(/<>/g, '');
-
-  return result;
+  // `flow-api-translator` replaces types that it can't translate with `any`
+  const unsupported = outputCode.match(/Unsupported feature: .*/);
+  if (unsupported != null) {
+    throw new Error(unsupported[0]);
+  }
+  return outputCode.replace(/<>/g, '');
 }
 
 const args = yargs(process.argv)

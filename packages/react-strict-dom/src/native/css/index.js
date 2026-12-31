@@ -19,12 +19,16 @@ import type { IStyleX } from '../../types/styles';
 // $FlowFixMe[nonstrict-import]
 import * as ReactNative from '../react-native';
 
+import { CSSCalcValue } from './CSSCalcValue';
 import { CSSLengthUnitValue } from './CSSLengthUnitValue';
 import { CSSTransformValue } from './CSSTransformValue';
 import { CSSUnparsedValue } from './typed-om/CSSUnparsedValue';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { flattenStyle } from './flattenStyleXStyles';
-import { lengthStyleKeySet } from './isLengthStyleKey';
+import {
+  isNonNegativeLengthStyleKey,
+  lengthStyleKeySet
+} from './isLengthStyleKey';
 import { mediaQueryMatches } from './mediaQueryMatches';
 import { CURRENT_COLOR, processStyle } from './processStyle';
 import { resolveVariableReferences } from './customProperties';
@@ -39,10 +43,12 @@ export const __customProperties: MutableCustomProperties = {};
  * which can be done at initialization-time (could potentially be done at
  * compile-time in the future).
  */
-function _create<S extends { +[string]: { +[string]: unknown } }>(styles: S): {
-  [string]: unknown
+function _create<
+  S extends { readonly [key: string]: { readonly [key: string]: unknown } }
+>(styles: S): {
+  [key: string]: unknown
 } {
-  const result: { [string]: unknown } = {};
+  const result: { [key: string]: unknown } = {};
   for (const styleName in styles) {
     const val = styles[styleName];
     if (typeof val === 'function') {
@@ -58,7 +64,7 @@ function _create<S extends { +[string]: { +[string]: unknown } }>(styles: S): {
 }
 export const create: IStyleX['create'] = _create as $FlowFixMe;
 
-const RE_CAPTURE_VAR_NAME = /^var\(--(.*)\)$/;
+const RE_CAPTURE_VAR_NAME = /^var\((--.*)\)$/;
 export const createTheme = (
   baseTokens: Tokens,
   overrides: CustomProperties
@@ -66,26 +72,30 @@ export const createTheme = (
   const result: MutableCustomProperties = { $$theme: 'theme' };
   for (const key in baseTokens) {
     const varName: string = baseTokens[key];
-    const normalizedKey = varName.replace(RE_CAPTURE_VAR_NAME, '$1');
-    result[normalizedKey] = overrides[key];
+    const customPropName = varName.replace(RE_CAPTURE_VAR_NAME, '$1');
+    result[customPropName] = overrides[key];
   }
   return result;
 };
 
 export const defineConsts = (constants: {
-  [string]: string
-}): { [string]: string } => {
+  [key: string]: string
+}): { readonly [key: string]: string } => {
   return Object.freeze(constants);
 };
 
-type Tokens = { [string]: string };
+type Tokens = { [key: string]: string };
 let defineVarsCount = 1;
 export const defineVars = (tokens: CustomProperties): Tokens => {
   const result: Tokens = {};
   for (const key in tokens) {
     const value = tokens[key];
-    const customPropName = `${key}__id__${defineVarsCount++}`;
-    result[key] = `var(--${customPropName})`;
+    // Keys that start with '--' are used as the name of the variable.
+    // Other keys are given a unique name.
+    const customPropName = key.startsWith('--')
+      ? key
+      : `--${key}__id__${defineVarsCount++}`;
+    result[key] = `var(${customPropName})`;
     // NOTE: it's generally not a good idea to mutate the default context,
     // but defineVars is always called before any component body is evaluated,
     // and so it's safe to do so here.
@@ -103,7 +113,7 @@ export const firstThatWorks = <T extends string | number>(
 export { keyframes } from './keyframes';
 
 type PositionTry = {
-  +[k: string]: string | number
+  readonly [k: string]: string | number
 };
 function _positionTry(p: PositionTry): PositionTry {
   if (__DEV__) {
@@ -111,12 +121,16 @@ function _positionTry(p: PositionTry): PositionTry {
   }
   return p;
 }
-export const positionTry: (PositionTry) => string = _positionTry as $FlowFixMe;
+export const positionTry: (positionTry: PositionTry) => string =
+  _positionTry as $FlowFixMe;
+
+export type ColorScheme = 'light' | 'dark' | 'normal';
 
 type ResolveStyleOptions = Readonly<{
   active?: ?boolean,
   colorScheme: ?('light' | 'dark'),
   customProperties: CustomProperties,
+  elementColorScheme?: ?ColorScheme,
   focus?: ?boolean,
   fontScale: number | void,
   fontSize?: ?number,
@@ -157,12 +171,38 @@ function resolveCurrentColor(
 }
 
 /**
+ * Resolve the color scheme of the element. An element that supports both color
+ * schemes, or doesn't state a preference, uses the color scheme of the app.
+ */
+function resolveColorScheme(
+  colorScheme: unknown,
+  inheritedColorScheme: ?ColorScheme
+): ?ColorScheme {
+  if (
+    typeof colorScheme !== 'string' ||
+    colorScheme === 'inherit' ||
+    colorScheme === 'unset'
+  ) {
+    return inheritedColorScheme;
+  }
+  const keywords = colorScheme.split(/\s+/);
+  const supportsLight = keywords.includes('light');
+  const supportsDark = keywords.includes('dark');
+  if (supportsLight === supportsDark) {
+    return 'normal';
+  }
+  return supportsDark ? 'dark' : 'light';
+}
+
+/**
  * Resolve 'props'
  */
 function resolveStyle(
-  style: ReadonlyArray<?{ +[string]: unknown }> | { +[string]: unknown },
+  style:
+    | ReadonlyArray<?{ readonly [key: string]: unknown }>
+    | { readonly [key: string]: unknown },
   options: ResolveStyleOptions
-): { +[string]: unknown } {
+): { readonly [key: string]: unknown } {
   const {
     active,
     focus,
@@ -175,8 +215,8 @@ function resolveStyle(
   } = options;
   const customProperties = options.customProperties || __customProperties;
 
-  const result: { [string]: unknown } = {};
-  const stylesToReprocess: { [string]: unknown } = {};
+  const result: { [key: string]: unknown } = {};
+  const stylesToReprocess: { [key: string]: unknown } = {};
   const flatStyle = flattenStyle(style);
 
   for (const propName in flatStyle) {
@@ -197,38 +237,39 @@ function resolveStyle(
     }
 
     // Resolve length units
-    if (styleValue instanceof CSSLengthUnitValue) {
+    if (
+      styleValue instanceof CSSLengthUnitValue ||
+      styleValue instanceof CSSCalcValue
+    ) {
       const fontScale = isScaledByReactNative(propName) ? 1 : options.fontScale;
       const fontSize =
         flatStyle.fontSize != null ? flatStyle.fontSize : _fontSize;
       // If fontSize is being resolved, or there is no fontSize for this style,
       // we use the inherited fontSize.
-      if (propName === 'fontSize' || fontSize == null) {
-        result[propName] = styleValue.resolvePixelValue({
-          fontScale,
-          inheritedFontSize: inheritedFontSize,
-          viewportHeight,
-          viewportScale,
-          viewportWidth
-        });
-        continue;
-      }
-      if (fontSize != null) {
+      let relativeFontSize = inheritedFontSize;
+      if (propName !== 'fontSize' && fontSize != null) {
         // If the style contains a fontSize, it must first be resolved and then
         // used as the "inherited" value to resolve other lengths correctly.
-        if (typeof fontSize === 'number') {
-          result[propName] = styleValue.resolvePixelValue({
-            fontScale,
-            inheritedFontSize: fontSize,
-            viewportHeight,
-            viewportScale,
-            viewportWidth
-          });
-        } else {
+        if (typeof fontSize !== 'number') {
           stylesToReprocess[propName] = styleValue;
+          continue;
         }
-        continue;
+        relativeFontSize = fontSize;
       }
+      const pixelValue = styleValue.resolvePixelValue({
+        fontScale,
+        inheritedFontSize: relativeFontSize,
+        viewportHeight,
+        viewportScale,
+        viewportWidth
+      });
+      // calc() is clamped to the range of the property
+      result[propName] =
+        styleValue instanceof CSSCalcValue &&
+        isNonNegativeLengthStyleKey(propName)
+          ? Math.max(0, pixelValue)
+          : pixelValue;
+      continue;
     }
 
     if (styleValue instanceof CSSTransformValue) {
@@ -315,14 +356,31 @@ function resolveStyle(
 
 export function props(
   this: ResolveStyleOptions,
-  ...style: ReadonlyArray<?{ +[key: string]: unknown }>
+  ...style: ReadonlyArray<?{ readonly [key: string]: unknown }>
 ): ReactNativeProps {
-  const options = this;
+  let options = this;
 
   const nativeProps: ReactNativeProps = { style: {} };
   const nextStyle: ReactNativeStyle = nativeProps.style;
 
-  const flatStyle = resolveStyle(style, options) as $FlowFixMe;
+  const unresolvedStyle = flattenStyle(style);
+
+  // light-dark() depends on the color scheme of the element, so resolve it first
+  if (unresolvedStyle.colorScheme != null) {
+    const { colorScheme } = resolveStyle(
+      { colorScheme: unresolvedStyle.colorScheme },
+      options
+    );
+    options = {
+      ...options,
+      elementColorScheme: resolveColorScheme(
+        colorScheme,
+        options.elementColorScheme
+      )
+    };
+  }
+
+  const flatStyle = resolveStyle(unresolvedStyle, options) as $FlowFixMe;
 
   for (const styleProp in flatStyle) {
     let styleValue = flatStyle[styleProp];
@@ -407,6 +465,13 @@ export function props(
         nativeProps.caretHidden = true;
       } else {
         nativeProps.cursorColor = styleValue;
+      }
+    }
+    // colorScheme polyfill
+    // Note: this is only used to resolve the styles of descendants
+    else if (styleProp === 'colorScheme') {
+      if (options.elementColorScheme != null) {
+        nextStyle.colorScheme = options.elementColorScheme;
       }
     }
     // lineClamp polyfill

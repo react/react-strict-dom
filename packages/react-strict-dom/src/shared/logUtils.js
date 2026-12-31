@@ -7,7 +7,7 @@
  * @flow strict
  */
 
-const loggedMessages: { [string]: boolean, ... } = {};
+const loggedMessages: { [key: string]: boolean, ... } = {};
 
 export function errorMsg(msg: string) {
   if (process.env.NODE_ENV !== 'test' && loggedMessages[msg]) {

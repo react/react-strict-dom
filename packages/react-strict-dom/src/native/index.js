@@ -7,40 +7,37 @@
  * @flow
  */
 
-import type {
-  StyleXStyles,
-  StyleXStylesWithout,
-  StaticStyles,
-  Theme,
-  VarGroup
-} from '@stylexjs/stylex';
-
 import typeof * as TStyleX from '@stylexjs/stylex';
 
 import * as React from 'react';
 import * as compat from './compat';
 import * as html from './html';
 import * as _css from './css';
-import { ProvideCustomProperties } from './modules/ContextCustomProperties';
+import {
+  extendCustomProperties,
+  ProvideCustomProperties,
+  useCustomProperties
+} from './modules/ContextCustomProperties';
 import {
   ProvideViewportScale,
   useViewportScale
 } from './modules/ContextViewportScale';
 
-type StyleTheme<V, T> = Theme<V, T>;
-type StyleVars<T> = VarGroup<T>;
-type Styles<T> = StyleXStyles<T>;
-type StylesWithout<T> = StyleXStylesWithout<T>;
-
-type ProviderValue = Readonly<{ [string]: string | number }>;
+type ProviderValue = Readonly<{ [key: string]: string | number }>;
 
 type ProviderProps = Readonly<{
   children: React.Node,
   customProperties: ProviderValue
 }>;
 
-export type { StaticStyles, StyleTheme, StyleVars, Styles, StylesWithout };
-export type { Types as StyleTypes } from '@stylexjs/stylex';
+export type {
+  StaticStyles,
+  StyleXStyles as Styles,
+  StyleXStylesWithout as StylesWithout,
+  Theme as StyleTheme,
+  Types as StyleTypes,
+  VarGroup as StyleVars
+} from '@stylexjs/stylex';
 export type {
   StrictChangeEvent,
   StrictClickEvent,
@@ -53,9 +50,18 @@ export type {
 
 function ThemeProvider(props: ProviderProps): React.Node {
   const { children, customProperties } = props;
+  const inheritedCustomProperties = useCustomProperties(null);
 
-  return customProperties ? (
-    <ProvideCustomProperties children={children} value={customProperties} />
+  const value = React.useMemo(
+    () =>
+      customProperties
+        ? extendCustomProperties(inheritedCustomProperties, customProperties)
+        : null,
+    [inheritedCustomProperties, customProperties]
+  );
+
+  return value != null ? (
+    <ProvideCustomProperties children={children} value={value} />
   ) : (
     children
   );

@@ -19,14 +19,15 @@ import * as ReactNative from '../react-native';
 
 import { ProvideCustomProperties } from './ContextCustomProperties';
 import { ProvideInheritedStyles } from './ContextInheritedStyles';
-import { errorMsg } from '../../shared/logUtils';
 import { StyleAnimation } from './styleAnimation';
+import { createClickHandler } from './createClickHandler';
+import { openLink } from './openLink';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
   ...StrictPropsOriginal,
-  children?: React.Node | ((ReactNativeProps) => React.Node)
+  children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
 
 function hasElementChildren(children: unknown): boolean {
@@ -41,18 +42,14 @@ function applyTextProps(
   tagName: string,
   elementRef: ?CallbackRef<HostInstance>
 ): void {
-  const { href, label } = props;
+  const { href, label, onClick } = props;
 
   // Tag-specific props
 
   if (tagName === 'a') {
     nativeProps.role ??= 'link';
     if (href != null) {
-      nativeProps.onPress = function (e) {
-        if (__DEV__) {
-          errorMsg('<a> "href" handling is not implemented in React Native.');
-        }
-      };
+      nativeProps.onPress = createClickHandler(onClick, () => openLink(href));
     }
   } else if (tagName === 'br') {
     nativeProps.children = '\n';
@@ -132,6 +129,7 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact Text

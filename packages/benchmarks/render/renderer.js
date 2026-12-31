@@ -16,14 +16,15 @@ const platforms = {
   web: require('./hosts/web')
 };
 
-function createRenderer(platform) {
+function createRenderer(platform, suite) {
   const filename = path.join(__dirname, `build/${platform}.js`);
   const { countNodeChanges, evaluate, flush, host } = createHost({
     code: fs.readFileSync(filename, 'utf8'),
     createGlobals: platforms[platform].createGlobals,
     filename
   });
-  const { createRoot, loadTests, renderTests } = host.benchmarks;
+  const { createRoot, suites } = host.benchmarks;
+  const { loadTests, renderTests } = suites[suite];
 
   /**
    * Mount an element, and return functions to update and unmount it.

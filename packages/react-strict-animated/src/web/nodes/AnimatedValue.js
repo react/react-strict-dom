@@ -9,14 +9,17 @@
 
 import type AnimatedNode from './AnimatedNode';
 import type { EndCallback } from '../types/AnimatedTypes';
-import type { AnimatedAnimation, KeyframeMap } from '../animations/Animation';
+import type { AnimatedAnimation } from '../animations/Animation';
 
 import AnimatedStyle from './AnimatedStyle';
 import AnimatedWithChildren from './AnimatedWithChildren';
+import { ValueAnimation } from './ValueAnimation';
+import { getCurrentTime } from '../utils/getCurrentTime';
 
-type AnimationData = Readonly<{
-  animatedAnimation: AnimatedAnimation,
-  webAnimations: ReadonlyArray<Animation>
+type RunningAnimation = Readonly<{
+  animation: ValueAnimation,
+  callback: ?EndCallback,
+  timeoutID: ReturnType<typeof setTimeout>
 }>;
 
 function findAnimatedStyles(
@@ -36,29 +39,34 @@ function flush(rootNode: AnimatedValue) {
   const animatedStyles: Set<AnimatedStyle> = new Set();
   findAnimatedStyles(rootNode, animatedStyles);
   animatedStyles.forEach((aStyle) => aStyle.flush());
-  return animatedStyles;
-}
-
-function flushToKeyframeMap(rootNode: AnimatedValue, keyframeMap: KeyframeMap) {
-  const animatedStyles: Set<AnimatedStyle> = new Set();
-  findAnimatedStyles(rootNode, animatedStyles);
-  animatedStyles.forEach((aStyle) => aStyle.update(keyframeMap));
 }
 
 export default class AnimatedValue extends AnimatedWithChildren<number> {
+  // While an animation is running this is the value that it ends with, as
+  // that's what has to be rendered once the web animation finishes.
   #value: number;
   #startingValue: number;
-  #currentAnimation: AnimationData | null;
+  #running: RunningAnimation | null;
 
   constructor(startingValue: number) {
     super();
     this.#value = startingValue;
     this.#startingValue = startingValue;
-    this.#currentAnimation = null;
+    this.#running = null;
   }
 
   __getValue(): number {
     return this.#value;
+  }
+
+  __getValueAt(time: number): number {
+    return this.#running?.animation.getValueAt(time) ?? this.#value;
+  }
+
+  __collectAnimations(animations: Set<ValueAnimation>): void {
+    if (this.#running != null) {
+      animations.add(this.#running.animation);
+    }
   }
 
   /**
@@ -66,100 +74,41 @@ export default class AnimatedValue extends AnimatedWithChildren<number> {
    * and update all the bound properties.
    */
   setValue(value: number): void {
-    if (this.#currentAnimation != null) {
-      this.#currentAnimation.webAnimations.forEach((anim) => {
-        anim.cancel();
-      });
-      this.#currentAnimation = null;
+    const running = this.#running;
+    if (running != null) {
+      clearTimeout(running.timeoutID);
+      this.#running = null;
     }
     this.#value = value;
     flush(this);
+    running?.callback?.({ finished: false });
   }
 
   stopAnimation() {
-    const currentAnimation = this.#currentAnimation;
-    if (currentAnimation != null) {
-      const duration = currentAnimation.animatedAnimation.getDuration();
-      const elapsedTime = currentAnimation.webAnimations[0]?.currentTime;
-      if (elapsedTime != null) {
-        // TODO: actually get the interpolated resulting value instead of one
-        // clamped to a keyframe
-        const timeline = currentAnimation.animatedAnimation.getTimeline();
-        const timelineIndex = Math.max(
-          Math.ceil((elapsedTime / duration) * timeline.length) - 1,
-          0
-        );
-        const newValue = timeline[timelineIndex];
-        this.setValue(newValue != null ? newValue : this.#value);
-      } else {
-        currentAnimation.webAnimations.forEach((anim) => {
-          anim.cancel();
-        });
-        this.#currentAnimation = null;
-      }
+    if (this.#running != null) {
+      this.setValue(this.__getValueAt(getCurrentTime()));
     }
   }
 
   resetAnimation() {
-    if (this.#currentAnimation != null) {
-      this.setValue(this.#startingValue);
-    }
+    this.setValue(this.#startingValue);
   }
 
-  animate(animation: AnimatedAnimation, callback?: EndCallback): void {
+  animate(animatedAnimation: AnimatedAnimation, callback?: EndCallback): void {
     this.stopAnimation();
 
-    const { config, keyframeMap } = animation.generate(
-      this.#value,
-      this.__updateValue
+    const currentTime = getCurrentTime();
+    const animation = new ValueAnimation(
+      currentTime,
+      animatedAnimation.generate(this.#value)
     );
+    const timeoutID = setTimeout(() => {
+      this.#running = null;
+      callback?.({ finished: true });
+    }, animation.endTime - currentTime);
 
-    const currentAnimations = Array.from(keyframeMap.entries())
-      .map(([domElement, keyframes]) => {
-        if (keyframes.length < 2) {
-          return null;
-        }
-        return domElement.animate(keyframes, { ...config });
-      })
-      .filter(Boolean);
-
-    this.#currentAnimation = {
-      animatedAnimation: animation,
-      webAnimations: currentAnimations
-    };
-
-    const animPromise = Promise.all(
-      currentAnimations.map((anim) => {
-        if (anim.finished != null) {
-          return anim.finished;
-        }
-        return new Promise((resolve, reject) => {
-          anim.onfinish = resolve;
-          anim.oncancel = reject;
-        });
-      })
-    );
-
-    animPromise
-      .then(() => {
-        // animation finished
-        this.#currentAnimation = null;
-        if (callback != null) {
-          callback({ finished: true });
-        }
-      })
-      .catch(() => {
-        // animation cancelled
-        if (callback != null) {
-          callback({ finished: false });
-        }
-      });
-
+    this.#running = { animation, callback, timeoutID };
+    this.#value = animation.getEndValue();
     flush(this);
   }
-
-  __updateValue = (value: number, keyframeMap: KeyframeMap) => {
-    this.#value = value;
-    flushToKeyframeMap(this, keyframeMap);
-  };
 }

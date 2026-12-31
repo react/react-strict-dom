@@ -644,6 +644,24 @@ describe('CSS transitions', () => {
     expect(ReactNative.Animated.spring).toHaveBeenCalledTimes(2);
   });
 
+  test('calc()', () => {
+    const { getStyle, update } = render({
+      ...linear,
+      transform: 'translateX(calc(-50% + 8px))',
+      width: 'calc(100vh - 100px)'
+    });
+    update({
+      ...linear,
+      transform: 'translateX(calc(-50% + 28px))',
+      width: 'calc(100px / 2)'
+    });
+    advance(500);
+    const { transform, width } = getStyle();
+    expect(width / 475).toBeCloseTo(1, 1);
+    expect(transform[0].translateX).toBe('-50%');
+    expect(transform[1].translateX / 18).toBeCloseTo(1, 1);
+  });
+
   test('unsupported values change without a transition', () => {
     const root = render({
       ...linear,

@@ -17,6 +17,7 @@ import { applyDisplayStyle } from './applyDisplayStyle';
 import { applyInheritedStyles } from './useStyleProps';
 import { extractStyleThemes } from './extractStyleThemes';
 import {
+  extendCustomProperties,
   ProvideCustomProperties,
   useCustomProperties
 } from './ContextCustomProperties';
@@ -31,7 +32,7 @@ import { useViewportScale } from './ContextViewportScale';
 type Props = Readonly<{
   children: (nativeProps: $FlowFixMe) => React.Node,
   nativeProps: ReactNativeProps,
-  styleProps: Readonly<{ [string]: ?Styles }>
+  styleProps: Readonly<{ [key: string]: ?Styles }>
 }>;
 
 const CONTENT_CONTAINER_STYLE = 'contentContainerStyle';
@@ -51,6 +52,7 @@ export component StyleProps(...props: Props) {
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,
+    colorScheme: inheritedColorScheme,
     fontSize: inheritedFontSize,
     transitionProperty: inheritedTransitionProperty
   } = inheritedStyles as $FlowFixMe;
@@ -67,13 +69,15 @@ export component StyleProps(...props: Props) {
     const [flatStyle, theme] = extractStyleThemes(value);
     const customProperties =
       theme != null
-        ? { ...inheritedCustomProperties, ...theme }
+        ? extendCustomProperties(inheritedCustomProperties, theme)
         : inheritedCustomProperties;
 
+    // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
     const resolvedProps = css.props.call(
       {
         ...environment,
         customProperties,
+        elementColorScheme: inheritedColorScheme,
         inheritedColor,
         inheritedFontSize:
           typeof inheritedFontSize === 'number' ? inheritedFontSize : undefined,
@@ -83,6 +87,10 @@ export component StyleProps(...props: Props) {
       },
       flatStyle
     );
+
+    // React Native doesn't support this style. It is only used by light-dark().
+    const { colorScheme } = resolvedProps.style;
+    delete resolvedProps.style.colorScheme;
 
     // Animations and transitions are not supported
     for (const property in resolvedProps.style) {
@@ -96,6 +104,7 @@ export component StyleProps(...props: Props) {
       resolvedProps,
       inheritedStyles,
       {
+        colorScheme,
         provideInheritableStyle: true,
         withInheritedStyle: false,
         withTextStyle: true
@@ -104,7 +113,9 @@ export component StyleProps(...props: Props) {
     const { style } = resolvedProps;
     if (name === CONTENT_CONTAINER_STYLE) {
       // If the content could shrink to fit the scroll view, it wouldn't scroll
-      style.flexShrink ??= 0;
+      if (style.flexShrink == null) {
+        style.flexShrink = 0;
+      }
     }
     const displayInside = applyDisplayStyle(style, 'flow');
 

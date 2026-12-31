@@ -15,9 +15,9 @@ import * as ReactNative from '../react-native';
 import { applyInheritedStyles } from './useStyleProps';
 import { useInheritedStyles } from './ContextInheritedStyles';
 
-type Props = Readonly<{|
+type Props = Readonly<{
   children: string
-|}>;
+}>;
 
 export function TextString(props: Props): React.Node {
   const { children } = props;

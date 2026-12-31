@@ -11,6 +11,7 @@
 
 import type { AnimatedTransformValue } from '../../shared/SharedAnimatedTypes';
 import type { AnimatedNodeType } from '../types/AnimatedTypes';
+import type { ValueAnimation } from './ValueAnimation';
 
 import AnimatedNode from './AnimatedNode';
 import AnimatedWithChildren from './AnimatedWithChildren';
@@ -45,12 +46,15 @@ const UNIT: Readonly<{
   translateY: 'px'
 };
 
-function mapTransform(t: AnimatedTransformValue<AnimatedNodeType>): string {
+function mapTransform(
+  t: AnimatedTransformValue<AnimatedNodeType>,
+  time: number | null
+): string {
   const key = Object.keys(t)[0];
   // $FlowFixMe[prop-missing] - this is type safe as the key using to access object was literally just extracted from the object
   let value = t[key];
   if (value instanceof AnimatedNode) {
-    value = value.__getAnimatedValue();
+    value = time != null ? value.__getValueAt(time) : value.__getValue();
   }
   if (typeof value === 'number') {
     return `${key}(${value}${UNIT[key]})`;
@@ -71,8 +75,28 @@ export default class AnimatedTransform extends AnimatedWithChildren<string> {
   }
 
   __getValue(): string {
+    return this.#toString(null);
+  }
+
+  __getValueAt(time: number): string {
+    return this.#toString(time);
+  }
+
+  __collectAnimations(animations: Set<ValueAnimation>): void {
+    for (const transform of this.#transforms) {
+      for (const key of Object.keys(transform)) {
+        // $FlowFixMe[prop-missing] - this is type safe as the key using to access object was literally just extracted from the object
+        const value = transform[key];
+        if (value instanceof AnimatedNode) {
+          value.__collectAnimations(animations);
+        }
+      }
+    }
+  }
+
+  #toString(time: number | null): string {
     return this.#transforms.reduce((tformString, tformObj) => {
-      return tformString + mapTransform(tformObj);
+      return tformString + mapTransform(tformObj, time);
     }, '');
   }
 

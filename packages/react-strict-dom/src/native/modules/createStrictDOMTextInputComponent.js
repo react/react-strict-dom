@@ -19,7 +19,6 @@ import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { errorMsg } from '../../shared/logUtils';
-import { mergeRefs } from '../../shared/mergeRefs';
 import { StyleAnimation } from './styleAnimation';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
@@ -49,6 +48,37 @@ function updateCachedSelection(
     view._selectionStart = selection.start;
     view._selectionEnd = selection.end;
   }
+}
+
+// Keeps the node, so that its cached selection can be updated by events. The
+// ref object stays within this hook, as refs can't be passed to the plain props
+// builder during render.
+function useSelectionCache(
+  elementRef: ?CallbackRef<HostInstance>
+): [
+  CallbackRef<HostInstance>,
+  (selection: ?Readonly<{ start: number, end: number }>) => void
+] {
+  const nodeRef = React.useRef<?HostInstance>(null);
+
+  const nodeCallbackRef = React.useCallback(
+    (node: HostInstance | null) => {
+      nodeRef.current = node;
+      if (elementRef != null) {
+        elementRef(node);
+      }
+    },
+    [elementRef]
+  );
+
+  const cacheSelection = React.useCallback(
+    (selection: ?Readonly<{ start: number, end: number }>) => {
+      updateCachedSelection(nodeRef.current, selection);
+    },
+    []
+  );
+
+  return [nodeCallbackRef, cacheSelection];
 }
 
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
@@ -227,8 +257,8 @@ export function createStrictDOMTextInputComponent<
     let NativeComponent:
       | typeof ReactNative.TextInput
       | typeof AnimatedTextInput = ReactNative.TextInput;
-    const nodeRef = React.useRef<?HostInstance>(null);
     const elementRef = useStrictDOMElement<T>(ref, { tagName });
+    const [mergedRef, cacheSelection] = useSelectionCache(elementRef);
 
     /**
      * Resolve global HTML and style props
@@ -240,22 +270,6 @@ export function createStrictDOMTextInputComponent<
       withTextStyle: true
     });
 
-    const mergedRef = React.useMemo(
-      () =>
-        mergeRefs((node) => {
-          nodeRef.current = node;
-        }, elementRef),
-      [elementRef]
-    );
-    // Reads nodeRef lazily so the ref object never enters the plain props
-    // builder, which would trip react-rule-unsafe-ref.
-    const cacheSelection = React.useCallback(
-      (selection: ?Readonly<{ start: number, end: number }>) => {
-        updateCachedSelection(nodeRef.current, selection);
-      },
-      []
-    );
-
     applyTextInputProps(nativeProps, props, tagName, mergedRef, cacheSelection);
 
     // Use Animated components if necessary
@@ -265,11 +279,11 @@ export function createStrictDOMTextInputComponent<
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact
         // TextInputProps; harmless extras are ignored at runtime.
-        // $FlowFixMe[incompatible-type]
         // $FlowFixMe[incompatible-use]
         <NativeComponent {...nativeProps} />
       );

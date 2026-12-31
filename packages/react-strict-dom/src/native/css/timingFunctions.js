@@ -14,7 +14,7 @@ import { warnMsg } from '../../shared/logUtils';
 type EasingFunction = (value: number) => number;
 
 // The CSS definitions. Easing.ease() in React Native is the same as 'ease-in'.
-const curves: { +[string]: [number, number, number, number] } = {
+const curves: { readonly [key: string]: [number, number, number, number] } = {
   ease: [0.25, 0.1, 0.25, 1],
   'ease-in': [0.42, 0, 1, 1],
   'ease-in-out': [0.42, 0, 0.58, 1],
@@ -32,9 +32,8 @@ export function isSteps(input: string): boolean {
 }
 
 export function getEasing(input: string): EasingFunction {
-  const { Easing } = ReactNative;
   if (input === 'linear') {
-    return Easing.linear;
+    return ReactNative.Easing.linear;
   }
   if (isSteps(input)) {
     const steps = getStepPoints(input).reverse();
@@ -47,7 +46,7 @@ export function getEasing(input: string): EasingFunction {
     warnMsg(`unsupported timing function "${input}". Using "ease".`);
   }
   const [x1, y1, x2, y2] = points ?? curves.ease;
-  return Easing.bezier(x1, y1, x2, y2);
+  return ReactNative.Easing.bezier(x1, y1, x2, y2);
 }
 
 function getStepPoints(input: string): Array<[number, number]> {

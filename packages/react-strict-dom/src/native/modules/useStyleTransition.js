@@ -46,7 +46,7 @@ type Transition = Readonly<{
   timer: Timer
 }>;
 
-type Transitions = Readonly<{ [string]: Transition }>;
+type Transitions = Readonly<{ [key: string]: Transition }>;
 
 // Every element has this state, so it's shared by animations and transitions.
 // Each additional hook makes every element slower and use more memory.
@@ -58,7 +58,7 @@ export type MotionState = Readonly<{
 }>;
 
 export type SetMotionState = (
-  MotionState | ((prevState: MotionState) => MotionState)
+  state: MotionState | ((prevState: MotionState) => MotionState)
 ) => void;
 
 type TimerConfig = Readonly<{
@@ -89,10 +89,12 @@ const SIDES =
  * Runs the transitions that start at the same time with the same timing
  */
 class Timer {
-  +config: TimerConfig;
-  +spring: Spring | null;
-  +useNativeDriver: boolean;
-  +value: ReactNative.Animated.Value = new ReactNative.Animated.Value(0);
+  readonly config: TimerConfig;
+  readonly spring: Spring | null;
+  readonly useNativeDriver: boolean;
+  readonly value: ReactNative.Animated.Value = new ReactNative.Animated.Value(
+    0
+  );
   _isFinished: boolean = false;
   _startTime: number | null = null;
 
@@ -464,7 +466,7 @@ function getNextTransitions(
   const durations = list(style.transitionDuration, '0');
   const timingFunctions = list(style.transitionTimingFunction, 'ease');
 
-  const transitions: { [string]: Transition } = {};
+  const transitions: { [key: string]: Transition } = {};
   let useNativeDriver = !forceJSDriver;
 
   // Finished transitions are replaced by the value in the style

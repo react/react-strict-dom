@@ -39,7 +39,9 @@ type Keyframe = Readonly<{
 type Options = Readonly<{
   // True if the element could inherit an animated value
   inheritsAnimation: boolean,
-  resolveKeyframe: (style: { +[string]: unknown }) => ReactNativeStyle
+  resolveKeyframe: (style: {
+    readonly [key: string]: unknown
+  }) => ReactNativeStyle
 }>;
 
 type Timeline = Readonly<{
@@ -60,7 +62,7 @@ export type AnimationState = Readonly<{
   // Finished timelines that have 'autoProperties'
   finished: ReadonlyArray<Timeline>,
   key: string,
-  style: { +[string]: unknown },
+  style: { readonly [key: string]: unknown },
   timelines: ReadonlyArray<Timeline>,
   useNativeDriver: boolean
 }>;
@@ -194,7 +196,7 @@ function createState(
     version != null && (version.major > 0 || version.minor >= 89);
 
   const elapsed = clock.getElapsed();
-  const animatedStyle: { [string]: unknown } = {};
+  const animatedStyle: { [key: string]: unknown } = {};
   const timelines: Array<Timeline> = [];
   let useNativeDriver = !inheritsAnimation && !hasLayoutTransition(style);
 
@@ -371,14 +373,13 @@ function createAnimation(
   elapsed: number,
   useNativeDriver: boolean
 ): $FlowFixMe {
-  const { Animated, Easing } = ReactNative;
   const { duration, end, infinite, value } = timeline;
   const from = getPosition(timeline, elapsed);
   value.setValue(from);
   const move = (toValue: number, distance: number) =>
-    Animated.timing(value, {
+    ReactNative.Animated.timing(value, {
       duration: distance * duration,
-      easing: Easing.linear,
+      easing: ReactNative.Easing.linear,
       isInteraction: false,
       toValue,
       useNativeDriver
@@ -387,17 +388,17 @@ function createAnimation(
     return move(end + AFTER, end + AFTER - from);
   }
   if (from === 0) {
-    return Animated.loop(move(end, end));
+    return ReactNative.Animated.loop(move(end, end));
   }
-  return Animated.sequence([
+  return ReactNative.Animated.sequence([
     move(end, end - from),
-    Animated.timing(value, {
+    ReactNative.Animated.timing(value, {
       duration: 0,
       isInteraction: false,
       toValue: 0,
       useNativeDriver
     }),
-    Animated.loop(move(end, end))
+    ReactNative.Animated.loop(move(end, end))
   ]);
 }
 
@@ -436,7 +437,7 @@ export function applyStyleAnimation(
         style: resolveKeyframe(keyframe.style)
       }))
     );
-    const styleValues: { [string]: unknown } = {};
+    const styleValues: { [key: string]: unknown } = {};
     for (const keyframes of animations) {
       for (const keyframe of keyframes ?? []) {
         for (const property in keyframe.style) {

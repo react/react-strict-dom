@@ -2115,20 +2115,77 @@ describe('css.create()', () => {
    */
 
   describe('values: general', () => {
-    test('calc()', () => {
+    describe('calc()', () => {
+      const vars = css.defineVars({ space: '8px', wide: 'calc(2 * 1rem)' });
       const styles = css.create({
-        root: {
-          width: 'calc(2 * 1rem)'
+        conditional: {
+          height: { default: 'calc(1px + 1px)', ':hover': 'calc(2px + 2px)' },
+          transform: { default: 'translateX(calc(-50% + 8px))' }
+        },
+        fontSize: { fontSize: 'calc(8px + 2px)', width: 'calc(2em + 1px)' },
+        lightDark: { boxShadow: '0 calc(2px * 2) 4px light-dark(red, blue)' },
+        longerValue: { boxShadow: '0 calc(2px * 2) 4px red' },
+        mixed: { height: 'calc(100vh - 64px)', width: 'calc(100% / 4)' },
+        negative: {
+          height: 'calc(1rem - 100vh)',
+          marginLeft: 'calc(1rem - 20px)',
+          marginTop: 'calc(1px - 2px)',
+          padding: 'calc(1px - 2px)',
+          width: 'calc(-1 * 50%)'
+        },
+        numbers: {
+          flexGrow: 'calc(1 + 1)',
+          lineHeight: 'calc(3 / 2)',
+          opacity: 'calc(1 / 2)'
+        },
+        shortform: { padding: 'calc(1px + 2px)' },
+        time: { transitionDuration: 'calc(200ms * 2)' },
+        vars: {
+          marginTop: `calc(-1 * ${vars.space})`,
+          width: `calc(${vars.wide} + ${vars.space})`
         }
       });
-      expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('React Strict DOM')
-      );
-      let root;
-      act(() => {
-        root = create(<html.span style={styles.root} />);
+
+      test.each([
+        [
+          'conditional',
+          {
+            height: 2,
+            transform: [{ translateX: '-50%' }, { translateX: 8 }]
+          }
+        ],
+        ['fontSize', { width: 21 }],
+        ['lightDark', { boxShadow: '0 4px 4px red' }],
+        ['longerValue', { boxShadow: '0 4px 4px red' }],
+        ['mixed', { height: 936, width: '25%' }],
+        [
+          'negative',
+          { height: 0, marginLeft: -4, marginTop: -1, padding: 0, width: '0%' }
+        ],
+        ['numbers', { flexGrow: 2, opacity: 0.5 }],
+        ['shortform', { padding: 3 }],
+        ['vars', { marginTop: -8, width: 40 }]
+      ])('%s', (name, expected) => {
+        let root;
+        act(() => {
+          root = create(<html.div style={styles[name]} />);
+        });
+        expect(root.toJSON().props.style).toMatchObject(expected);
+        expect(console.warn).not.toHaveBeenCalled();
       });
-      expect(root.toJSON().props.style).toMatchSnapshot();
+
+      test.each([
+        ['width', 'calc(100% - 20px)'],
+        ['width', 'calc(5)'],
+        ['margin', 'calc(1px + 2px'],
+        ['boxShadow', '0 calc(1px + 1em) red']
+      ])('warns about "%s:%s"', (prop, value) => {
+        const { root: style } = css.create({ root: { [prop]: value } });
+        expect(style).toEqual({});
+        expect(console.warn).toHaveBeenCalledWith(
+          expect.stringContaining(value)
+        );
+      });
     });
 
     describe('currentcolor', () => {

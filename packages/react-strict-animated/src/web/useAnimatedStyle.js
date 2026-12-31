@@ -20,27 +20,28 @@ import {
   isValidElement,
   useCallback,
   useInsertionEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
   useState
 } from 'react';
 
-type CallbackRef<T> = (T) => void;
+type CallbackRef<T> = (node: T) => void;
 
 type CompositeKeyComponent =
   | AnimatedNode<unknown>
   | ReadonlyArray<CompositeKeyComponent | null>
-  | Readonly<{ [string]: CompositeKeyComponent }>;
+  | Readonly<{ [key: string]: CompositeKeyComponent }>;
 
 type ReadOnlyCompositeKeyComponent =
   | AnimatedNode<unknown>
   | ReadonlyArray<ReadOnlyCompositeKeyComponent | null>
-  | Readonly<{ [string]: ReadOnlyCompositeKeyComponent }>;
+  | Readonly<{ [key: string]: ReadOnlyCompositeKeyComponent }>;
 
 function isPlainObject(
   value: unknown
-): value is Readonly<{ [string]: unknown }> {
+): value is Readonly<{ [key: string]: unknown }> {
   return (
     /* $FlowFixMe[incompatible-type-guard] - Flow does not know that the prototype
    and ReactElement checks preserve the type refinement of `value`. */
@@ -81,9 +82,10 @@ function createCompositeKeyForArray(
 }
 
 function createCompositeKeyForObject(
-  object: Readonly<{ [string]: unknown }>
-): Readonly<{ [string]: ReadOnlyCompositeKeyComponent }> | null {
-  let compositeKey: { [string]: ReadOnlyCompositeKeyComponent } | null = null;
+  object: Readonly<{ [key: string]: unknown }>
+): Readonly<{ [key: string]: ReadOnlyCompositeKeyComponent }> | null {
+  let compositeKey: { [key: string]: ReadOnlyCompositeKeyComponent } | null =
+    null;
 
   const keys = Object.keys(object);
   for (let ii = 0, length = keys.length; ii < length; ii++) {
@@ -100,7 +102,7 @@ function createCompositeKeyForObject(
     }
     if (compositeKeyComponent != null) {
       if (compositeKey == null) {
-        compositeKey = {} as { [string]: ReadOnlyCompositeKeyComponent };
+        compositeKey = {} as { [key: string]: ReadOnlyCompositeKeyComponent };
       }
       compositeKey[key] = compositeKeyComponent;
     }
@@ -186,12 +188,26 @@ function useMemoizedAnimatedStyle(
   return currentData.node;
 }
 
+function setRef<TInstance>(
+  ref: NonNullable<React.RefSetter<TInstance>>,
+  instance: TInstance
+) {
+  if (typeof ref === 'function') {
+    ref(instance);
+  } else {
+    ref.current = instance;
+  }
+}
+
 export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
   style: ?AnimatedStyleValue<AnimatedNode<unknown>>,
   parentRef?: React.RefSetter<TInstance>
 ): [ReadOnlyOutputAnimatedStyle, CallbackRef<TInstance>] {
   const domElemRef = useRef<TInstance | null>(null);
-  const [, scheduleUpdate] = useReducer<number, void>((count) => count + 1, 0);
+  const [updateCount, scheduleUpdate] = useReducer<number, void>(
+    (count) => count + 1,
+    0
+  );
   const node = useMemoizedAnimatedStyle(
     () =>
       style != null
@@ -213,15 +229,21 @@ export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
     }
   }, [node]);
 
+  // Animations start and stop when the rendered style is updated, so that the
+  // element never appears with one but not the other.
+  useLayoutEffect(() => {
+    node?.updateWebAnimation();
+  }, [node, updateCount]);
+
+  useLayoutEffect(() => {
+    return () => node?.cancelWebAnimation();
+  }, [node]);
+
   const refHandler = useCallback(
     (instance: TInstance) => {
       domElemRef.current = instance;
       if (parentRef != null) {
-        if (typeof parentRef === 'function') {
-          parentRef(instance);
-        } else {
-          parentRef.current = instance;
-        }
+        setRef(parentRef, instance);
       }
     },
     [parentRef]

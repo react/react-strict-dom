@@ -58,21 +58,29 @@ declare module 'postcss-value-parser' {
   declare interface PostCSSValueAST {
     nodes: Array<PostCSSValueASTNode>;
     walk(
-      callback: (PostCSSValueASTNode, number, PostCSSValueAST) => ?false,
+      callback: (
+        node: PostCSSValueASTNode,
+        index: number,
+        nodes: PostCSSValueAST
+      ) => ?false,
       bubble?: boolean
     ): void;
   }
 
   declare type PostCSSValueParser = {
-    (string): PostCSSValueAST,
-    unit(string): { number: string, unit: string } | false,
+    (value: string): PostCSSValueAST,
+    unit(value: string): { number: string, unit: string } | false,
     stringify(
       nodes: PostCSSValueAST | PostCSSValueASTNode | PostCSSValueAST['nodes'],
-      custom?: (PostCSSValueASTNode) => string
+      custom?: (node: PostCSSValueASTNode) => string
     ): string,
     walk(
       ast: PostCSSValueAST,
-      callback: (PostCSSValueASTNode, number, PostCSSValueAST) => ?false,
+      callback: (
+        node: PostCSSValueASTNode,
+        index: number,
+        nodes: PostCSSValueAST
+      ) => ?false,
       bubble?: boolean
     ): void
   };

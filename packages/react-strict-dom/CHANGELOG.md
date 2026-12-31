@@ -7,6 +7,8 @@
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
+* [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
+* [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
 
 ### New features
 
@@ -14,10 +16,15 @@
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
+* [Native] `css.defineVars` supports variables with fixed names. A key that starts with `--` is used as the name, as on web.
+* [Native] Polyfill `light-dark()`, and the `colorScheme` style that it depends on. If `colorScheme` isn't set, it uses the color scheme of the app.
 * [Native] Polyfill `currentcolor`. It can't be used within a longer value, such as `boxShadow`.
+* [Native] Polyfill `calc()`. Percentages can't be combined with other units, except for `px` in `translateX()` and `translateY()`. Other units can't be combined within a longer value, such as `boxShadow`.
 * [Native] `compat.native` accepts `styleProps`, for native components with other props that are styles or come from styles, such as the `contentContainerStyle` of `ScrollView`.
 * [Native] Polyfill CSS animations. `css.keyframes` and the `animation*` properties work on native.
 * [Native] Add an Expo config plugin that turns on pointer events, which `onPointer*` events and `:hover` and `:active` styles need. Add `"react-strict-dom"` to `plugins` in `app.json` to use it.
+* [Native] Links open their `href` using `Linking`. Call `event.preventDefault()` in `onClick` to handle a link in the app instead, e.g., with a router. Relative URLs don't open.
+* [Web] The Babel preset accepts `aliases`, so that files using `css.defineVars` and `css.defineConsts` can be imported using aliases such as `@/*`.
 
 ### Fixes
 
@@ -43,7 +50,18 @@
   * Properties can have different durations, delays, and timing functions. Delays can be negative.
   * Percentages in `transform` are animated, `opacity`, `transform`, and `backgroundColor` can be added or removed, and values that can't be interpolated, such as `auto`, no longer result in invalid styles.
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
+* [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
+* [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
+* [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.
+* [TypeScript] Themes can be passed to `style`.
+* [TypeScript] Optional props accept `undefined` when using `exactOptionalPropertyTypes`.
+* [TypeScript] The props and refs of `animated` elements are no longer `any`.
+* The type parameters of the `Styles` and `StyleTheme` types are optional.
+* [Native] The types of `compat.native` include `ref`.
+* [Native] `animated.div` renders its children, and `animatedStyle` is optional for `animated.img` and `animated.span`, as on web.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
+* [Native] `onClick` is called on links that have an `href`.
+* [Native] Flex styles, such as `flex: 1`, no longer log an error on an outermost `html.*` element, because its parent is a React Native element.
 
 ### Internal
 

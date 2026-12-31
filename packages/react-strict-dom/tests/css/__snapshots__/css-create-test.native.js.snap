@@ -1975,14 +1975,6 @@ exports[`css.create() pseudo-elements ::placeholder syntax: placeholderTextColor
 }
 `;
 
-exports[`css.create() values: general calc() 1`] = `
-{
-  "boxSizing": "content-box",
-  "overflow": "visible",
-  "position": "static",
-}
-`;
-
 exports[`css.create() values: general firstThatWorks 1`] = `
 {
   "boxSizing": "content-box",

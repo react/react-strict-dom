@@ -31,13 +31,15 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
       metric: 'loads per second',
       type: 'load'
     })),
-    ...renderTests.map(({ create, name }) => ({
-      name,
-      platform,
-      setup: () => ({ run: () => mount(create(0)).unmount() }),
-      metric: 'mount',
-      type: 'render'
-    })),
+    ...renderTests
+      .filter(({ isUpdateOnly }) => !isUpdateOnly)
+      .map(({ create, name }) => ({
+        name,
+        platform,
+        setup: () => ({ run: () => mount(create(0)).unmount() }),
+        metric: 'mount',
+        type: 'render'
+      })),
     ...renderTests.map(({ create, name }) => ({
       name,
       platform,
@@ -80,7 +82,7 @@ function sample({ setup }) {
  * is the most repeatable. Each round samples every test, so that a period when
  * the machine is slow doesn't affect every sample of the same test.
  */
-const tests = createTests(createRenderer(process.argv[2]));
+const tests = createTests(createRenderer(...process.argv.slice(2)));
 const fastest = new Map(tests.map((test) => [test, 0]));
 for (let i = 0; i < ROUNDS; i += 1) {
   tests.forEach((test) => {

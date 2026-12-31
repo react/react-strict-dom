@@ -3,12 +3,12 @@
     "react": {
       "pragma": "React",
       "version": "19.0",
-      "flowVersion": "0.314.0" // Flow version
+      "flowVersion": "0.351.0" // Flow version
     }
   },
   // babel parser to support ES6/7 features
   "root": true,
-  "parser": "hermes-eslint",
+  "parser": "flow-eslint",
   "parserOptions": {
     "ecmaVersion": 7,
     "ecmaFeatures": {
@@ -20,6 +20,7 @@
   },
   "extends": [
     "plugin:ft-flow/recommended",
+    "plugin:react-hooks/recommended",
     "prettier"
   ],
   "plugins": [
@@ -164,8 +165,18 @@
     "react/sort-prop-types": 2,
     "react/wrap-multilines": 0,
 
-    // react-hooks
+    // react-hooks (including the React Compiler rules)
+    //
+    // Before changing the version of this plugin, check that the compiler rules
+    // still report problems in this source code. Files are skipped without an
+    // error by 6.x if they use Flow syntax, and by 7.1.x if their components are
+    // created by a function (e.g., 'createStrictDOMComponent').
+    // The 'overrides' in package.json give it a parser that can read the current
+    // Flow syntax, as files that it can't parse are also skipped.
     "react-hooks/rules-of-hooks": "error",
-    "react-hooks/exhaustive-deps": "error"
+    "react-hooks/exhaustive-deps": "error",
+    // Syntax that prevents the compiler from optimizing a component
+    "react-hooks/todo": "error",
+    "react-hooks/unsupported-syntax": "error"
   }
 }

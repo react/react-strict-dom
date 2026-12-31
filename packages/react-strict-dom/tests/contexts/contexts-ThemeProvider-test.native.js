@@ -29,19 +29,15 @@ describe('<contexts.*>', () => {
   describe('<ThemeProvider>', () => {
     test('defines global custom properties', () => {
       const customProperties = {
-        // Doesn't work but should
         '--root-color': 'green',
-        // Legacy: values without `--` prefix
-        legacyColor: 'red'
+        '--rootColor': 'red'
       };
       const styles = css.create({
         root: {
           color: 'var(--root-color)'
         },
-        legacy: {
-          // Legacy: values convert to camelCase
-          backgroundColor: 'var(--legacy-color)',
-          color: 'var(--legacyColor)'
+        camelCase: {
+          color: 'var(--rootColor)'
         }
       });
 
@@ -50,19 +46,96 @@ describe('<contexts.*>', () => {
         root = create(
           <ThemeProvider customProperties={customProperties}>
             <html.span style={styles.root}>Expect color:green</html.span>
-            <html.span style={styles.legacy}>Expect color:red</html.span>
+            <html.span style={styles.camelCase}>Expect color:red</html.span>
           </ThemeProvider>
         );
       });
       expect(root.toJSON()).toMatchSnapshot();
     });
 
-    // Legacy: values without `--` prefix
+    test('adds to inherited custom properties', () => {
+      const tokens = css.defineVars({
+        definedColor: 'red',
+        themedColor: 'red'
+      });
+      const theme = css.createTheme(tokens, {
+        themedColor: 'green'
+      });
+      const styles = css.create({
+        root: {
+          backgroundColor: tokens.themedColor,
+          borderBottomColor: 'var(--outerColor)',
+          borderTopColor: 'var(--innerColor)',
+          color: tokens.definedColor
+        }
+      });
+      let root;
+      act(() => {
+        root = create(
+          <html.div style={theme}>
+            <ThemeProvider
+              customProperties={{
+                '--innerColor': 'blue',
+                '--outerColor': 'blue'
+              }}
+            >
+              <html.span style={styles.root} />
+              <ThemeProvider customProperties={{ '--innerColor': 'purple' }}>
+                <html.span style={styles.root} />
+              </ThemeProvider>
+            </ThemeProvider>
+          </html.div>
+        );
+      });
+      const [outer, inner] = root.toJSON().children;
+      expect(outer.props.style).toMatchObject({
+        backgroundColor: 'green',
+        borderBottomColor: 'blue',
+        borderTopColor: 'blue',
+        color: 'red'
+      });
+      expect(inner.props.style).toMatchObject({
+        backgroundColor: 'green',
+        borderBottomColor: 'blue',
+        borderTopColor: 'purple',
+        color: 'red'
+      });
+    });
+
+    test('variables defined after the provider has rendered', () => {
+      let setChildren;
+      function Lazy() {
+        const [children, _setChildren] = React.useState(null);
+        React.useEffect(() => {
+          setChildren = _setChildren;
+        }, []);
+        return children;
+      }
+      let root;
+      act(() => {
+        root = create(
+          <ThemeProvider customProperties={{ '--color': 'blue' }}>
+            <Lazy />
+          </ThemeProvider>
+        );
+      });
+
+      const tokens = css.defineVars({ lazyColor: 'red' });
+      const styles = css.create({
+        root: {
+          color: tokens.lazyColor
+        }
+      });
+      act(() => {
+        setChildren(<html.span style={styles.root} />);
+      });
+      expect(root.toJSON().props.style.color).toBe('red');
+    });
 
     test('string var', () => {
       const customProperties = {
-        color: 'red',
-        opacity: '0.25'
+        '--color': 'red',
+        '--opacity': '0.25'
       };
       const styles = css.create({
         root: {
@@ -83,7 +156,7 @@ describe('<contexts.*>', () => {
 
     test('string var with a default value', () => {
       const customProperties = {
-        color: 'red'
+        '--color': 'red'
       };
       const styles = css.create({
         root: {
@@ -107,7 +180,7 @@ describe('<contexts.*>', () => {
 
     test('string var with a default value containing spaces', () => {
       const customProperties = {
-        color: 'rgb(0,0,0)'
+        '--color': 'rgb(0,0,0)'
       };
       const styles = css.create({
         root: {
@@ -131,7 +204,7 @@ describe('<contexts.*>', () => {
 
     test('string var and falls back to default value containing a var', () => {
       const customProperties = {
-        color: 'red'
+        '--color': 'red'
       };
       const styles = css.create({
         root: {
@@ -151,7 +224,7 @@ describe('<contexts.*>', () => {
 
     test('string var and falls back to a default value containing spaces and embedded var', () => {
       const customProperties = {
-        test: '255'
+        '--test': '255'
       };
       const styles = css.create({
         root: {
@@ -171,7 +244,7 @@ describe('<contexts.*>', () => {
 
     test('number var lookup works', () => {
       const customProperties = {
-        number: 10
+        '--number': 10
       };
       const styles = css.create({
         root: {
@@ -191,7 +264,7 @@ describe('<contexts.*>', () => {
 
     test('string var value lookup with pixel prop conversion', () => {
       const customProperties = {
-        pxNumber: '10px'
+        '--pxNumber': '10px'
       };
       const styles = css.create({
         root: {
@@ -211,7 +284,7 @@ describe('<contexts.*>', () => {
 
     test('string var value lookup with em prop conversion', () => {
       const customProperties = {
-        emNumber: '10em'
+        '--emNumber': '10em'
       };
       const styles = css.create({
         root: {
@@ -231,9 +304,9 @@ describe('<contexts.*>', () => {
 
     test('number var value lookup with reference to another var', () => {
       const customProperties = {
-        number: 10,
-        refToNumber: 'var(--number)',
-        refToRefToNumber: 'var(--refToNumber)'
+        '--number': 10,
+        '--refToNumber': 'var(--number)',
+        '--refToRefToNumber': 'var(--refToNumber)'
       };
       const styles = css.create({
         one: {
@@ -257,7 +330,7 @@ describe('<contexts.*>', () => {
 
     test('rgb(a) function with args applied through a single var', () => {
       const customProperties = {
-        example: '24, 48, 96'
+        '--example': '24, 48, 96'
       };
       const styles = css.create({
         one: {
@@ -281,11 +354,11 @@ describe('<contexts.*>', () => {
 
     test('rgba function with args applied through multiple (& nested) vars', () => {
       const customProperties = {
-        red: 255,
-        green: 96,
-        blue: 16,
-        rgb: 'var(--red), var(--green), var(--blue)',
-        alpha: 0.42
+        '--red': 255,
+        '--green': 96,
+        '--blue': 16,
+        '--rgb': 'var(--red), var(--green), var(--blue)',
+        '--alpha': 0.42
       };
       const styles = css.create({
         root: {
@@ -305,11 +378,11 @@ describe('<contexts.*>', () => {
 
     test('textShadow with nested/multiple vars', () => {
       const customProperties = {
-        height: '20px',
-        width: '10px',
-        size: 'var(--width) var(--height)',
-        radius: '30px',
-        red: 'red'
+        '--height': '20px',
+        '--width': '10px',
+        '--size': 'var(--width) var(--height)',
+        '--radius': '30px',
+        '--red': 'red'
       };
       const styles = css.create({
         root: {
@@ -329,10 +402,10 @@ describe('<contexts.*>', () => {
 
     test('transform with nested/multiple vars', () => {
       const customProperties = {
-        distance: 20,
-        angle: '45deg',
-        translateX: 'translateX(var(--distance))',
-        rotateX: 'rotateX(var(--angle))'
+        '--distance': 20,
+        '--angle': '45deg',
+        '--translateX': 'translateX(var(--distance))',
+        '--rotateX': 'rotateX(var(--angle))'
       };
       const styles = css.create({
         root: {
@@ -352,7 +425,7 @@ describe('<contexts.*>', () => {
 
     test('css variable declaration inside a media query', () => {
       const customProperties = {
-        example: '42px'
+        '--example': '42px'
       };
       const styles = css.create({
         root: {
@@ -373,29 +446,31 @@ describe('<contexts.*>', () => {
       expect(root.toJSON()).toMatchSnapshot();
     });
 
-    // Legacy: custom properties are case sensitive and this should not be supported
-    test('kebab case string var to camel case', () => {
+    test('names must match exactly', () => {
       const customProperties = {
-        testVar: 'red'
+        '--testVar': 'red',
+        'other-var': 'red'
       };
       const styles = css.create({
-        root: {
-          color: 'var(--test-var)'
-        },
-        fallback: {
+        caseMismatch: {
           color: 'var(--test-var, blue)'
+        },
+        missingPrefix: {
+          color: 'var(--other-var, blue)'
         }
       });
       let root;
       act(() => {
         root = create(
           <ThemeProvider customProperties={customProperties}>
-            <html.span style={styles.root} />
-            <html.span style={styles.fallback} />
+            <html.span style={styles.caseMismatch} />
+            <html.span style={styles.missingPrefix} />
           </ThemeProvider>
         );
       });
-      expect(root.toJSON()).toMatchSnapshot();
+      const [caseMismatch, missingPrefix] = root.toJSON();
+      expect(caseMismatch.props.style.color).toBe('blue');
+      expect(missingPrefix.props.style.color).toBe('blue');
     });
   });
 });

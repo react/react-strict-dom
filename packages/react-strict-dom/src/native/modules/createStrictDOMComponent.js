@@ -29,7 +29,7 @@ import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
   ...StrictPropsOriginal,
-  children?: React.Node | ((ReactNativeProps) => React.Node)
+  children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
 
 // React Native only exposes the role of a View that is an accessibility
@@ -99,7 +99,7 @@ function applyViewProps(
   isPressable: boolean,
   disabled: boolean,
   elementRef: ?CallbackRef<HostInstance>,
-  displayInsideValue: 'flow' | 'flex'
+  displayInsideValue: ?('flow' | 'flex')
 ): 'flow' | 'flex' {
   // Tag-specific props
 
@@ -144,8 +144,9 @@ function applyViewProps(
 
   if (__DEV__) {
     const nativeStyle = nativeProps.style;
-    if (displayInsideValue !== 'flex') {
-      // Error message if the element is not a flex child but tries to use flex
+    // Error message if the element is not a flex child but tries to use flex.
+    // This can't be known if the parent is a React Native element.
+    if (displayInsideValue === 'flow') {
       ['flex', 'flexBasis', 'flexGrow', 'flexShrink'].forEach((styleProp) => {
         const value = nativeStyle[styleProp];
         if (value != null) {
@@ -154,6 +155,8 @@ function applyViewProps(
           );
         }
       });
+    }
+    if (displayInsideValue !== 'flex') {
       // Error message if the element is not a flex child but tries to use
       // zIndex without non-static position
       if (nativeStyle.zIndex != null && nativeStyle.position === 'static') {
@@ -164,7 +167,7 @@ function applyViewProps(
     }
   }
 
-  return applyDisplayStyle(nativeProps.style, displayInsideValue);
+  return applyDisplayStyle(nativeProps.style, displayInsideValue ?? 'flow');
 }
 
 export function createStrictDOMComponent<T, P extends StrictProps>(
@@ -232,6 +235,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // $FlowFixMe[incompatible-type]

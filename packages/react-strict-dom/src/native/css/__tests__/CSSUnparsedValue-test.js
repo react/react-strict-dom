@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { CSSLightDarkValue } from '../typed-om/CSSLightDarkValue';
 import { CSSUnparsedValue } from '../typed-om/CSSUnparsedValue';
 import { CSSVariableReferenceValue } from '../typed-om/CSSVariableReferenceValue';
 
@@ -70,5 +71,18 @@ describe('CSSUnparsedValue', () => {
     expect(fallbackValue3).toBe(')');
 
     expect(fallbackIterator.next().done).toBe(true);
+  });
+
+  test('parses light-dark() values that contain functions', () => {
+    const value = '0 0 1px light-dark(rgb(0, 0, 0), var(--dark, white))';
+    const actual = CSSUnparsedValue.parse('box-shadow', value);
+    expect(actual.size).toBe(2);
+    expect(actual.get(0)).toBe('0 0 1px ');
+
+    const lightDark = actual.get(1);
+    expect(lightDark).toBeInstanceOf(CSSLightDarkValue);
+    expect(lightDark.light.toString()).toBe('rgb(0, 0, 0)');
+    expect(lightDark.dark.get(0)).toBeInstanceOf(CSSVariableReferenceValue);
+    expect(actual.toString()).toBe(value);
   });
 });

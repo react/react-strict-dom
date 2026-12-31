@@ -476,6 +476,56 @@ describe('css.keyframes()', () => {
     expect(getStyle(root).backgroundColor).toBe('rgba(0, 0, 255, 1)');
   });
 
+  test('light-dark()', () => {
+    const color = 'light-dark(rgb(0, 0, 0), rgb(255, 255, 255))';
+    const animationName = css.keyframes({
+      from: { backgroundColor: color },
+      to: { backgroundColor: 'light-dark(red, green)', colorScheme: 'dark' }
+    });
+    const styles = css.create({
+      dark: { colorScheme: 'dark' },
+      root: { animationDuration: '1s', animationName }
+    });
+    const LIGHT = 'rgba(0, 0, 0, 1)';
+    const DARK = 'rgba(255, 255, 255, 1)';
+
+    const root = render(<html.div style={styles.root} />);
+    expect(getStyle(root).backgroundColor).toBe(LIGHT);
+    // The element, or an ancestor, sets the color scheme
+    update(root, <html.div style={[styles.root, styles.dark]} />);
+    expect(getStyle(root).backgroundColor).toBe(DARK);
+    expect(getStyle(root)).not.toHaveProperty('colorScheme');
+    const inherited = render(
+      <html.div style={styles.dark}>
+        <html.div style={styles.root} />
+      </html.div>
+    );
+    const [child] = inherited.toJSON().children;
+    expect(JSON.stringify(child.props.style)).toContain(DARK);
+  });
+
+  test('calc()', () => {
+    const name = css.keyframes({
+      from: {
+        transform: 'translateX(calc(-50% + 0px))',
+        width: 'calc(0px * 2)'
+      },
+      to: { transform: 'translateX(-100%)', width: 'calc(100vh - 100px)' }
+    });
+    const styles = css.create({
+      root: {
+        animationDuration: 'calc(500ms * 2)',
+        animationName: name,
+        animationTimingFunction: 'linear'
+      }
+    });
+    const root = render(<html.div style={styles.root} />);
+    advance(500);
+    const { transform, width } = getStyle(root);
+    expect(width / 900).toBeCloseTo(0.5, 1);
+    expect(parseFloat(transform[0].translateX) / -75).toBeCloseTo(1, 1);
+  });
+
   test('variables', () => {
     const vars = css.defineVars({ width: '200px' });
     const theme = css.createTheme(vars, { width: '400px' });
