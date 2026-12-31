@@ -25,7 +25,7 @@ const LENGTH_REGEX = new RegExp(
   `^(-?[0-9]*[.]?[0-9]+)(${CSS_LENGTH_UNITS.join('|')})$`
 );
 
-type ResolvePixelValueOptions = Readonly<{
+export type ResolvePixelValueOptions = Readonly<{
   fontScale: number | void,
   inheritedFontSize: ?number,
   viewportHeight: number,

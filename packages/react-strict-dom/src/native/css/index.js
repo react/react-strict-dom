@@ -19,12 +19,16 @@ import type { IStyleX } from '../../types/styles';
 // $FlowFixMe[nonstrict-import]
 import * as ReactNative from '../react-native';
 
+import { CSSCalcValue } from './CSSCalcValue';
 import { CSSLengthUnitValue } from './CSSLengthUnitValue';
 import { CSSTransformValue } from './CSSTransformValue';
 import { CSSUnparsedValue } from './typed-om/CSSUnparsedValue';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { flattenStyle } from './flattenStyleXStyles';
-import { lengthStyleKeySet } from './isLengthStyleKey';
+import {
+  isNonNegativeLengthStyleKey,
+  lengthStyleKeySet
+} from './isLengthStyleKey';
 import { mediaQueryMatches } from './mediaQueryMatches';
 import { CURRENT_COLOR, processStyle } from './processStyle';
 import { resolveVariableReferences } from './customProperties';
@@ -228,38 +232,39 @@ function resolveStyle(
     }
 
     // Resolve length units
-    if (styleValue instanceof CSSLengthUnitValue) {
+    if (
+      styleValue instanceof CSSLengthUnitValue ||
+      styleValue instanceof CSSCalcValue
+    ) {
       const fontScale = isScaledByReactNative(propName) ? 1 : options.fontScale;
       const fontSize =
         flatStyle.fontSize != null ? flatStyle.fontSize : _fontSize;
       // If fontSize is being resolved, or there is no fontSize for this style,
       // we use the inherited fontSize.
-      if (propName === 'fontSize' || fontSize == null) {
-        result[propName] = styleValue.resolvePixelValue({
-          fontScale,
-          inheritedFontSize: inheritedFontSize,
-          viewportHeight,
-          viewportScale,
-          viewportWidth
-        });
-        continue;
-      }
-      if (fontSize != null) {
+      let relativeFontSize = inheritedFontSize;
+      if (propName !== 'fontSize' && fontSize != null) {
         // If the style contains a fontSize, it must first be resolved and then
         // used as the "inherited" value to resolve other lengths correctly.
-        if (typeof fontSize === 'number') {
-          result[propName] = styleValue.resolvePixelValue({
-            fontScale,
-            inheritedFontSize: fontSize,
-            viewportHeight,
-            viewportScale,
-            viewportWidth
-          });
-        } else {
+        if (typeof fontSize !== 'number') {
           stylesToReprocess[propName] = styleValue;
+          continue;
         }
-        continue;
+        relativeFontSize = fontSize;
       }
+      const pixelValue = styleValue.resolvePixelValue({
+        fontScale,
+        inheritedFontSize: relativeFontSize,
+        viewportHeight,
+        viewportScale,
+        viewportWidth
+      });
+      // calc() is clamped to the range of the property
+      result[propName] =
+        styleValue instanceof CSSCalcValue &&
+        isNonNegativeLengthStyleKey(propName)
+          ? Math.max(0, pixelValue)
+          : pixelValue;
+      continue;
     }
 
     if (styleValue instanceof CSSTransformValue) {

@@ -43,7 +43,7 @@ The following tables represent the compatibility status of the strict CSS API fo
 | Values | Android | iOS | Issue # |
 | ---- | ---- | ---- | ---- |
 | `%` units | ✅ | ✅ | |
-| calc() | ❌ | ❌ | |
+| calc() | 🟡 Partial | 🟡 Partial | `%` can't be combined with other units, except for `px` in `translateX()` and `translateY()`. Other units can't be combined within longer values, e.g., `boxShadow`. [#418](https://github.com/react/react-strict-dom/issues/418) |
 | clamp() | ❌ | ❌ | |
 | `currentcolor` | 🟡 Partial | 🟡 Partial | Not supported within longer values, e.g., `boxShadow` |
 | `em` units | 🟡 | 🟡 | |

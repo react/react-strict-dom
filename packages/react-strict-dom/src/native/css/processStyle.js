@@ -7,12 +7,17 @@
  * @flow strict
  */
 
+import { CSSCalcValue } from './CSSCalcValue';
 import { CSSLengthUnitValue } from './CSSLengthUnitValue';
 import { CSSUnparsedValue } from './typed-om/CSSUnparsedValue';
 
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { isAllowedShortFormValue } from './isAllowedShortFormValue';
 import { isAllowedStyleKey } from './isAllowedStyleKey';
+import {
+  isNonNegativeLengthStyleKey,
+  lengthStyleKeySet
+} from './isLengthStyleKey';
 import { parseTextShadow } from './parseTextShadow';
 import { parseTimeValue } from './parseTimeValue';
 import { parseTransform } from './parseTransform';
@@ -81,7 +86,7 @@ export function processStyle(
   const result: { [string]: unknown } = {};
 
   for (const propName in style) {
-    const styleValue = style[propName];
+    let styleValue = style[propName];
 
     // Ignore undefined values so they don't override earlier styles. Object
     // values are identified by their 'default' key, so it must be kept.
@@ -96,8 +101,47 @@ export function processStyle(
       continue;
     }
 
+    // Polyfill support for calc(), before the value is processed any further.
+    // Conditional values are left until the property they're for is known.
+    if (
+      typeof styleValue === 'string' &&
+      styleValue.includes('calc(') &&
+      !stringNeedsResolution(styleValue)
+    ) {
+      if (propName === 'default' || /^[:@]/.test(propName)) {
+        result[propName] = styleValue;
+        continue;
+      }
+      let calcValue = CSSCalcValue.parse(styleValue);
+      if (
+        typeof calcValue === 'string' &&
+        isNonNegativeLengthStyleKey(propName)
+      ) {
+        // calc() is clamped to the range of the property
+        calcValue = calcValue.replace(/^-[\d.]+(?=[a-z%]*$)/, '0');
+      }
+      const number = typeof calcValue === 'string' ? Number(calcValue) : NaN;
+      if (
+        calcValue == null ||
+        // Lengths need a unit
+        (!isNaN(number) &&
+          propName !== 'lineHeight' &&
+          lengthStyleKeySet.has(propName))
+      ) {
+        if (__DEV__) {
+          warnMsg(`unsupported style value in "${propName}:${styleValue}"`);
+        }
+        continue;
+      }
+      if (typeof calcValue !== 'string') {
+        result[propName] = calcValue;
+        continue;
+      }
+      styleValue = isNaN(number) ? calcValue : number;
+    }
+
     // Object values
-    else if (typeof styleValue === 'object' && styleValue != null) {
+    if (typeof styleValue === 'object' && styleValue != null) {
       if (propName === '::placeholder') {
         const placeholderStyleProps = Object.keys(styleValue);
         for (let i = 0; i < placeholderStyleProps.length; i++) {
@@ -242,10 +286,7 @@ export function processStyle(
           }
           continue;
         }
-      } else if (
-        unsupportedValues.has(styleValue) ||
-        styleValue.includes('calc(')
-      ) {
+      } else if (unsupportedValues.has(styleValue)) {
         if (__DEV__) {
           warnMsg(
             `unsupported style value in "${propName}:${String(styleValue)}"`
