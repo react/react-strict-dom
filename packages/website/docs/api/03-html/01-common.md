@@ -103,3 +103,5 @@ Please refer to the [related React DOM docs](https://react.dev/reference/react-d
 * `onPointerUp`
 * `onScroll`
 * `onWheel`
+
+On native, the `onPointer*`, `onGotPointerCapture`, and `onLostPointerCapture` events need [pointer events to be turned on](/learn/setup/#pointer-events).
