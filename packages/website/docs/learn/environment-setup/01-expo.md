@@ -156,59 +156,14 @@ export function App() {
 
 React Native turns off pointer events by default on Android and iOS. Until they are turned on, `onPointer*` event handlers are never called, and `:hover` and `:active` styles have no effect. `onClick` works without them.
 
-:::note
-
-The settings below are internal to React Native, and could change in a future release. They apply to React Native 0.88.
-
-:::
-
 ### Expo
 
-Create a [config plugin](https://docs.expo.dev/config-plugins/introduction/) that turns on pointer events when Expo generates the native projects.
-
-```js title="plugins/withPointerEvents.js"
-const {
-  CodeGenerator,
-  withAppDelegate,
-  withMainApplication
-} = require('expo/config-plugins');
-
-module.exports = function withPointerEvents(config) {
-  config = withAppDelegate(config, (config) => {
-    config.modResults.contents = CodeGenerator.mergeContents({
-      src: config.modResults.contents,
-      newSrc: '    RCTSetDispatchW3CPointerEvents(true)',
-      tag: 'pointer-events',
-      anchor: /let delegate = ReactNativeDelegate\(\)/,
-      offset: 0,
-      comment: '//'
-    }).contents;
-    return config;
-  });
-
-  config = withMainApplication(config, (config) => {
-    config.modResults.contents = CodeGenerator.mergeContents({
-      src: config.modResults.contents,
-      newSrc:
-        '    com.facebook.react.config.ReactFeatureFlags.dispatchPointerEvents = true',
-      tag: 'pointer-events',
-      anchor: /super\.onCreate\(\)/,
-      offset: 1,
-      comment: '//'
-    }).contents;
-    return config;
-  });
-
-  return config;
-};
-```
-
-Add the plugin to the app config.
+Add the React Strict DOM [config plugin](https://docs.expo.dev/config-plugins/introduction/) to the app config. It turns on pointer events when Expo generates the native projects.
 
 ```json title="app.json"
 {
   "expo": {
-    "plugins": ["./plugins/withPointerEvents"]
+    "plugins": ["react-strict-dom"]
   }
 }
 ```
@@ -217,7 +172,7 @@ Then rebuild the native app, e.g., with `npx expo prebuild` followed by `npx exp
 
 ### Other React Native apps
 
-If you maintain the native projects yourself, turn on pointer events before React Native starts.
+If you maintain the native projects yourself, turn on pointer events before React Native starts. These settings are internal to React Native, and could change in a future release. They apply to React Native 0.88.
 
 On Android, set `dispatchPointerEvents` in the `onCreate` method of `MainApplication.kt`. The compiler warns that `ReactFeatureFlags` is deprecated, but this setting has no replacement yet.
 
