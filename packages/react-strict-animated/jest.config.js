@@ -19,6 +19,6 @@ module.exports = {
     '^react-strict-dom$': '<rootDir>/../react-strict-dom/src/web/index.js'
   },
   transform: {
-    '\\.[jt]sx?$': ['babel-jest', babelConfig()]
+    '\\.[jt]sx?$': ['babel-jest', babelConfig(null, { target: 'web' })]
   }
 };

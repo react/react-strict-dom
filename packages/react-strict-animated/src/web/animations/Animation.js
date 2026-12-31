@@ -7,18 +7,13 @@
  * @flow strict-local
  */
 
-export type KeyframeObject = Keyframe;
-export type KeyframeMap = Map<HTMLElement, Array<KeyframeObject>>;
-export type GenerateResult = {
-  config: Partial<EffectTiming>,
-  keyframeMap: KeyframeMap
-};
+export type GenerateResult = Readonly<{
+  delay: number,
+  duration: number,
+  // The values at evenly spaced times over the duration
+  values: ReadonlyArray<number>
+}>;
 
 export interface AnimatedAnimation {
-  generate(
-    fromValue: number,
-    onUpdate: (value: number, keyframeMap: KeyframeMap) => void
-  ): GenerateResult;
-  getDuration(): number;
-  getTimeline(): Array<number>;
+  generate(fromValue: number): GenerateResult;
 }
