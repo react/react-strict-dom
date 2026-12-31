@@ -16,7 +16,7 @@ import { isAllowedStyleKey } from './isAllowedStyleKey';
 import { parseTextShadow } from './parseTextShadow';
 import { parseTimeValue } from './parseTimeValue';
 import { parseTransform } from './parseTransform';
-import { stringContainsVariables } from './customProperties';
+import { stringNeedsResolution } from './customProperties';
 
 // Keys that should be excluded from inherit/unset processing
 const excludedFromInherit = new Set<string>([
@@ -28,6 +28,7 @@ const excludedFromInherit = new Set<string>([
 
 const inheritedProperties = new Set<string>([
   'color',
+  'colorScheme',
   'cursor',
   'fontFamily',
   'fontSize',
@@ -140,8 +141,9 @@ export function processStyle(
         result[propName] = propName === 'color' ? 'inherit' : CURRENT_COLOR;
         continue;
       }
-      // Polyfill support for custom property references (do this first)
-      if (stringContainsVariables(styleValue)) {
+      // Polyfill support for custom property references and light-dark()
+      // (do this first)
+      if (stringNeedsResolution(styleValue)) {
         result[propName] = CSSUnparsedValue.parse(propName, styleValue);
         continue;
       }

@@ -130,6 +130,7 @@ export function useStyleProps(
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,
+    colorScheme: inheritedColorScheme,
     transitionProperty: inheritedTransitionProperty
   } = inheritedStyles as $FlowFixMe;
   const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
@@ -140,6 +141,7 @@ export function useStyleProps(
       active,
       colorScheme,
       customProperties: customProperties ?? emptyObject,
+      elementColorScheme: inheritedColorScheme,
       focus,
       fontScale,
       hover,
@@ -262,6 +264,12 @@ export function applyInheritedStyles(
   const viewStyle: ReactNativeStyle = {};
   let hasInheritableStyle = false;
 
+  // React Native doesn't support this style. It is only used by descendants.
+  const { colorScheme } = styleProps.style;
+  if (colorScheme != null) {
+    delete styleProps.style.colorScheme;
+  }
+
   for (const key of inheritedProperties) {
     const value = styleProps.style[key];
     const inheritedValue = inheritedValues[key];
@@ -312,6 +320,11 @@ export function applyInheritedStyles(
     ) {
       inheritableStyle.transitionProperty = transitionProperty;
     }
+  }
+
+  if (colorScheme != null && provideInheritableStyle === true) {
+    hasInheritableStyle = true;
+    inheritableStyle.colorScheme = colorScheme;
   }
 
   return hasInheritableStyle && provideInheritableStyle === true

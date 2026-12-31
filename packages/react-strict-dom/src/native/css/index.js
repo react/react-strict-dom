@@ -122,10 +122,13 @@ function _positionTry(p: PositionTry): PositionTry {
 }
 export const positionTry: (PositionTry) => string = _positionTry as $FlowFixMe;
 
+export type ColorScheme = 'light' | 'dark' | 'normal';
+
 type ResolveStyleOptions = Readonly<{
   active?: ?boolean,
   colorScheme: ?('light' | 'dark'),
   customProperties: CustomProperties,
+  elementColorScheme?: ?ColorScheme,
   focus?: ?boolean,
   fontScale: number | void,
   fontSize?: ?number,
@@ -163,6 +166,30 @@ function resolveCurrentColor(
       ? inheritedColor
       : (color ?? initialColor);
   return currentColor ?? 'black';
+}
+
+/**
+ * Resolve the color scheme of the element. An element that supports both color
+ * schemes, or doesn't state a preference, uses the color scheme of the app.
+ */
+function resolveColorScheme(
+  colorScheme: unknown,
+  inheritedColorScheme: ?ColorScheme
+): ?ColorScheme {
+  if (
+    typeof colorScheme !== 'string' ||
+    colorScheme === 'inherit' ||
+    colorScheme === 'unset'
+  ) {
+    return inheritedColorScheme;
+  }
+  const keywords = colorScheme.split(/\s+/);
+  const supportsLight = keywords.includes('light');
+  const supportsDark = keywords.includes('dark');
+  if (supportsLight === supportsDark) {
+    return 'normal';
+  }
+  return supportsDark ? 'dark' : 'light';
 }
 
 /**
@@ -326,12 +353,29 @@ export function props(
   this: ResolveStyleOptions,
   ...style: ReadonlyArray<?{ +[key: string]: unknown }>
 ): ReactNativeProps {
-  const options = this;
+  let options = this;
 
   const nativeProps: ReactNativeProps = { style: {} };
   const nextStyle: ReactNativeStyle = nativeProps.style;
 
-  const flatStyle = resolveStyle(style, options) as $FlowFixMe;
+  const unresolvedStyle = flattenStyle(style);
+
+  // light-dark() depends on the color scheme of the element, so resolve it first
+  if (unresolvedStyle.colorScheme != null) {
+    const { colorScheme } = resolveStyle(
+      { colorScheme: unresolvedStyle.colorScheme },
+      options
+    );
+    options = {
+      ...options,
+      elementColorScheme: resolveColorScheme(
+        colorScheme,
+        options.elementColorScheme
+      )
+    };
+  }
+
+  const flatStyle = resolveStyle(unresolvedStyle, options) as $FlowFixMe;
 
   for (const styleProp in flatStyle) {
     let styleValue = flatStyle[styleProp];
@@ -416,6 +460,13 @@ export function props(
         nativeProps.caretHidden = true;
       } else {
         nativeProps.cursorColor = styleValue;
+      }
+    }
+    // colorScheme polyfill
+    // Note: this is only used to resolve the styles of descendants
+    else if (styleProp === 'colorScheme') {
+      if (options.elementColorScheme != null) {
+        nextStyle.colorScheme = options.elementColorScheme;
       }
     }
     // lineClamp polyfill

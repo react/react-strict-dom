@@ -10,10 +10,18 @@
 import type { CustomProperties } from '../../types/styles';
 import type { MediaQueryContext } from './mediaQueryMatches';
 
+import { CSSLightDarkValue } from './typed-om/CSSLightDarkValue';
 import { CSSUnparsedValue } from './typed-om/CSSUnparsedValue';
 import { CSSVariableReferenceValue } from './typed-om/CSSVariableReferenceValue';
 import { mediaQueryMatches } from './mediaQueryMatches';
 import { warnMsg } from '../../shared/logUtils';
+
+type ResolveContext = Readonly<{
+  ...MediaQueryContext,
+  // The 'color-scheme' of the element
+  elementColorScheme?: ?('light' | 'dark' | 'normal'),
+  ...
+}>;
 
 const memoizedValues = new Map<string, string>();
 
@@ -36,8 +44,8 @@ function getVariableName(name: string): string {
   return name.substring(2);
 }
 
-export function stringContainsVariables(input: string): boolean {
-  return input.includes('var(');
+export function stringNeedsResolution(input: string): boolean {
+  return input.includes('var(') || input.includes('light-dark(');
 }
 
 function selectVariableValue(
@@ -77,7 +85,7 @@ function resolveVariableReferenceValue(
   propName: string,
   variable: CSSVariableReferenceValue,
   propertyRegistry: CustomProperties,
-  context: MediaQueryContext
+  context: ResolveContext
 ) {
   const variableName = getVariableName(variable.variable);
   const fallbackValue = variable.fallback;
@@ -91,10 +99,10 @@ function resolveVariableReferenceValue(
   }
 
   // Perform variable resolution on the variable's resolved value if it itself
-  // contains variables
+  // contains variables or light-dark()
   if (
     typeof variableValue === 'string' &&
-    stringContainsVariables(variableValue)
+    stringNeedsResolution(variableValue)
   ) {
     variableValue = resolveVariableReferences(
       propName,
@@ -130,7 +138,7 @@ export function resolveVariableReferences(
   propName: string,
   propValue: CSSUnparsedValue,
   propertyRegistry: CustomProperties,
-  context: MediaQueryContext
+  context: ResolveContext
 ): string | number | null {
   const result: Array<unknown> = [];
   for (const value of propValue.values()) {
@@ -147,6 +155,29 @@ export function resolveVariableReferences(
         return null;
       }
       result.push(resolvedValue);
+    } else if (value instanceof CSSLightDarkValue) {
+      const { elementColorScheme } = context;
+      const colorScheme =
+        elementColorScheme == null || elementColorScheme === 'normal'
+          ? context.colorScheme
+          : elementColorScheme;
+      const light = resolveVariableReferences(
+        propName,
+        value.light,
+        propertyRegistry,
+        context
+      );
+      const dark = resolveVariableReferences(
+        propName,
+        value.dark,
+        propertyRegistry,
+        context
+      );
+      // As on web, the entire value is invalid if either value is invalid
+      if (light == null || dark == null) {
+        return null;
+      }
+      result.push(colorScheme === 'dark' ? dark : light);
     } else {
       result.push(value);
     }

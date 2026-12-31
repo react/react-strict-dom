@@ -65,6 +65,7 @@ const allowedStyleKeySet = new Set<string>([
   'boxSizing',
   'caretColor',
   'color',
+  'colorScheme',
   'columnGap',
   'cursor',
   'cursorColor',

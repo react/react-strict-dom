@@ -10,10 +10,14 @@
 import type { CSSValueASTNode } from '../../../types/value-parser';
 
 import valueParser from 'postcss-value-parser';
+import { CSSLightDarkValue } from './CSSLightDarkValue';
 import { CSSVariableReferenceValue } from './CSSVariableReferenceValue';
 import { errorMsg, warnMsg } from '../../../shared/logUtils';
 
-type CSSUnparsedSegment = string | CSSVariableReferenceValue;
+type CSSUnparsedSegment =
+  | string
+  | CSSLightDarkValue
+  | CSSVariableReferenceValue;
 
 // Arbitrary recursive depth limit in order to exit/throw early
 const MAX_RESOLVE_DEPTH = 50;
@@ -108,6 +112,24 @@ export class CSSUnparsedValue /*extends CSSStyleValue*/ {
             }
             return new CSSUnparsedValue([]);
           }
+        } else if (currentValue.value === 'light-dark') {
+          const args = splitComponentValueListByComma(currentValue.nodes);
+          if (args.length !== 2 || args[0].length === 0) {
+            if (__DEV__) {
+              warnMsg(
+                `invalid value "${valueParser.stringify(
+                  currentValue
+                )}". light-dark() requires a light value and a dark value.`
+              );
+            }
+            return new CSSUnparsedValue([]);
+          }
+          tokens.push(
+            new CSSLightDarkValue(
+              CSSUnparsedValue._resolveUnparsedValue(args[0], depth + 1),
+              CSSUnparsedValue._resolveUnparsedValue(args[1], depth + 1)
+            )
+          );
         } else {
           // stringify the function manually but still attempt to resolve the args
           appendString(`${currentValue.value}(`);

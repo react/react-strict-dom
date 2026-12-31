@@ -51,6 +51,7 @@ export component StyleProps(...props: Props) {
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,
+    colorScheme: inheritedColorScheme,
     fontSize: inheritedFontSize,
     transitionProperty: inheritedTransitionProperty
   } = inheritedStyles as $FlowFixMe;
@@ -74,6 +75,7 @@ export component StyleProps(...props: Props) {
       {
         ...environment,
         customProperties,
+        elementColorScheme: inheritedColorScheme,
         inheritedColor,
         inheritedFontSize:
           typeof inheritedFontSize === 'number' ? inheritedFontSize : undefined,
