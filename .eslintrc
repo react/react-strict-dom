@@ -20,6 +20,7 @@
   },
   "extends": [
     "plugin:ft-flow/recommended",
+    "plugin:react-hooks/recommended",
     "prettier"
   ],
   "plugins": [
@@ -164,8 +165,16 @@
     "react/sort-prop-types": 2,
     "react/wrap-multilines": 0,
 
-    // react-hooks
+    // react-hooks (including the React Compiler rules)
+    //
+    // Before changing the version of this plugin, check that the compiler rules
+    // still report problems in this source code. Files are skipped without an
+    // error by 6.x if they use Flow syntax, and by 7.1.x if their components are
+    // created by a function (e.g., 'createStrictDOMComponent').
     "react-hooks/rules-of-hooks": "error",
-    "react-hooks/exhaustive-deps": "error"
+    "react-hooks/exhaustive-deps": "error",
+    // Syntax that prevents the compiler from optimizing a component
+    "react-hooks/todo": "error",
+    "react-hooks/unsupported-syntax": "error"
   }
 }
