@@ -435,6 +435,71 @@ describe('css.* themes', () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
+  test('css.defineVars and css.createTheme: fixed names', () => {
+    const tokens = css.defineVars({
+      '--fixed-color': {
+        default: 'red',
+        '@media (prefers-color-scheme: dark)': 'pink'
+      },
+      '--fixedColor': 'blue',
+      scopedColor: 'var(--fixed-color)'
+    });
+    expect(tokens['--fixed-color']).toBe('var(--fixed-color)');
+    expect(tokens['--fixedColor']).toBe('var(--fixedColor)');
+
+    const theme = css.createTheme(tokens, {
+      '--fixed-color': 'green'
+    });
+    const styles = css.create({
+      root: {
+        // by name
+        backgroundColor: 'var(--fixed-color)',
+        // by reference
+        borderTopColor: tokens['--fixed-color'],
+        borderBottomColor: tokens['--fixedColor'],
+        color: tokens.scopedColor
+      }
+    });
+    const render = (theme) => {
+      let root;
+      act(() => {
+        root = create(
+          <html.div style={theme}>
+            <html.span style={styles.root} />
+          </html.div>
+        );
+      });
+      return root.toJSON().children[0].props.style;
+    };
+
+    expect(render()).toMatchObject({
+      backgroundColor: 'red',
+      borderTopColor: 'red',
+      borderBottomColor: 'blue',
+      color: 'red'
+    });
+    expect(render(theme)).toMatchObject({
+      backgroundColor: 'green',
+      borderTopColor: 'green',
+      borderBottomColor: 'blue',
+      color: 'green'
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+
+    act(() => {
+      ReactNative.Appearance.setColorScheme('dark');
+    });
+    expect(render().backgroundColor).toBe('pink');
+
+    // The last definition of a fixed name is used
+    css.defineVars({ '--fixed-color': 'orange' });
+    expect(render()).toMatchObject({
+      backgroundColor: 'orange',
+      borderTopColor: 'orange',
+      color: 'orange'
+    });
+  });
+
   describe('css.types', () => {
     test.each([
       ['angle', '40deg'],

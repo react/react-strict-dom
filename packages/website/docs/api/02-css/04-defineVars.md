@@ -47,3 +47,23 @@ const styles = css.create({
   },
 });
 ```
+
+### Fixed names
+
+Variables are given a unique name by default, so that variables from different files can't conflict. If a key starts with `--`, it is used as the name of the variable instead. This allows the variable to be referenced by name, without importing it.
+
+```js title="vars.css.js"
+export const colors = css.defineVars({
+  '--text-primary': 'black',
+});
+```
+
+```js title="component.js"
+const styles = css.create({
+  text: {
+    color: 'var(--text-primary)'
+  },
+});
+```
+
+The variable can also be referenced as `colors['--text-primary']`, and overridden with `css.createTheme()`. The file that defines the variable must still be imported somewhere in the app. Fixed names are global, so avoid using the same name in more than one `defineVars` call.
