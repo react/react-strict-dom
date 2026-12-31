@@ -9,8 +9,19 @@ import * as React from 'react';
 import Fabric from 'react-native/Libraries/Renderer/shims/ReactFabric';
 import { Text, View } from 'react-native';
 import { css, html } from 'react-strict-dom';
+import { tokens } from './tokens.css';
 
+// The styles that use calc() have the same properties as the styles that they are
+// compared with
 const styles = css.create({
+  calc: {
+    padding: 'calc(1rem + 1px)',
+    width: 'calc(50vw - 1px)'
+  },
+  calcVariables: {
+    padding: `calc(${tokens.gap} * 2)`,
+    width: `calc(${tokens.gap} * 10)`
+  },
   hover: {
     backgroundColor: { default: 'white', ':hover': 'gray' },
     padding: 16
@@ -23,6 +34,10 @@ const styles = css.create({
     opacity: 1,
     transitionDuration: '200ms',
     transitionProperty: 'opacity'
+  },
+  variables: {
+    padding: tokens.gap,
+    width: tokens.gap
   }
 });
 
@@ -41,6 +56,11 @@ export const baselineElements = {
 export const platformElements = {
   // These styles are resolved by React Strict DOM on native
   'html.div with relative units': () => <html.div style={styles.relative} />,
+  'html.div with calc()': () => <html.div style={styles.calc} />,
+  'html.div with variables': () => <html.div style={styles.variables} />,
+  'html.div with calc() and variables': () => (
+    <html.div style={styles.calcVariables} />
+  ),
   'html.div with :hover style': () => <html.div style={styles.hover} />,
   'html.div with transition': () => <html.div style={styles.transition} />
 };
