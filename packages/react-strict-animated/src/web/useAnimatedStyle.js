@@ -27,21 +27,21 @@ import {
   useState
 } from 'react';
 
-type CallbackRef<T> = (T) => void;
+type CallbackRef<T> = (node: T) => void;
 
 type CompositeKeyComponent =
   | AnimatedNode<unknown>
   | ReadonlyArray<CompositeKeyComponent | null>
-  | Readonly<{ [string]: CompositeKeyComponent }>;
+  | Readonly<{ [key: string]: CompositeKeyComponent }>;
 
 type ReadOnlyCompositeKeyComponent =
   | AnimatedNode<unknown>
   | ReadonlyArray<ReadOnlyCompositeKeyComponent | null>
-  | Readonly<{ [string]: ReadOnlyCompositeKeyComponent }>;
+  | Readonly<{ [key: string]: ReadOnlyCompositeKeyComponent }>;
 
 function isPlainObject(
   value: unknown
-): value is Readonly<{ [string]: unknown }> {
+): value is Readonly<{ [key: string]: unknown }> {
   return (
     /* $FlowFixMe[incompatible-type-guard] - Flow does not know that the prototype
    and ReactElement checks preserve the type refinement of `value`. */
@@ -82,9 +82,10 @@ function createCompositeKeyForArray(
 }
 
 function createCompositeKeyForObject(
-  object: Readonly<{ [string]: unknown }>
-): Readonly<{ [string]: ReadOnlyCompositeKeyComponent }> | null {
-  let compositeKey: { [string]: ReadOnlyCompositeKeyComponent } | null = null;
+  object: Readonly<{ [key: string]: unknown }>
+): Readonly<{ [key: string]: ReadOnlyCompositeKeyComponent }> | null {
+  let compositeKey: { [key: string]: ReadOnlyCompositeKeyComponent } | null =
+    null;
 
   const keys = Object.keys(object);
   for (let ii = 0, length = keys.length; ii < length; ii++) {
@@ -101,7 +102,7 @@ function createCompositeKeyForObject(
     }
     if (compositeKeyComponent != null) {
       if (compositeKey == null) {
-        compositeKey = {} as { [string]: ReadOnlyCompositeKeyComponent };
+        compositeKey = {} as { [key: string]: ReadOnlyCompositeKeyComponent };
       }
       compositeKey[key] = compositeKeyComponent;
     }

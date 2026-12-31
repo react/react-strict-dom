@@ -23,8 +23,8 @@ if (__DEV__) {
 }
 
 export const ProvideDisplayInside: React.ComponentType<{
-  +value: Value,
-  +children?: React.Node
+  readonly value: Value,
+  readonly children?: React.Node
 }> = ContextDisplayInside.Provider;
 
 export function useDisplayInside(): ?Value {

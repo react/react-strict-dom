@@ -29,7 +29,7 @@ import { useStrictDOMElement } from './useStrictDOMElement';
 
 type StrictProps = Readonly<{
   ...StrictPropsOriginal,
-  children?: React.Node | ((ReactNativeProps) => React.Node)
+  children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
 
 // React Native only exposes the role of a View that is an accessibility
@@ -235,6 +235,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // $FlowFixMe[incompatible-type]

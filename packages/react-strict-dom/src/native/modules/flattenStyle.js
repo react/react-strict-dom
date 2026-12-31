@@ -26,7 +26,8 @@ export function flattenStyle(
     return style;
   }
 
-  const flatArray = style.flat(Infinity);
+  // Flow can't flatten recursive array types
+  const flatArray: ReadonlyArray<?Style> = (style as $FlowFixMe).flat(Infinity);
   const result: { ...Style } = {};
   for (let i = 0; i < flatArray.length; i++) {
     const style = flatArray[i];

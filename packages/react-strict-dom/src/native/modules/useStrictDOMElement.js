@@ -253,7 +253,6 @@ function attachRef<T>(
   if (typeof ref === 'function') {
     // Public ref type is the DOM element `T` (web/native parity); at
     // runtime we hand over the RN-backed strict wrapper.
-    // $FlowFixMe[incompatible-type] - Flow does not understand ref cleanup.
     const refCleanup: void | (() => void) = ref(strictRef as $FlowFixMe);
     return typeof refCleanup === 'function'
       ? refCleanup

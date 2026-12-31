@@ -80,10 +80,10 @@ const unsupportedValues = new Set<string>(['initial']);
 export const CURRENT_COLOR = 'currentcolor';
 
 export function processStyle(
-  style: { +[string]: unknown },
+  style: { readonly [key: string]: unknown },
   skipValidation?: boolean
-): { +[string]: unknown } {
-  const result: { [string]: unknown } = {};
+): { readonly [key: string]: unknown } {
+  const result: { [key: string]: unknown } = {};
 
   for (const propName in style) {
     let styleValue = style[propName];

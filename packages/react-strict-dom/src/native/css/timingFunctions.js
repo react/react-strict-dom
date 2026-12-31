@@ -14,7 +14,7 @@ import { warnMsg } from '../../shared/logUtils';
 type EasingFunction = (value: number) => number;
 
 // The CSS definitions. Easing.ease() in React Native is the same as 'ease-in'.
-const curves: { +[string]: [number, number, number, number] } = {
+const curves: { readonly [key: string]: [number, number, number, number] } = {
   ease: [0.25, 0.1, 0.25, 1],
   'ease-in': [0.42, 0, 1, 1],
   'ease-in-out': [0.42, 0, 0.58, 1],

@@ -10,12 +10,12 @@
 import { processStyle } from './processStyle';
 
 type Keyframes = {
-  +[key: string]: { +[k: string]: string | number }
+  readonly [key: string]: { readonly [k: string]: string | number }
 };
 
 type ProcessedKeyframe = Readonly<{
   offset: number,
-  style: { +[string]: unknown },
+  style: { readonly [key: string]: unknown },
   // The timing function until the next keyframe
   timingFunction: string | void
 }>;
@@ -48,7 +48,7 @@ function _keyframes(keyframes: Keyframes): string {
   registry.set(name, stops);
   return name;
 }
-export const keyframes: (Keyframes) => string = _keyframes;
+export const keyframes: (keyframes: Keyframes) => string = _keyframes;
 
 export function resolveKeyframes(
   name: string

@@ -279,11 +279,11 @@ export function createStrictDOMTextInputComponent<
 
     let element: React.Node =
       typeof props.children === 'function' ? (
+        // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
         props.children(nativeProps)
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact
         // TextInputProps; harmless extras are ignored at runtime.
-        // $FlowFixMe[incompatible-type]
         // $FlowFixMe[incompatible-use]
         <NativeComponent {...nativeProps} />
       );

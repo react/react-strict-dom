@@ -18,10 +18,10 @@
   "devDependencies": {
     "autoprefixer": "^10.4.22",
     "@types/node": "^24.10.1",
-    "@types/react": "^19.2.5",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.2",
-    "typescript": "~5.9.3",
+    "typescript": "~7.1.2",
     "vite": "^8.1.7"
   }
 }

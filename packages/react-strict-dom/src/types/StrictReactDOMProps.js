@@ -161,7 +161,7 @@ export type AutoComplete = ?(
 type IDRef = string;
 
 /*
-type SyntheticEvent<+T> = Readonly<{|
+type SyntheticEvent<out T> = Readonly<{
   ...T,
   bubbles: ?boolean,
   cancelable: ?boolean,
@@ -175,7 +175,7 @@ type SyntheticEvent<+T> = Readonly<{|
   target: ?StrictEventTarget,
   timeStamp: number,
   type: ?string,
-|}>;
+}>;
 */
 
 export type StrictReactDOMProps = Readonly<{

@@ -22,7 +22,7 @@ import { useStyleProps } from './useStyleProps';
 
 type StrictProps = Readonly<{
   ...StrictPropsOriginal,
-  children?: React.Node | ((ReactNativeProps) => React.Node)
+  children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
 
 /**
@@ -340,17 +340,17 @@ export function applyToggleButtonRole(
 /**
  * Produces the relevant React Native props to implement the global HTML props.
  */
-type OptionsType = {|
+type OptionsType = {
   provideInheritableStyle: boolean,
   withTextStyle: boolean,
   withInheritedStyle: boolean
-|};
-type ReturnType = {|
+};
+type ReturnType = {
   animation: ?StyleAnimationProps,
   customProperties: ?CustomProperties,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
-|};
+};
 
 export function useNativeProps(
   defaultProps: ?StrictProps,

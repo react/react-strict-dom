@@ -9,7 +9,7 @@
 
 import type { ValueAnimation } from './ValueAnimation';
 
-export default class AnimatedNode<+TOutput> {
+export default class AnimatedNode<out TOutput> {
   __attach(): void {}
   __detach(): void {}
   // The value to render, i.e., once any running animations have finished

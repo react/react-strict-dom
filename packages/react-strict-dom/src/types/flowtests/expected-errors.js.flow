@@ -36,10 +36,10 @@ export const wrongRef: React.RefSetter<HTMLDivElement> = inputRef;
 export const badTabIndex: StrictReactDOMProps['tabIndex'] = 5;
 
 // An html component rejects a ref of the wrong DOM element type.
-declare var divElementRef: React.RefSetter<HTMLDivElement>;
+declare var imageElementRef: React.RefSetter<HTMLImageElement>;
 export const inputRejectsWrongRef: React.Node = (
   // $FlowExpectedError[incompatible-type]
-  <html.input ref={divElementRef} />
+  <html.input ref={imageElementRef} />
 );
 
 // Pass-through handlers deliver an opaque event; a concrete param is rejected.

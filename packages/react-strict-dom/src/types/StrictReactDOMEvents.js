@@ -27,7 +27,7 @@ export type StrictInputEvent = Readonly<{
 // Platform extras are permitted.
 export type StrictKeyEvent = Readonly<{ key: string, type: ?string, ... }>;
 
-export type StrictClickEvent = Readonly<{|
+export type StrictClickEvent = Readonly<{
   altKey: boolean,
   button: number,
   ctrlKey: boolean,
@@ -40,7 +40,7 @@ export type StrictClickEvent = Readonly<{|
   shiftKey: boolean,
   stopPropagation: () => void,
   type: 'click'
-|}>;
+}>;
 
 export type StrictImageLoadEvent = Readonly<{
   target: Readonly<{ naturalHeight: ?number, naturalWidth: ?number }>,

@@ -8,7 +8,7 @@
     "generate-types": "./generate-types.js"
   },
   "dependencies": {
-    "flow-api-translator": "^0.36.1",
+    "flow-api-translator": "^0.351.0",
     "yargs": "17.7.2"
   }
 }

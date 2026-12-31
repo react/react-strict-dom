@@ -40,7 +40,7 @@ export function merge(...styles: ReadonlyArray<Styles>): Props {
     // Deduplicate paths from debug string if present
     // <path>:<line-1>; <path>:<line-2> => <path>:<line-1>,<line-2>
     const chunks = dataStyleSrc.split(';');
-    const pathsMap: { [string]: string } = {};
+    const pathsMap: { [key: string]: string } = {};
     for (const chunk of chunks) {
       const trimmed = chunk.trim();
       const [path, line] = trimmed.split(':');

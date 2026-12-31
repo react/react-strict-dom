@@ -8,20 +8,23 @@
  */
 
 type InlineStyle = {
-  +[key: string]: unknown
+  readonly [key: string]: unknown
 };
 
-type StylesArray<+T> = T | ReadonlyArray<StylesArray<T>>;
+type StylesArray<out T> = T | ReadonlyArray<StylesArray<T>>;
 
 type Styles = StylesArray<InlineStyle | false | void | null>;
 
 export function flattenStyle(styles: InlineStyle | ReadonlyArray<Styles>): {
-  +[key: string]: unknown
+  readonly [key: string]: unknown
 } {
   if (!Array.isArray(styles)) {
     return styles;
   }
-  const flatArray = styles.flat(Infinity);
+  // Flow can't flatten recursive array types
+  const flatArray: ReadonlyArray<InlineStyle | false | void | null> = (
+    styles as $FlowFixMe
+  ).flat(Infinity);
   const result = {};
   for (let i = 0; i < flatArray.length; i++) {
     const style = flatArray[i];

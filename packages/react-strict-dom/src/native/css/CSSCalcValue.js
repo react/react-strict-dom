@@ -26,7 +26,7 @@ const RE_PRODUCT_OPERATOR = /\s*([*/])/y;
 // The whitespace is required
 const RE_SUM_OPERATOR = /\s+([+-])\s+/y;
 
-function match(cursor: Cursor, regex: RegExp): RegExp$matchResult | null {
+function match(cursor: Cursor, regex: RegExp): RegExpExecArray | null {
   regex.lastIndex = cursor.index;
   const result = regex.exec(cursor.input);
   if (result != null) {

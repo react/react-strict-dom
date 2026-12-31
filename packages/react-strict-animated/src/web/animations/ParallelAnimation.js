@@ -16,7 +16,7 @@ export default function ParallelAnimation(
 ): CompositeAnimation {
   let doneCount = 0;
   // Make sure we only call stop() at most once for each animation
-  const hasEnded: { [number]: boolean } = {};
+  const hasEnded: { [key: number]: boolean } = {};
   const stopTogether = config?.stopTogether ?? true;
 
   const result = {

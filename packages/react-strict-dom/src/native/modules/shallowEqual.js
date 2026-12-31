@@ -37,8 +37,8 @@ export function shallowEqual(objA: unknown, objB: unknown): boolean {
     return false;
   }
 
-  const a: Readonly<{ [string]: unknown }> = objA;
-  const b: Readonly<{ [string]: unknown }> = objB;
+  const a: Readonly<{ [key: string]: unknown }> = objA;
+  const b: Readonly<{ [key: string]: unknown }> = objB;
 
   // Test for A's keys different from B.
   for (let i = 0; i < keysA.length; i++) {

@@ -16,13 +16,13 @@ const NUMBERS = /[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/gi;
 const ZERO_PROPERTIES =
   /^(border.*(Radius|Width)|flexGrow|letterSpacing|margin.*|min(Height|Width)|padding.*|.*[gG]ap)$/;
 
-const INITIAL_VALUES: { +[string]: string | number } = {
+const INITIAL_VALUES: { readonly [key: string]: string | number } = {
   backgroundColor: 'transparent',
   flexShrink: 0,
   opacity: 1
 };
 
-const INITIAL_TRANSFORMS: { +[string]: string | number } = {
+const INITIAL_TRANSFORMS: { readonly [key: string]: string | number } = {
   rotate: '0deg',
   rotateX: '0deg',
   rotateY: '0deg',
@@ -43,7 +43,7 @@ export function getInitialValue(
   value: $FlowFixMe
 ): $FlowFixMe {
   if (property === 'transform') {
-    return value.map((transform: { +[string]: unknown }) => {
+    return value.map((transform: { readonly [key: string]: unknown }) => {
       const name = Object.keys(transform)[0];
       const isPercentage = String(transform[name]).endsWith('%');
       return { [name]: INITIAL_TRANSFORMS[name] ?? (isPercentage ? '0%' : 0) };
