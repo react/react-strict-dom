@@ -7,13 +7,19 @@
  * @flow strict-local
  */
 
+import type { ValueAnimation } from './ValueAnimation';
+
 export default class AnimatedNode<+TOutput> {
   __attach(): void {}
   __detach(): void {}
+  // The value to render, i.e., once any running animations have finished
   __getValue(): TOutput {
     throw new Error('Method not implemented');
   }
-  __getAnimatedValue(): TOutput {
+  // The value at a time during any running animations
+  __getValueAt(time: number): TOutput {
     return this.__getValue();
   }
+  // Collects the running animations that this node depends on
+  __collectAnimations(animations: Set<ValueAnimation>): void {}
 }

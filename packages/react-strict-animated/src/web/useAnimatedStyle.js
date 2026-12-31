@@ -20,6 +20,7 @@ import {
   isValidElement,
   useCallback,
   useInsertionEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -191,7 +192,10 @@ export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
   parentRef?: React.RefSetter<TInstance>
 ): [ReadOnlyOutputAnimatedStyle, CallbackRef<TInstance>] {
   const domElemRef = useRef<TInstance | null>(null);
-  const [, scheduleUpdate] = useReducer<number, void>((count) => count + 1, 0);
+  const [updateCount, scheduleUpdate] = useReducer<number, void>(
+    (count) => count + 1,
+    0
+  );
   const node = useMemoizedAnimatedStyle(
     () =>
       style != null
@@ -211,6 +215,16 @@ export default function useAnimatedStyle<TInstance extends HTMLElement | null>(
         node.__detach();
       };
     }
+  }, [node]);
+
+  // Animations start and stop when the rendered style is updated, so that the
+  // element never appears with one but not the other.
+  useLayoutEffect(() => {
+    node?.updateWebAnimation();
+  }, [node, updateCount]);
+
+  useLayoutEffect(() => {
+    return () => node?.cancelWebAnimation();
   }, [node]);
 
   const refHandler = useCallback(

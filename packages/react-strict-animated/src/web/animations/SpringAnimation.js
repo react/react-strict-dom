@@ -8,11 +8,7 @@
  */
 
 import type { SpringAnimationConfig } from '../../shared/SharedAnimatedTypes';
-import type {
-  AnimatedAnimation,
-  GenerateResult,
-  KeyframeMap
-} from './Animation';
+import type { AnimatedAnimation, GenerateResult } from './Animation';
 
 import { TIMESTEP_COEFFICIENT } from '../utils/constants';
 import * as SpringConfig from '../utils/SpringConfig';
@@ -30,9 +26,6 @@ export default class SpringAnimation implements AnimatedAnimation {
   #mass: number;
   #stiffness: number;
   #initialVelocity: number;
-
-  #timeline: Array<number>;
-  #duration: number;
 
   constructor(config: SpringAnimationConfig) {
     this.#overshootClamping = config.overshootClamping ?? false;
@@ -99,9 +92,6 @@ export default class SpringAnimation implements AnimatedAnimation {
       this.#mass = 1;
     }
 
-    this.#timeline = [];
-    this.#duration = 0;
-
     if (this.#stiffness <= 0) {
       throw new Error('Stiffness value must be greater than 0');
     }
@@ -113,47 +103,22 @@ export default class SpringAnimation implements AnimatedAnimation {
     }
   }
 
-  getDuration(): number {
-    return this.#duration;
-  }
-
-  getTimeline(): Array<number> {
-    return this.#timeline;
-  }
-
-  generate(
-    fromValue: number,
-    onUpdate: (value: number, keyframeMap: KeyframeMap) => void
-  ): GenerateResult {
-    const keyframeMap: KeyframeMap = new Map();
-
+  generate(fromValue: number): GenerateResult {
     this.#fromValue = fromValue;
 
+    const values = [];
     let elapsedTime = 0;
     let finished = false;
     while (!finished) {
       const [nextValue, isFinished] = this.#sampleSpring(elapsedTime);
-      this.#timeline.push(nextValue);
-      onUpdate(nextValue, keyframeMap);
+      values.push(nextValue);
       if (!isFinished) {
         elapsedTime += TIMESTEP_COEFFICIENT;
       }
       finished = isFinished;
     }
 
-    this.#duration = elapsedTime;
-
-    const config: Partial<EffectTiming> = {
-      delay: this.#delay,
-      direction: 'normal',
-      duration: this.#duration,
-      easing: 'linear',
-      fill: 'backwards',
-      iterations: 1,
-      iterationStart: 0
-    };
-
-    return { config, keyframeMap };
+    return { delay: this.#delay, duration: elapsedTime, values };
   }
 
   #sampleSpring(elapsedTime: number): [number, boolean] {

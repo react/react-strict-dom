@@ -8,6 +8,7 @@
  */
 
 import type { InterpolationConfig } from '../../shared/SharedAnimatedTypes';
+import type { ValueAnimation } from './ValueAnimation';
 
 import AnimatedWithChildren from './AnimatedWithChildren';
 
@@ -254,6 +255,14 @@ class AnimatedInterpolation<
   __getValue(): TOutput {
     const parentValue = this.#parent.__getValue();
     return this.#interpolation(parentValue);
+  }
+
+  __getValueAt(time: number): TOutput {
+    return this.#interpolation(this.#parent.__getValueAt(time));
+  }
+
+  __collectAnimations(animations: Set<ValueAnimation>): void {
+    this.#parent.__collectAnimations(animations);
   }
 
   __attach(): void {

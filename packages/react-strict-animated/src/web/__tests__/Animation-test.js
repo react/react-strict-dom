@@ -29,32 +29,28 @@ function createManualAnimation() {
   };
 }
 
-function getTimeline(animation, fromValue) {
-  animation.generate(fromValue, () => {});
-  return animation.getTimeline();
-}
-
 describe('Animation (web)', () => {
   describe('timing', () => {
     test('eases in and out by default', () => {
-      const values = getTimeline(
-        new TimingAnimation({ duration: 16.667 * 4, toValue: 100 }),
-        0
-      );
+      const { values } = new TimingAnimation({
+        duration: 16.667 * 4,
+        toValue: 100
+      }).generate(0);
       // Values of Easing.inOut(Easing.ease) in React Native
       expect(values[0]).toBeCloseTo(0);
       expect(values[1]).toBeCloseTo(15.768, 1);
       expect(values[2]).toBeCloseTo(50);
       expect(values[3]).toBeCloseTo(84.232, 1);
+      expect(values[4]).toBe(100);
     });
   });
 
   describe('spring', () => {
     test('moves in the direction of a positive velocity', () => {
-      const values = getTimeline(
-        new SpringAnimation({ toValue: 0, velocity: 1000 }),
-        0
-      );
+      const { values } = new SpringAnimation({
+        toValue: 0,
+        velocity: 1000
+      }).generate(0);
       expect(values[1]).toBeGreaterThan(0);
     });
   });

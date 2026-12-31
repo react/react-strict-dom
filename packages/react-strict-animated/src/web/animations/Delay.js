@@ -32,7 +32,9 @@ export default function delay(time: number): CompositeAnimation {
       }
       timeoutID = window.setTimeout(() => {
         timeoutID = null;
-        cb?.({ finished: true });
+        const onEnd = cb;
+        cb = null;
+        onEnd?.({ finished: true });
       }, time);
     },
     stop() {
