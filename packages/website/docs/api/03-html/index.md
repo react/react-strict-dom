@@ -162,7 +162,7 @@ The following tables represent the compatibility status of the strict HTML API s
 | for (label) | ❌ | ❌ | |
 | height (img) | 🟡 | 🟡 | |
 | hidden | 🟡 | 🟡 | |
-| href (a) | ❌ | ❌ | |
+| href (a) | 🟡 | 🟡 | |
 | id | 🟡 | 🟡 | |
 | inert | ❌ | ❌ | |
 | inputMode (input) | 🟡 | 🟡 | |

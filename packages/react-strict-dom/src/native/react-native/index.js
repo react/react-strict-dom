@@ -14,6 +14,7 @@ export {
   Dimensions,
   Easing,
   Image,
+  Linking,
   Platform,
   Pressable,
   Text,

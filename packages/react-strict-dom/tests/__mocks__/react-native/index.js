@@ -91,7 +91,7 @@ export const Easing = {
 export const Image = 'Image';
 
 export const Linking = {
-  openURL: jest.fn()
+  openURL: jest.fn().mockReturnValue(Promise.resolve())
 };
 
 export const Platform = {
