@@ -353,6 +353,8 @@ function getPropertyIndex(
   return -1;
 }
 
+const parsedProperties: Map<unknown, ReadonlyArray<string>> = new Map();
+
 /**
  * The properties that can have a transition. Without 'transitionProperty' it's
  * every property.
@@ -374,9 +376,15 @@ export function getTransitionProperties(
   ) {
     return null;
   }
-  return list(transitionProperty, 'all').map((name) =>
-    name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
-  );
+  // This is called each time an element renders, and there are few values
+  let properties = parsedProperties.get(transitionProperty);
+  if (properties == null) {
+    properties = list(transitionProperty, 'all').map((name) =>
+      name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+    );
+    parsedProperties.set(transitionProperty, properties);
+  }
+  return properties;
 }
 
 export function hasTransition(
