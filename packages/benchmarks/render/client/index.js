@@ -16,6 +16,7 @@ import {
   platformUpdates
 } from './platform';
 import { Screen } from './Screen';
+import { darkTheme } from './styles';
 
 const styles = css.create({
   box: {
@@ -31,6 +32,8 @@ const styles = css.create({
   }
 });
 
+const MemoizedElement = React.memo(() => <html.div style={styles.box} />);
+
 const handleClick = () => {};
 const handleRef = () => {};
 
@@ -44,6 +47,20 @@ const elements = {
   'html.button': () => <html.button onClick={handleClick} />,
   'html.img': () => <html.img src="https://example.com/image.png" />,
   'html.input': () => <html.input />
+};
+
+// The children are the same in each update, and don't need to change
+const updates = {
+  'html.div toggling an inherited style': (i) => (
+    <html.div style={i % 2 === 0 ? null : styles.text}>
+      <html.div style={styles.box} />
+    </html.div>
+  ),
+  'html.div with theme and memoized child': () => (
+    <html.div style={darkTheme}>
+      <MemoizedElement />
+    </html.div>
+  )
 };
 
 const LIST_SIZE = 100;
@@ -62,7 +79,7 @@ const createListTest = ([name, createElement]) => ({
   )
 });
 
-// These mount in the same way as another test
+// These only measure updates. Other tests measure how the same elements mount.
 const createUpdateTest = (entry) => ({
   ...createListTest(entry),
   isUpdateOnly: true
@@ -77,6 +94,7 @@ const elementTests = [
     create: (i) => <Screen selectedIndex={i} />
   },
   ...Object.entries(elements).map(createListTest),
+  ...Object.entries(updates).map(createUpdateTest),
   ...Object.entries(platformUpdates).map(createUpdateTest)
 ];
 
