@@ -428,6 +428,25 @@ describe('<html.*> (native polyfills)', () => {
         );
       });
 
+      test('"onClick" prop uses the same native handler if it has not changed', () => {
+        const onClick = jest.fn();
+        const nextOnClick = jest.fn();
+        let root;
+        const render = (element) => {
+          act(() => {
+            root = root ?? create(null);
+            root.update(element);
+          });
+          return root.root.children[0].props.onPress;
+        };
+        const onPress = render(<html.button onClick={onClick} />);
+        expect(render(<html.button onClick={onClick} />)).toBe(onPress);
+
+        render(<html.button onClick={nextOnClick} />)({ nativeEvent: {} });
+        expect(onClick).not.toHaveBeenCalled();
+        expect(nextOnClick).toHaveBeenCalledTimes(1);
+      });
+
       test('"onKeyDown" prop', () => {
         const onKeyDown = jest.fn();
         let root;

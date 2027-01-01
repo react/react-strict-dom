@@ -85,3 +85,23 @@ export function createClickHandler(
     }
   };
 }
+
+const clickHandlers: WeakMap<
+  (event: StrictClickEvent) => void,
+  (e: GestureResponderEvent) => void
+> = new WeakMap();
+
+/**
+ * Returns the same 'onPress' handler each time it is given the same 'onClick'.
+ * React Native does less work if the handler hasn't changed.
+ */
+export function getClickHandler(
+  onClick: (event: StrictClickEvent) => void
+): (e: GestureResponderEvent) => void {
+  let handler = clickHandlers.get(onClick);
+  if (handler == null) {
+    handler = createClickHandler(onClick);
+    clickHandlers.set(onClick, handler);
+  }
+  return handler;
+}
