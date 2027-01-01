@@ -14,11 +14,11 @@ import type {
   ReactNativeStyleValue
 } from '../../types/renderer.native';
 
+import type { ElementContext } from './ContextElement';
 import type { StyleAnimationProps } from './styleAnimation';
 
 import * as css from '../css';
 
-import { useInheritedStyles } from './ContextInheritedStyles';
 import {
   applyStyleAnimation,
   getAnimatedProperties,
@@ -32,7 +32,6 @@ import {
   useMotionState,
   useStyleTransition
 } from './useStyleTransition';
-import { useViewportScale } from './ContextViewportScale';
 
 const inheritedProperties: ReadonlyArray<string> = [
   'color',
@@ -126,6 +125,7 @@ function resolveUnitlessLineHeight(style: ReactNativeStyle): ReactNativeStyle {
  */
 export function useStyleProps(
   flatStyle: Style,
+  context: ElementContext,
   options: StyleOptions
 ): {
   animation: ?StyleAnimationProps,
@@ -147,8 +147,7 @@ export function useStyleProps(
     viewportHeight,
     viewportWidth
   } = useStyleEnvironment();
-  const { scale: viewportScale } = useViewportScale();
-  const inheritedStyles = useInheritedStyles();
+  const { inheritedStyles, viewportScale } = context;
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,

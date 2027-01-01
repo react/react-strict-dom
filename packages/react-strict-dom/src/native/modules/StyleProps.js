@@ -18,16 +18,10 @@ import { applyInheritedStyles } from './useStyleProps';
 import { extractStyleThemes } from './extractStyleThemes';
 import {
   extendCustomProperties,
-  ProvideCustomProperties,
-  useCustomProperties
-} from './ContextCustomProperties';
-import { ProvideDisplayInside } from './ContextDisplayInside';
-import {
-  ProvideInheritedStyles,
-  useInheritedStyles
-} from './ContextInheritedStyles';
+  ProvideElementContext,
+  useElementContext
+} from './ContextElement';
 import { useStyleEnvironment } from './useStyleEnvironment';
-import { useViewportScale } from './ContextViewportScale';
 
 type Props = Readonly<{
   children: (nativeProps: $FlowFixMe) => React.Node,
@@ -46,9 +40,11 @@ export component StyleProps(...props: Props) {
   const { children, nativeProps, styleProps } = props;
 
   const environment = useStyleEnvironment();
-  const { scale: viewportScale } = useViewportScale();
-  const inheritedStyles = useInheritedStyles();
-  const inheritedCustomProperties = useCustomProperties(null);
+  const {
+    customProperties: inheritedCustomProperties,
+    inheritedStyles,
+    viewportScale
+  } = useElementContext();
   // The inherited styles are already computed React Native values
   const {
     color: inheritedColor,
@@ -142,14 +138,12 @@ export component StyleProps(...props: Props) {
   // provide its context, so that changing the style doesn't remount children.
   if (content != null) {
     return (
-      <ProvideCustomProperties value={content.customProperties}>
-        <ProvideDisplayInside value={content.displayInside}>
-          <ProvideInheritedStyles
-            children={element}
-            value={content.inheritableStyle as $FlowFixMe}
-          />
-        </ProvideDisplayInside>
-      </ProvideCustomProperties>
+      <ProvideElementContext
+        children={element}
+        customProperties={content.customProperties}
+        displayInside={content.displayInside}
+        inheritableStyle={content.inheritableStyle}
+      />
     );
   }
 
