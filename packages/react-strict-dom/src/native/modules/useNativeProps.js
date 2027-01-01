@@ -13,7 +13,7 @@ import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps
 import type { Style } from '../../types/styles';
 import type { StyleAnimationProps } from './styleAnimation';
 
-import { createClickHandler } from './createClickHandler';
+import { getClickHandler } from './createClickHandler';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { extractStyleThemes } from './extractStyleThemes';
 import { isPropAllowed } from '../../shared/isPropAllowed';
@@ -231,7 +231,7 @@ function applyHtmlProps(
   }
   // TODO: remove once PointerEvent onClick is available
   if (onClick != null) {
-    nativeProps.onPress = createClickHandler(onClick);
+    nativeProps.onPress = getClickHandler(onClick);
   }
   if (onFocus != null) {
     nativeProps.onFocus = combineEventHandlers(nativeProps.onFocus, onFocus);
