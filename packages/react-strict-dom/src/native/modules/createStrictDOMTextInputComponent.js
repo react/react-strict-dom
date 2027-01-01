@@ -20,6 +20,7 @@ import * as ReactNative from '../react-native';
 
 import { errorMsg } from '../../shared/logUtils';
 import { StyleAnimation } from './styleAnimation';
+import { useElementContext } from './ContextElement';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 
@@ -257,18 +258,27 @@ export function createStrictDOMTextInputComponent<
     let NativeComponent:
       | typeof ReactNative.TextInput
       | typeof AnimatedTextInput = ReactNative.TextInput;
-    const elementRef = useStrictDOMElement<T>(ref, { tagName });
+    const context = useElementContext();
+    const elementRef = useStrictDOMElement<T>(ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
     const [mergedRef, cacheSelection] = useSelectionCache(elementRef);
 
     /**
      * Resolve global HTML and style props
      */
 
-    const { animation, nativeProps } = useNativeProps(defaultProps, props, {
-      provideInheritableStyle: false,
-      withInheritedStyle: false,
-      withTextStyle: true
-    });
+    const { animation, nativeProps } = useNativeProps(
+      defaultProps,
+      props,
+      context,
+      {
+        provideInheritableStyle: false,
+        withInheritedStyle: false,
+        withTextStyle: true
+      }
+    );
 
     applyTextInputProps(nativeProps, props, tagName, mergedRef, cacheSelection);
 

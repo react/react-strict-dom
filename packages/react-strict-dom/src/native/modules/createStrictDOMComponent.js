@@ -12,14 +12,19 @@ import type {
   HostInstance,
   ReactNativeProps
 } from '../../types/renderer.native';
+import type { Style } from '../../types/styles';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
+import type { ElementContext } from './ContextElement';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
 
-import { ProvideCustomProperties } from './ContextCustomProperties';
-import { ProvideDisplayInside, useDisplayInside } from './ContextDisplayInside';
-import { ProvideInheritedStyles } from './ContextInheritedStyles';
+import {
+  extendInheritedStyles,
+  hasElementChildren,
+  ProvideElementContext,
+  useElementContext
+} from './ContextElement';
 import { TextString } from './TextString';
 import { applyDisplayStyle } from './applyDisplayStyle';
 import { errorMsg } from '../../shared/logUtils';
@@ -99,7 +104,8 @@ function applyViewProps(
   isPressable: boolean,
   disabled: boolean,
   elementRef: ?CallbackRef<HostInstance>,
-  displayInsideValue: ?('flow' | 'flex')
+  { displayInside: displayInsideValue, inheritedStyles }: ElementContext,
+  inheritableStyle: ?Style
 ): 'flow' | 'flex' {
   // Tag-specific props
 
@@ -139,7 +145,15 @@ function applyViewProps(
   // Workaround: React Native doesn't support raw text children of View
   // Sometimes we can auto-fix this
   if (textContent != null) {
-    nativeProps.children = <TextString children={textContent} />;
+    nativeProps.children = (
+      <TextString
+        children={textContent}
+        inheritedStyles={extendInheritedStyles(
+          inheritedStyles,
+          inheritableStyle
+        )}
+      />
+    );
   }
 
   if (__DEV__) {
@@ -187,16 +201,19 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       tagName === 'button'
         ? ReactNative.Pressable
         : ReactNative.ViewNativeComponent;
-    const elementRef = useStrictDOMElement<T>(ref, { tagName });
+    const context = useElementContext();
+    const elementRef = useStrictDOMElement<T>(ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
     const hasTextAncestor = React.useContext(ReactNative.TextAncestorContext);
-    const displayInsideValue = useDisplayInside();
 
     /**
      * Resolve global HTML and style props
      */
 
     const { animation, customProperties, nativeProps, inheritableStyle } =
-      useNativeProps(defaultProps, props, {
+      useNativeProps(defaultProps, props, context, {
         provideInheritableStyle,
         withInheritedStyle: false,
         withTextStyle: false
@@ -215,7 +232,8 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       NativeComponent === ReactNative.Pressable,
       props.disabled === true,
       elementRef,
-      displayInsideValue
+      context,
+      inheritableStyle
     );
     applyToggleButtonRole(nativeProps, props);
 
@@ -233,13 +251,28 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
      * Construct tree
      */
 
+    const provideContext = (node: React.Node) => (
+      <ProvideElementContext
+        children={node}
+        customProperties={customProperties}
+        displayInside={nextDisplayInsideValue}
+        inheritableStyle={inheritableStyle}
+      />
+    );
+
+    // The context is provided within the native element, so that the element isn't
+    // remounted if its children are added later
+    const children = hasElementChildren(props.children)
+      ? provideContext(nativeProps.children)
+      : nativeProps.children;
+
     let element: React.Node =
       typeof props.children === 'function' ? (
         // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
-        props.children(nativeProps)
+        provideContext(props.children(nativeProps))
       ) : (
         // $FlowFixMe[incompatible-type]
-        <NativeComponent {...nativeProps} />
+        <NativeComponent {...nativeProps} children={children} />
       );
 
     if (animation != null) {
@@ -251,34 +284,6 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       element = (
         <ReactNative.LayoutConformance children={element} mode="strict" />
       );
-    }
-
-    if (
-      (nativeProps.children != null &&
-        typeof nativeProps.children !== 'string') ||
-      typeof props.children === 'function'
-    ) {
-      if (inheritableStyle != null) {
-        element = (
-          <ProvideInheritedStyles children={element} value={inheritableStyle} />
-        );
-      }
-      if (nextDisplayInsideValue !== displayInsideValue) {
-        element = (
-          <ProvideDisplayInside
-            children={element}
-            value={nextDisplayInsideValue}
-          />
-        );
-      }
-      if (customProperties != null) {
-        element = (
-          <ProvideCustomProperties
-            children={element}
-            value={customProperties}
-          />
-        );
-      }
     }
 
     if (hasTextAncestor) {

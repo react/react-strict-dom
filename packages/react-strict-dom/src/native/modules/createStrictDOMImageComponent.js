@@ -18,6 +18,7 @@ import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { StyleAnimation } from './styleAnimation';
+import { useElementContext } from './ContextElement';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 import * as css from '../css';
@@ -106,7 +107,11 @@ export function createStrictDOMImageComponent<
     let NativeComponent:
       | typeof ReactNative.Image
       | typeof ReactNative.Animated.Image = ReactNative.Image;
-    const elementRef = useStrictDOMElement<T>(ref, { tagName });
+    const context = useElementContext();
+    const elementRef = useStrictDOMElement<T>(ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     const { height, width } = props;
 
@@ -121,11 +126,16 @@ export function createStrictDOMImageComponent<
           }
         : _defaultProps;
 
-    const { animation, nativeProps } = useNativeProps(defaultProps, props, {
-      provideInheritableStyle: false,
-      withInheritedStyle: false,
-      withTextStyle: false
-    });
+    const { animation, nativeProps } = useNativeProps(
+      defaultProps,
+      props,
+      context,
+      {
+        provideInheritableStyle: false,
+        withInheritedStyle: false,
+        withTextStyle: false
+      }
+    );
 
     applyImageProps(nativeProps, props, elementRef);
 
