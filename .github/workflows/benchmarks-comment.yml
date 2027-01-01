@@ -31,7 +31,7 @@ jobs:
           - artifact: benchmarks-memory
             marker: '<!-- workflow-benchmarks-memory-data -->'
             heading: 'workflow: benchmarks/memory'
-            description: 'The memory (in bytes) retained and allocated when each element or screen mounts, and the number of native nodes created or updated. Smaller is better.'
+            description: 'The memory (in bytes) retained when each element or screen mounts, the memory allocated when it mounts and updates, and the number of native nodes created or updated. Smaller is better.'
     steps:
     - name: 'Download artifact'
       uses: actions/download-artifact@v5

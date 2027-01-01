@@ -66,7 +66,7 @@ function measureLoad({ evaluate }, { dependencies, modules }) {
   return getMedians(samples);
 }
 
-function measureRender({ mount }, { create, size }) {
+function measureMount({ mount }, { create, size }) {
   const samples = [];
 
   for (let i = 0; i < WARMUPS + SAMPLES; i += 1) {
@@ -74,6 +74,23 @@ function measureRender({ mount }, { create, size }) {
     result.unmount();
     samples.push({ allocated: allocated / size, retained: retained / size });
   }
+
+  return getMedians(samples);
+}
+
+/**
+ * The memory retained isn't measured, because React keeps the previous version
+ * of each component until the next update.
+ */
+function measureUpdate({ mount }, { create, size }) {
+  const root = mount(create(0));
+  const samples = [];
+
+  for (let i = 1; i <= WARMUPS + SAMPLES; i += 1) {
+    const { allocated } = measure(() => root.update(create(i % 2)));
+    samples.push({ allocated: allocated / size });
+  }
+  root.unmount();
 
   return getMedians(samples);
 }
@@ -107,28 +124,30 @@ renderer.loadTests.forEach((test) => {
   });
 });
 
-const renderTests = renderer.renderTests.filter(
-  ({ isUpdateOnly }) => !isUpdateOnly
-);
+function addRenderResult({ name }, metric, value, isCount) {
+  results.push({ isCount, metric, name, platform, type: 'render', value });
+}
 
-renderTests.forEach((test) => {
-  const { name } = test;
-  const { allocated, retained } = measureRender(renderer, test);
-  Object.entries({ retained, allocated }).forEach(([metric, bytes]) => {
-    const value = Math.round(bytes);
-    results.push({ metric, name, platform, type: 'render', value });
-  });
+renderer.renderTests.forEach((test) => {
+  if (!test.isUpdateOnly) {
+    const { allocated, retained } = measureMount(renderer, test);
+    addRenderResult(test, 'retained', Math.round(retained));
+    addRenderResult(test, 'allocated (mount)', Math.round(allocated));
+  }
+});
+
+// Updates change how the VM stores objects, so measure every mount before them
+renderer.renderTests.forEach((test) => {
+  const { allocated } = measureUpdate(renderer, test);
+  addRenderResult(test, 'allocated (update)', Math.round(allocated));
 
   // The mock DOM doesn't count nodes
   if (platform === 'native') {
     const { mounted, updated } = countNodes(renderer, test);
-    Object.entries({
-      'nodes (mount)': mounted,
-      'nodes (update)': updated
-    }).forEach(([metric, value]) => {
-      const type = 'render';
-      results.push({ isCount: true, metric, name, platform, type, value });
-    });
+    if (!test.isUpdateOnly) {
+      addRenderResult(test, 'nodes (mount)', mounted, true);
+    }
+    addRenderResult(test, 'nodes (update)', updated, true);
   }
 });
 

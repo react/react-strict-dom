@@ -33,6 +33,9 @@ export const platformElements = {
   'html.div (not compiled)': () => <Div style={styles.box} />
 };
 
+// The browser runs CSS transitions, so there is no update to measure
+export const platformUpdates = {};
+
 // Styles are created when the app is built, so there is little work to measure
 export const loadTests = [];
 

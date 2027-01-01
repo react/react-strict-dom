@@ -14,6 +14,14 @@ import { tokens } from './tokens.css';
 // The styles that use calc() have the same properties as the styles that they are
 // compared with
 const styles = css.create({
+  after: {
+    opacity: 1,
+    transform: 'scale(1)'
+  },
+  before: {
+    opacity: 0,
+    transform: 'scale(0.5)'
+  },
   calc: {
     padding: 'calc(1rem + 1px)',
     width: 'calc(50vw - 1px)'
@@ -29,6 +37,12 @@ const styles = css.create({
   relative: {
     padding: '1rem',
     width: '50vw'
+  },
+  // A linear transition has the least work to do in React Native
+  running: {
+    transitionDuration: '200ms',
+    transitionProperty: 'opacity, transform',
+    transitionTimingFunction: 'linear'
   },
   transition: {
     opacity: 1,
@@ -63,6 +77,16 @@ export const platformElements = {
   ),
   'html.div with :hover style': () => <html.div style={styles.hover} />,
   'html.div with transition': () => <html.div style={styles.transition} />
+};
+
+// The update changes the style, and is the whole transition from when it starts to
+// when it finishes. Nothing changes in the test of 'html.div with transition'.
+export const platformUpdates = {
+  'html.div running a transition': (i) => (
+    <html.div
+      style={[styles.running, i % 2 === 0 ? styles.before : styles.after]}
+    />
+  )
 };
 
 // The modules that are evaluated by each test. They use a new instance of the
