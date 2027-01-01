@@ -16,8 +16,8 @@ const platforms = {
   web: require('./hosts/web')
 };
 
-function createRenderer(platform, suite) {
-  const filename = path.join(__dirname, `build/${platform}.js`);
+function createRenderer(platform, suite, build) {
+  const filename = path.join(build, `${platform}.js`);
   const { countNodeChanges, evaluate, flush, host } = createHost({
     code: fs.readFileSync(filename, 'utf8'),
     createGlobals: platforms[platform].createGlobals,

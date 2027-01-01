@@ -113,6 +113,12 @@ To compare the results of a patch to the base branch, first run these tasks from
 npm run compare -w benchmarks -- <path-to-base.json> <path-to-patch.json>
 ```
 
+The speed of a computer changes over time, so the `perf` results are more reliable if runs of the base branch and of the patch alternate, as they do in CI. Run `node packages/benchmarks/render/build.js` from `main`, and copy `packages/benchmarks/render/build` to another directory. Then run this from the patch, and compare the two files. The `memory` benchmark has the same options.
+
+```
+npm run perf -w benchmarks -- --base-build <path-to-copy> --base-outfile <path-to-base.json> --outfile <path-to-patch.json>
+```
+
 ## Prepare a merge request
 
 Branches should be cleaned up before review. An interactive rebase can be used to squash commits, reorder commits, and reword commits. For example, this will run an interactive rebase for the last 5 commits from `HEAD` on a branch.

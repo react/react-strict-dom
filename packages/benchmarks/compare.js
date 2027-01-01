@@ -73,10 +73,20 @@ function generateComparisonData(results) {
 }
 
 function generateMarkdownTable(mergedData) {
+  const suiteNames = Object.keys(mergedData);
+  const changedSuiteNames = suiteNames.filter((suiteName) =>
+    Object.values(mergedData[suiteName]).some(
+      (results) => results[1] !== results[2]
+    )
+  );
+  if (changedSuiteNames.length === 0) {
+    return 'All sizes are the same as on the base branch.';
+  }
+
   const rows = [];
   rows.push('| **Results** | **Base** | **Patch** | **Ratio** |  |');
   rows.push('| :--- | ---: | ---: | ---: | ---: |');
-  Object.keys(mergedData).forEach((suiteName) => {
+  changedSuiteNames.forEach((suiteName) => {
     rows.push('|  |  |  |  |');
     rows.push(`| **${suiteName}** |  |  |  |  |`);
     Object.keys(mergedData[suiteName]).forEach((test) => {
@@ -88,26 +98,46 @@ function generateMarkdownTable(mergedData) {
       );
     });
   });
+  if (changedSuiteNames.length < suiteNames.length) {
+    rows.push(
+      '',
+      'Files with the same size as on the base branch are not shown.'
+    );
+  }
   return rows.join('\n');
 }
 
-function formatResult(patchResult, baseResult, minChange) {
-  if (patchResult == null) {
+/**
+ * The result is the highest value of any run, as other work on the machine only
+ * makes a test slower. A change is only shown if every run of the patch is better,
+ * or every run is worse, than every run of the base. Otherwise it could be noise.
+ */
+function formatResult(patchRuns, baseRuns, minChange) {
+  if (patchRuns == null) {
     return '';
   }
+  const patchResult = Math.max(...patchRuns);
   const value = patchResult.toLocaleString();
-  const change = baseResult ? patchResult / baseResult - 1 : 0;
-  if (Math.abs(change) < minChange) {
+  if (baseRuns == null) {
+    return value;
+  }
+  const change = patchResult / Math.max(...baseRuns) - 1;
+  const isSeparate =
+    Math.max(...patchRuns) < Math.min(...baseRuns) ||
+    Math.max(...baseRuns) < Math.min(...patchRuns);
+  if (!isSeparate || Math.abs(change) < minChange) {
     return value;
   }
   const sign = change > 0 ? '+' : '\u2212';
   return `${value} (${sign}${Math.round(Math.abs(change) * 100)}%)`;
 }
 
-function formatCount(patchResult, baseResult) {
-  if (patchResult == null) {
+function formatCount(patchRuns, baseRuns) {
+  if (patchRuns == null) {
     return '';
   }
+  const [patchResult] = patchRuns;
+  const [baseResult] = baseRuns ?? [];
   const value = patchResult.toLocaleString();
   const change = baseResult != null ? patchResult - baseResult : 0;
   if (change === 0) {
@@ -123,16 +153,19 @@ function formatCount(patchResult, baseResult) {
  */
 function generateResultsTable(title, base, patch, minChange) {
   const { columns, countColumns, tests } = patch;
+  if (columns.length === 0) {
+    return null;
+  }
   const rows = [];
   rows.push(`| ${title} | ${columns.join(' | ')} |`);
   rows.push(`| :--- |${' ---: |'.repeat(columns.length)}`);
   Object.keys(tests).forEach((name) => {
     const cells = columns.map((column) => {
-      const patchResult = tests[name][column];
-      const baseResult = base?.tests[name]?.[column];
+      const patchRuns = tests[name][column];
+      const baseRuns = base?.tests[name]?.[column];
       return countColumns.includes(column)
-        ? formatCount(patchResult, baseResult)
-        : formatResult(patchResult, baseResult, minChange);
+        ? formatCount(patchRuns, baseRuns)
+        : formatResult(patchRuns, baseRuns, minChange);
     });
     const label = name.startsWith('Baseline') ? `**${name}**` : name;
     rows.push(`| ${label} | ${cells.join(' | ')} |`);
@@ -145,7 +178,7 @@ function generateResultsTable(title, base, patch, minChange) {
  * loads, is in a separate table from the code that runs on every render.
  */
 function generateRenderReport(base, patch) {
-  const { load, minChange, render } = patch;
+  const { load, minChange, render, unchangedPlatforms = [] } = patch;
   const hasCounts = render.countColumns.length > 0;
   const note =
     base?.render != null
@@ -155,8 +188,13 @@ function generateRenderReport(base, patch) {
   return [
     generateResultsTable('Test', base?.render, render, minChange),
     generateResultsTable('Startup', base?.load, load, minChange),
-    note
-  ].join('\n\n');
+    render.columns.length > 0 ? note : null,
+    unchangedPlatforms.length > 0
+      ? `Platforms that were not measured, because their bundle is the same as on the base branch: ${unchangedPlatforms.join(', ')}.`
+      : null
+  ]
+    .filter((section) => section != null)
+    .join('\n\n');
 }
 
 /**

@@ -9,8 +9,8 @@
 
 const { createRenderer } = require('../render/renderer');
 
-// The number of times that each test is sampled
-const ROUNDS = 20;
+// The number of times that each test is sampled in each run
+const ROUNDS = 5;
 // The shortest time (in milliseconds) that a sample can take
 const MIN_SAMPLE_TIME = 50;
 

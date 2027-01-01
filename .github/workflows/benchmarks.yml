@@ -15,32 +15,56 @@ jobs:
         # Scripts of the "benchmarks" package
         benchmark: [size, perf, memory]
     steps:
+    # This is the merge commit of the PR. Its first parent is the base branch, so
+    # the only difference between them is the PR.
     - uses: actions/checkout@v6
       with:
-        fetch-depth: 50
+        fetch-depth: 2
     - uses: actions/setup-node@v6
       with:
         node-version: '22.x'
     - name: 'Setup temporary files'
       run: |
+        echo "BASE_BUILD=$(mktemp -d)" >> $GITHUB_ENV
         echo "BASE_JSON=$(mktemp)" >> $GITHUB_ENV
         echo "PATCH_JSON=$(mktemp)" >> $GITHUB_ENV
-    - name: 'Benchmark base'
+    - name: 'Install base'
       run: |
-        git checkout -f ${{ github.event.pull_request.base.sha }}
+        git checkout -f ${{ github.sha }}^1
         npm install --loglevel error
-        if npm run ${{ matrix.benchmark }} -w benchmarks -- -o ${{ env.BASE_JSON }}; then
+    - name: 'Benchmark base'
+      if: ${{ matrix.benchmark == 'size' }}
+      run: |
+        if npm run size -w benchmarks -- -o ${{ env.BASE_JSON }}; then
           echo "Ran successfully on base branch"
         else
           echo "{}" > ${{ env.BASE_JSON }}  # Empty JSON as default
           echo "Benchmark script not found on base branch, using default values"
         fi
-    - name: 'Benchmark patch'
+    - name: 'Build base'
+      if: ${{ matrix.benchmark != 'size' }}
       run: |
-        git checkout -f ${{ github.event.pull_request.head.sha }}
+        if node packages/benchmarks/render/build.js; then
+          cp packages/benchmarks/render/build/*.js ${{ env.BASE_BUILD }}
+          echo "BASE_FLAGS=--base-build ${{ env.BASE_BUILD }} --base-outfile ${{ env.BASE_JSON }}" >> $GITHUB_ENV
+        else
+          echo "Build failed on base branch, only the patch will be measured"
+        fi
+    - name: 'Install patch'
+      run: |
+        git checkout -f ${{ github.sha }}
         npm install --loglevel error
-        npm run ${{ matrix.benchmark }} -w benchmarks -- -o ${{ env.PATCH_JSON }}
-        echo "Ran successfully on patch branch"
+    - name: 'Benchmark patch'
+      if: ${{ matrix.benchmark == 'size' }}
+      run: npm run size -w benchmarks -- -o ${{ env.PATCH_JSON }}
+    - name: 'Benchmark base and patch'
+      if: ${{ matrix.benchmark != 'size' }}
+      run: |
+        # Measure every platform if the benchmarks have changed
+        if ! git diff --quiet HEAD^1 HEAD -- packages/benchmarks; then
+          ALL_FLAG=--all
+        fi
+        npm run ${{ matrix.benchmark }} -w benchmarks -- -o ${{ env.PATCH_JSON }} ${{ env.BASE_FLAGS }} $ALL_FLAG
     - name: 'Collect results'
       run: |
         mkdir -p benchmark-output
