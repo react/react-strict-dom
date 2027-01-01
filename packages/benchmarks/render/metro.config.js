@@ -17,6 +17,8 @@ const root = path.resolve(__dirname, '../../..');
  * React DOM so that they can run in Node.js.
  */
 module.exports = mergeConfig(getDefaultConfig(__dirname), {
+  // The cache ignores changes to the Babel preset of React Strict DOM
+  cacheStores: [],
   // Metro's progress. Errors are still thrown.
   reporter: { update() {} },
   watchFolders: [root],

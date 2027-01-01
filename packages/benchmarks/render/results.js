@@ -14,7 +14,7 @@ const platformNames = { native: 'Native', web: 'Web' };
  * table for the render tests and one for the load tests. Each has a row for each
  * test, and a column for each platform and metric. Changes smaller than
  * 'minChange' (e.g., 0.05 is 5%) are treated as noise, except in columns of exact
- * counts.
+ * counts. There is a list of values for each column, with one from each run.
  */
 function createResults({ minChange }) {
   const results = {
@@ -34,7 +34,8 @@ function createResults({ minChange }) {
       }
     }
     tests[name] ??= {};
-    tests[name][column] = value;
+    tests[name][column] ??= [];
+    tests[name][column].push(value);
   }
 
   return { addResult, results };

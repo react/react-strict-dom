@@ -9,7 +9,7 @@
 
 const { createRenderer } = require('../render/renderer');
 
-const [platform, suite] = process.argv.slice(2);
+const [platform, suite, build] = process.argv.slice(2);
 
 // The first samples fill caches and collect feedback for the VM. The heap isn't
 // stable until about the 12th sample, or later if the JIT compiler is on, as it
@@ -109,7 +109,7 @@ function countNodes({ countNodeChanges, mount }, { create, size }) {
   return { mounted: mounted / size, updated: updated / size };
 }
 
-const renderer = createRenderer(platform, suite);
+const renderer = createRenderer(platform, suite, build);
 const results = [];
 
 renderer.loadTests.forEach((test) => {
