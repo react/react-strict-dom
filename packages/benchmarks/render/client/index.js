@@ -12,7 +12,8 @@ import {
   baselineElements,
   createRoot,
   loadTests,
-  platformElements
+  platformElements,
+  platformUpdates
 } from './platform';
 import { Screen } from './Screen';
 
@@ -61,6 +62,12 @@ const createListTest = ([name, createElement]) => ({
   )
 });
 
+// These mount in the same way as another test
+const createUpdateTest = (entry) => ({
+  ...createListTest(entry),
+  isUpdateOnly: true
+});
+
 // The results are reported in this order. Each suite runs in its own process.
 const elementTests = [
   ...Object.entries(baselineElements).map(createListTest),
@@ -69,16 +76,13 @@ const elementTests = [
     size: 1,
     create: (i) => <Screen selectedIndex={i} />
   },
-  ...Object.entries(elements).map(createListTest)
+  ...Object.entries(elements).map(createListTest),
+  ...Object.entries(platformUpdates).map(createUpdateTest)
 ];
 
 const animatedTests = [
   ...Object.entries(animatedElements).map(createListTest),
-  ...Object.entries(animations).map((entry) => ({
-    ...createListTest(entry),
-    // These mount in the same way as 'animated.div'
-    isUpdateOnly: true
-  }))
+  ...Object.entries(animations).map(createUpdateTest)
 ];
 
 globalThis.benchmarks = {
