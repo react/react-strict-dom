@@ -17,8 +17,11 @@ import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps
 import * as React from 'react';
 import * as ReactNative from '../react-native';
 
-import { ProvideCustomProperties } from './ContextCustomProperties';
-import { ProvideInheritedStyles } from './ContextInheritedStyles';
+import {
+  hasElementChildren,
+  ProvideElementContext,
+  useElementContext
+} from './ContextElement';
 import { StyleAnimation } from './styleAnimation';
 import { createClickHandler } from './createClickHandler';
 import { openLink } from './openLink';
@@ -29,10 +32,6 @@ type StrictProps = Readonly<{
   ...StrictPropsOriginal,
   children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
-
-function hasElementChildren(children: unknown): boolean {
-  return children != null && typeof children !== 'string';
-}
 
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
 // without a defensive copy (a hook may not mutate its own return value).
@@ -100,14 +99,18 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
     let NativeComponent:
       | typeof ReactNative.Text
       | typeof ReactNative.Animated.Text = ReactNative.Text;
-    const elementRef = useStrictDOMElement<T>(ref, { tagName });
+    const context = useElementContext();
+    const elementRef = useStrictDOMElement<T>(ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     /**
      * Resolve global HTML and style props
      */
 
     const { animation, customProperties, nativeProps, inheritableStyle } =
-      useNativeProps(defaultProps, props, {
+      useNativeProps(defaultProps, props, context, {
         provideInheritableStyle:
           (tagName !== 'br' && tagName !== 'option') ||
           hasElementChildren(props.children),
@@ -127,38 +130,33 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
      * Construct tree
      */
 
+    const provideContext = (node: React.Node) => (
+      <ProvideElementContext
+        children={node}
+        customProperties={customProperties}
+        inheritableStyle={inheritableStyle}
+      />
+    );
+
+    // The context is provided within the native element, so that the element isn't
+    // remounted if its children are added later
+    const children = hasElementChildren(nativeProps.children)
+      ? provideContext(nativeProps.children)
+      : nativeProps.children;
+
     let element: React.Node =
       typeof props.children === 'function' ? (
         // $FlowFixMe[incompatible-use] - Flow thinks React.Node could be a function.
-        props.children(nativeProps)
+        provideContext(props.children(nativeProps))
       ) : (
         // strict-dom's wide ReactNativeProps spreads onto RN's exact Text
         // props; harmless extras are ignored at runtime.
         // $FlowFixMe[incompatible-type]
-        <NativeComponent {...nativeProps} />
+        <NativeComponent {...nativeProps} children={children} />
       );
 
     if (animation != null) {
       element = <StyleAnimation {...animation}>{element}</StyleAnimation>;
-    }
-
-    if (
-      hasElementChildren(nativeProps.children) ||
-      typeof props.children === 'function'
-    ) {
-      if (inheritableStyle != null) {
-        element = (
-          <ProvideInheritedStyles children={element} value={inheritableStyle} />
-        );
-      }
-      if (customProperties != null) {
-        element = (
-          <ProvideCustomProperties
-            children={element}
-            value={customProperties}
-          />
-        );
-      }
     }
 
     return element;

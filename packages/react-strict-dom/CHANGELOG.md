@@ -50,6 +50,8 @@
   * Properties can have different durations, delays, and timing functions. Delays can be negative.
   * Percentages in `transform` are animated, `opacity`, `transform`, and `backgroundColor` can be added or removed, and values that can't be interpolated, such as `auto`, no longer result in invalid styles.
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
+* [Native] Adding or removing a theme, `display: flex`, or a style that children inherit, such as `color`, no longer remounts the children of an element and resets their state.
+* [Native] Memoized components within a theme no longer render each time that the element with the theme does.
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
 * [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.

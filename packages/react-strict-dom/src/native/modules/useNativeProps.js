@@ -11,13 +11,14 @@ import type { CustomProperties } from '../../types/styles';
 import type { ReactNativeProps } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
 import type { Style } from '../../types/styles';
+import type { ElementContext } from './ContextElement';
 import type { StyleAnimationProps } from './styleAnimation';
 
 import { createClickHandler } from './createClickHandler';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
 import { extractStyleThemes } from './extractStyleThemes';
 import { isPropAllowed } from '../../shared/isPropAllowed';
-import { useCustomProperties } from './ContextCustomProperties';
+import { extendCustomProperties } from './ContextElement';
 import { useStyleProps } from './useStyleProps';
 
 type StrictProps = Readonly<{
@@ -347,7 +348,7 @@ type OptionsType = {
 };
 type ReturnType = {
   animation: ?StyleAnimationProps,
-  customProperties: ?CustomProperties,
+  customProperties: CustomProperties,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
 };
@@ -355,6 +356,7 @@ type ReturnType = {
 export function useNativeProps(
   defaultProps: ?StrictProps,
   props: StrictProps,
+  context: ElementContext,
   options: OptionsType
 ): ReturnType {
   if (__DEV__) {
@@ -369,12 +371,15 @@ export function useNativeProps(
 
   const renderStyle = [defaultProps?.style ?? null, style];
 
-  const [extractedStyle, customPropertiesFromThemes] =
-    extractStyleThemes(renderStyle);
-  const customProperties = useCustomProperties(customPropertiesFromThemes);
+  const [extractedStyle, theme] = extractStyleThemes(renderStyle);
+  const customProperties =
+    theme != null
+      ? extendCustomProperties(context.customProperties, theme)
+      : context.customProperties;
 
   const { animation, nativeProps, inheritableStyle } = useStyleProps(
     extractedStyle,
+    context,
     {
       customProperties,
       provideInheritableStyle: options.provideInheritableStyle,
@@ -388,8 +393,7 @@ export function useNativeProps(
 
   return {
     animation,
-    customProperties:
-      customPropertiesFromThemes != null ? customProperties : null,
+    customProperties,
     nativeProps,
     inheritableStyle
   };

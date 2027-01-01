@@ -12,10 +12,9 @@ import type { HostInstance } from '../../types/renderer.native';
 
 import * as React from 'react';
 
-import { useViewportScale } from './ContextViewportScale';
-
 type Options = {
-  tagName: string
+  tagName: string,
+  viewportScale: number
 };
 
 // Polyfill members shared by both views below; declared once.
@@ -274,10 +273,8 @@ function attachRef<T>(
  */
 export function useStrictDOMElement<T>(
   ref: React.RefSetter<T>,
-  { tagName }: Options
+  { tagName, viewportScale }: Options
 ): ?CallbackRef<HostInstance> {
-  const { scale: viewportScale } = useViewportScale();
-
   return React.useMemo(() => {
     if (ref == null) {
       return null;

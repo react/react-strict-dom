@@ -8,25 +8,26 @@
  */
 
 import type { ReactNativeProps } from '../../types/renderer.native';
+import type { Style } from '../../types/styles';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { applyInheritedStyles } from './useStyleProps';
-import { useInheritedStyles } from './ContextInheritedStyles';
 
 type Props = Readonly<{
-  children: string
+  children: string,
+  inheritedStyles: Style
 }>;
 
 export function TextString(props: Props): React.Node {
-  const { children } = props;
+  const { children, inheritedStyles } = props;
 
   // React Native clips text by default
   const nativeProps: ReactNativeProps = { style: { overflow: 'visible' } };
 
   // The only other styles are inherited, so no style hooks are needed
-  applyInheritedStyles(nativeProps, useInheritedStyles(), {
+  applyInheritedStyles(nativeProps, inheritedStyles, {
     provideInheritableStyle: false,
     withInheritedStyle: true,
     withTextStyle: true
