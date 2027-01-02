@@ -4,17 +4,23 @@
 
 ### Breaking changes
 
-* [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
+* [Native] Requires `react-native >=0.88.2`. The previous minimum was 0.79.5.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
 * [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
 * [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
+* The types of event handlers are no longer `any`. Handlers that expect a different type of event, such as `React.ChangeEvent`, are now errors. Events that differ between web and native, such as pointer events, are `unknown`.
 
 ### New features
 
+* Publish `react-strict-animated`, a new package for animations that are controlled from JavaScript, on web and native. It supports a subset of React Native's `Animated` API.
 * [Native] `textDecorationColor` and `textDecorationStyle` work on Android.
 * [Native] Add support for `css.types`.
 * Export the `StyleTypes` type.
+* Export the types of events, such as `StrictClickEvent` and `StrictChangeEvent`.
+* Add support for `aria-description`. It is the `accessibilityHint` on native.
+* [Native] Add support for `aria-pressed` and `aria-current`.
+* [Native] Add support for `outline*` styles in stable releases of React Native.
 * [Native] `css.create` accepts `fill`, `stroke`, and related SVG properties, so that they can be passed to SVG libraries using `compat.native`.
 * [Native] `css.defineVars` supports variables with fixed names. A key that starts with `--` is used as the name, as on web.
 * [Native] Polyfill `light-dark()`, and the `colorScheme` style that it depends on. If `colorScheme` isn't set, it uses the color scheme of the app.
@@ -28,16 +34,34 @@
 
 ### Fixes
 
-* [Web] Unsupported CSS shorthands, such as `border`, `background`, and `animation`, fail the build again instead of being silently removed.
+* An `undefined` style value is ignored, instead of replacing the value from an earlier style.
 * [Web] Update StyleX packages to 0.19.2.
   * Style functions can return `undefined` for a property without logging an error.
+  * When several media queries in a `css.create` style match, the last one wins. The winner used to depend on the values of the styles.
   * When several matching media queries set the same variable, larger `min-width` and smaller `max-width` pixel values win, and other queries win over both. The winner used to depend on the variable's values, and still does between two of those other queries.
   * With CSS layers, variables are always inside a layer, so unlayered CSS overrides them.
   * Pseudo-classes nested in a pseudo-element now apply to the element, e.g., `:focus::placeholder`.
-* [Native] Call inherited host node methods, such as `focus` and `blur`, on the host node so imperative ref APIs work again.
-* [Native] Unwrap refs passed to host node methods so `node.contains(node)` returns `true`.
+  * Numeric values of `fontSizeAdjust` and `zoom` no longer have `px` added.
+  * With the `debug` option, class names no longer include the name of the property. With the `dev` option, elements have a class with the name of each style, e.g., `App__styles.root`.
+* [Web] CSS files that are built at the same time all include the extracted styles.
+* [Web] Extracted styles are removed when a file is deleted or no longer has any, without restarting the dev server.
+* [Web] Files that Babel is configured to ignore no longer fail the build.
+* [Web] Cache extracted styles on disk when using Turbopack in development, so that a rebuild only transforms the files that changed.
 * [Native] When several media queries match, `prefers-color-scheme: dark` now wins if it is last, as on web.
 * [Native] `@media screen` queries now match, and `@media not` inverts the whole query.
+* [Native] All supported media queries work in `css.defineVars` and `css.createTheme`, including nested queries. Only `prefers-color-scheme: dark` used to work, and variables with any other query were unset in dark mode.
+* [Native] `prefers-reduced-motion` styles no longer wait until after the first render of every element.
+* [Native] `css.defineVars` keys can contain hyphens.
+* [Native] Text with interpolated values is rendered in elements such as `html.div`, e.g., `<html.div>Count: {count}</html.div>`.
+* [Native] Text defaults to `overflow: 'visible'`, as on web, so that it isn't clipped if it's larger than its `lineHeight`.
+* [Native] `rem` and `em` text is no longer scaled twice by the font size setting of the device. `em` styles that aren't for text, such as `padding`, are now always scaled.
+* [Native] `textShadow` supports negative and decimal lengths, and the color can be first.
+* [Native] `matrix()` transforms include the translation.
+* [Native] `:active` styles are removed when the pointer leaves the element.
+* [Native] `html.img` no longer fades in on Android.
+* [Native] `html.button` can be pressed on Android after `disabled` is removed.
+* [Native] `html.input` keeps focus when Enter is pressed, if it has `onKeyDown` and `enterKeyHint="next"`, so that the keyboard stays open while focus moves to another input.
+* [Native] Elements with the role of a single item, such as `img` or `switch`, are exposed to screen readers. Roles that can contain controls, such as `heading`, are exposed if they only contain text.
 * [Native] `textAlign` values `start` and `end` follow the layout direction in Android text inputs.
 * [Native] `left` and `right` now override `inset` and `insetInline`, as on web.
 * [Native] Logical inset, margin and border radius styles can now be used in `transitionProperty`.
@@ -49,16 +73,18 @@
   * There is no transition without a `transitionDuration` or `transitionDelay`. The duration used to be 16ms.
   * Properties can have different durations, delays, and timing functions. Delays can be negative.
   * Percentages in `transform` are animated, `opacity`, `transform`, and `backgroundColor` can be added or removed, and values that can't be interpolated, such as `auto`, no longer result in invalid styles.
+  * Text that inherits a style with a transition, such as `color`, is animated.
 * [Native] `inherit` and `unset` are ignored if there is no value to inherit, instead of being passed to React Native.
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
 * [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.
 * [TypeScript] Themes can be passed to `style`.
 * [TypeScript] Optional props accept `undefined` when using `exactOptionalPropertyTypes`.
-* [TypeScript] The props and refs of `animated` elements are no longer `any`.
+* [TypeScript] `html.select` accepts `disabled`.
+* [TypeScript] Add `@types/react` as an optional peer dependency, so that package managers with strict dependencies, such as pnpm, can resolve the types of React.
 * The type parameters of the `Styles` and `StyleTheme` types are optional.
+* Update to Flow 0.351.0.
 * [Native] The types of `compat.native` include `ref`.
-* [Native] `animated.div` renders its children, and `animatedStyle` is optional for `animated.img` and `animated.span`, as on web.
 * [Native] Reduce the memory used by elements, and the time it takes to mount and update them.
 * [Native] `onClick` is called on links that have an `href`.
 * [Native] Flex styles, such as `flex: 1`, no longer log an error on an outermost `html.*` element, because its parent is a React Native element.
