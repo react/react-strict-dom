@@ -24,6 +24,7 @@ export {
   processColor
 } from 'react-native';
 export { LayoutConformance } from './LayoutConformance';
+export { NativeText } from './NativeText';
 export { TextAncestorContext } from './TextAncestorContext';
 export { ViewNativeComponent } from './ViewNativeComponent';
 export { useWindowDimensions } from 'react-native';

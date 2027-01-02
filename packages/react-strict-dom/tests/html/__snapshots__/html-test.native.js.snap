@@ -9,7 +9,10 @@ exports[`<html.*> (native polyfills) auto-wraps raw strings: auto-wrap raw strin
     }
   }
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "color": "black",
@@ -18,7 +21,7 @@ exports[`<html.*> (native polyfills) auto-wraps raw strings: auto-wrap raw strin
     }
   >
     text
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -55,7 +58,10 @@ exports[`<html.*> (native polyfills) polyfills: inheritence inherited styles 1`]
       }
     }
   >
-    <Text
+    <NativeText
+      accessible={false}
+      allowFontScaling={true}
+      ellipsizeMode="tail"
       style={
         {
           "boxSizing": "content-box",
@@ -79,7 +85,7 @@ exports[`<html.*> (native polyfills) polyfills: inheritence inherited styles 1`]
       }
     >
       Inherits text styles
-    </Text>
+    </NativeText>
     <TextInput
       onSelectionChange={[Function]}
       placeholder="Does not inherit text styles"
@@ -113,7 +119,10 @@ exports[`<html.*> (native polyfills) polyfills: inheritence inherited styles for
       }
     }
   >
-    <Text
+    <NativeText
+      accessible={false}
+      allowFontScaling={true}
+      ellipsizeMode="tail"
       style={
         {
           "color": "green",
@@ -124,7 +133,7 @@ exports[`<html.*> (native polyfills) polyfills: inheritence inherited styles for
       }
     >
       text
-    </Text>
+    </NativeText>
   </ViewNativeComponent>
 </ViewNativeComponent>
 `;
@@ -994,7 +1003,10 @@ exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "auto" 
 `;
 
 exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "auto" text 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1019,7 +1031,10 @@ exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "ltr" b
 `;
 
 exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "ltr" text 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1045,7 +1060,10 @@ exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "rtl" b
 `;
 
 exports[`<html.*> (native polyfills) polyfills: props global "dir" prop: "rtl" text 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",

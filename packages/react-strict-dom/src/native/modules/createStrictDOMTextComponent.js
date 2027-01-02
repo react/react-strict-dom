@@ -25,6 +25,7 @@ import {
   useElementContext
 } from './ContextElement';
 import { StyleAnimation } from './styleAnimation';
+import { applyNativeTextProps, canUseNativeText } from './nativeText';
 import { createClickHandler } from './createClickHandler';
 import { openLink } from './openLink';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
@@ -109,7 +110,9 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
   component Component(ref?: React.RefSetter<T>, ...props: P) {
     let NativeComponent:
       | typeof ReactNative.Text
+      | typeof ReactNative.NativeText
       | typeof ReactNative.Animated.Text = ReactNative.Text;
+    const hasTextAncestor = React.useContext(ReactNative.TextAncestorContext);
     const context = useElementContext();
     const elementRef = useStrictDOMElement<T>(ref, {
       tagName,
@@ -137,6 +140,14 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
     // Use Animated components if necessary
     if (nativeProps.animated === true) {
       NativeComponent = ReactNative.Animated.Text;
+    } else if (
+      // Text within other text has a different native component
+      !hasTextAncestor &&
+      typeof props.children !== 'function' &&
+      canUseNativeText(nativeProps)
+    ) {
+      NativeComponent = ReactNative.NativeText;
+      applyNativeTextProps(nativeProps);
     }
 
     /**

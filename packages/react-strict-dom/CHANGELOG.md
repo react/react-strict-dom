@@ -7,6 +7,7 @@
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
 * [Native] The `style` in the `nativeProps` of `compat.native` can be shared by several elements, so it must not be changed. Create a new object instead, e.g., `{ ...nativeProps.style, opacity: 0 }`. It is frozen in development to find code that changes it.
+* [Native] Most text is rendered with the native component that React Native's `Text` uses, instead of `Text`. Snapshot tests of native elements need to be updated, and tests that mock `react-native` need to include `unstable_NativeText`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
 * [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
 * [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
