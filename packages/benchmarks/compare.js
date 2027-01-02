@@ -107,8 +107,24 @@ function generateMarkdownTable(mergedData) {
   return rows.join('\n');
 }
 
+function formatValue(value) {
+  return value.toLocaleString(
+    undefined,
+    Number.isInteger(value) ? {} : { maximumSignificantDigits: 3 }
+  );
+}
+
 /**
- * The result is the highest value of any run, as other work on the machine only
+ * Smaller results are better for every metric.
+ */
+function formatChange(value, change, amount) {
+  return change < 0
+    ? `${value} (\u2212${amount}) 🟢`
+    : `${value} (+${amount}) 🔴`;
+}
+
+/**
+ * The result is the lowest value of any run, as other work on the machine only
  * makes a test slower. A change is only shown if every run of the patch is better,
  * or every run is worse, than every run of the base. Otherwise it could be noise.
  */
@@ -116,20 +132,19 @@ function formatResult(patchRuns, baseRuns, minChange) {
   if (patchRuns == null) {
     return '';
   }
-  const patchResult = Math.max(...patchRuns);
-  const value = patchResult.toLocaleString();
+  const patchResult = Math.min(...patchRuns);
+  const value = formatValue(patchResult);
   if (baseRuns == null) {
     return value;
   }
-  const change = patchResult / Math.max(...baseRuns) - 1;
+  const change = patchResult / Math.min(...baseRuns) - 1;
   const isSeparate =
     Math.max(...patchRuns) < Math.min(...baseRuns) ||
     Math.max(...baseRuns) < Math.min(...patchRuns);
   if (!isSeparate || Math.abs(change) < minChange) {
     return value;
   }
-  const sign = change > 0 ? '+' : '\u2212';
-  return `${value} (${sign}${Math.round(Math.abs(change) * 100)}%)`;
+  return formatChange(value, change, `${Math.round(Math.abs(change) * 100)}%`);
 }
 
 function formatCount(patchRuns, baseRuns) {
@@ -138,13 +153,12 @@ function formatCount(patchRuns, baseRuns) {
   }
   const [patchResult] = patchRuns;
   const [baseResult] = baseRuns ?? [];
-  const value = patchResult.toLocaleString();
+  const value = formatValue(patchResult);
   const change = baseResult != null ? patchResult - baseResult : 0;
   if (change === 0) {
     return value;
   }
-  const sign = change > 0 ? '+' : '\u2212';
-  return `${value} (${sign}${Math.abs(change).toLocaleString()})`;
+  return formatChange(value, change, formatValue(Math.abs(change)));
 }
 
 /**

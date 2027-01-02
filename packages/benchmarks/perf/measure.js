@@ -28,7 +28,7 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
         const instances = evaluate(dependencies);
         return { run: () => evaluate(modules, instances) };
       },
-      metric: 'loads per second',
+      metric: 'load (ms)',
       type: 'load'
     })),
     ...renderTests
@@ -37,7 +37,7 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
         name,
         platform,
         setup: () => ({ run: () => mount(create(0)).unmount() }),
-        metric: 'mount',
+        metric: 'mount (ms)',
         type: 'render'
       })),
     ...renderTests.map(({ create, name }) => ({
@@ -54,14 +54,14 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
           teardown: () => root.unmount()
         };
       },
-      metric: 'update',
+      metric: 'update (ms)',
       type: 'render'
     }))
   ];
 }
 
 /**
- * Returns the number of operations per second.
+ * Returns the average time (in milliseconds) of an operation.
  */
 function sample({ setup }) {
   const { run, teardown } = setup();
@@ -74,7 +74,7 @@ function sample({ setup }) {
     duration = performance.now() - startTime;
   }
   teardown?.();
-  return (count / duration) * 1000;
+  return duration / count;
 }
 
 /**
@@ -83,18 +83,16 @@ function sample({ setup }) {
  * the machine is slow doesn't affect every sample of the same test.
  */
 const tests = createTests(createRenderer(...process.argv.slice(2)));
-const fastest = new Map(tests.map((test) => [test, 0]));
+const fastest = new Map(tests.map((test) => [test, Infinity]));
 for (let i = 0; i < ROUNDS; i += 1) {
   tests.forEach((test) => {
-    fastest.set(test, Math.max(fastest.get(test), sample(test)));
+    fastest.set(test, Math.min(fastest.get(test), sample(test)));
   });
 }
 
 process.send(
   tests.map((test) => {
     const { metric, name, platform, type } = test;
-    const ops = fastest.get(test);
-    const value = Number(ops.toFixed(ops < 100 ? 2 : 0));
-    return { metric, name, platform, type, value };
+    return { metric, name, platform, type, value: fastest.get(test) };
   })
 );

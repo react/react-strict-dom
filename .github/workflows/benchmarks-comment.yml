@@ -27,7 +27,7 @@ jobs:
           - artifact: benchmarks-perf
             marker: '<!-- workflow-benchmarks-perf-data -->'
             heading: 'workflow: benchmarks/perf'
-            description: 'The number of times per second that each test can run. Larger is better.'
+            description: 'The time (in milliseconds) to mount and update a screen, or a list of 100 of each element, and to load modules. Smaller is better.'
           - artifact: benchmarks-memory
             marker: '<!-- workflow-benchmarks-memory-data -->'
             heading: 'workflow: benchmarks/memory'
