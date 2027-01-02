@@ -14,6 +14,7 @@ import type { Style } from '../../types/styles';
 import type { DisplayInside, ElementContext } from './ContextElement';
 import type { ElementStyleOptions, StyleResult } from './useStyleProps';
 import type { StyleAnimationProps } from './styleAnimation';
+import type { ElementState } from './useElementState';
 
 import { getClickHandler } from './createClickHandler';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
@@ -74,6 +75,30 @@ function combineEventHandlers<A, B>(
   };
 }
 
+// The most common props. Most elements don't have others, and it takes time to
+// read all of them.
+function applyCommonProps(
+  nativeProps: ReactNativeProps,
+  { children, onClick }: StrictProps
+): void {
+  if (typeof children !== 'function') {
+    nativeProps.children = children;
+  }
+  // TODO: remove once PointerEvent onClick is available
+  if (onClick != null) {
+    nativeProps.onPress = getClickHandler(onClick);
+  }
+}
+
+function hasOtherProps(props: StrictProps): boolean {
+  for (const key in props) {
+    if (key !== 'children' && key !== 'onClick' && key !== 'style') {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps` (built
 // fresh each render by `useStyleProps`) without a defensive copy.
 function applyHtmlProps(
@@ -100,11 +125,9 @@ function applyHtmlProps(
     'aria-valuemin': ariaValueMin,
     'aria-valuenow': ariaValueNow,
     'aria-valuetext': ariaValueText,
-    children,
     'data-testid': dataTestID,
     id,
     onBlur,
-    onClick,
     onFocus,
     onGotPointerCapture,
     onLostPointerCapture,
@@ -134,10 +157,6 @@ function applyHtmlProps(
   /**
    * Resolve common props
    */
-
-  if (typeof children !== 'function') {
-    nativeProps.children = children;
-  }
 
   if (ariaDescription != null) {
     nativeProps.accessibilityHint = ariaDescription;
@@ -226,10 +245,6 @@ function applyHtmlProps(
 
   if (onBlur != null) {
     nativeProps.onBlur = combineEventHandlers(nativeProps.onBlur, onBlur);
-  }
-  // TODO: remove once PointerEvent onClick is available
-  if (onClick != null) {
-    nativeProps.onPress = getClickHandler(onClick);
   }
   if (onFocus != null) {
     nativeProps.onFocus = combineEventHandlers(nativeProps.onFocus, onFocus);
@@ -343,7 +358,8 @@ type ReturnType = {
   customProperties: CustomProperties,
   displayInside: DisplayInside,
   nativeProps: ReactNativeProps,
-  inheritableStyle: ?Style
+  inheritableStyle: ?Style,
+  state: ElementState
 };
 
 const styleCache: StyleCache<StyleResult> = new StyleCache();
@@ -373,20 +389,24 @@ export function useNativeProps(
       : extendCustomProperties(customProperties, theme);
   }
 
-  const { animation, displayInside, nativeProps, inheritableStyle } =
+  const { animation, displayInside, nativeProps, inheritableStyle, state } =
     useStyleProps(entry, context, elementOptions, {
       customProperties,
       isHidden: Boolean(hidden) && hidden !== 'until-found',
       writingDirection: dir
     });
 
-  applyHtmlProps(nativeProps, props);
+  applyCommonProps(nativeProps, props);
+  if (hasOtherProps(props)) {
+    applyHtmlProps(nativeProps, props);
+  }
 
   return {
     animation,
     customProperties,
     displayInside,
     nativeProps,
-    inheritableStyle
+    inheritableStyle,
+    state
   };
 }

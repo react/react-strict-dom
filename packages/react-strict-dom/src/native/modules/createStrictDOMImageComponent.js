@@ -136,10 +136,6 @@ export function createStrictDOMImageComponent<
       | typeof ReactNative.Image
       | typeof ReactNative.Animated.Image = ReactNative.Image;
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
 
     const { height, width } = props;
 
@@ -154,12 +150,17 @@ export function createStrictDOMImageComponent<
           }
         : _defaultProps;
 
-    const { animation, nativeProps } = useNativeProps(
+    const { animation, nativeProps, state } = useNativeProps(
       defaultProps,
       props,
       context,
       styleOptions
     );
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     applyImageProps(nativeProps, props, elementRef);
 

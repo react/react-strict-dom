@@ -9,6 +9,7 @@
 
 import type { CallbackRef } from '../../types/react';
 import type { HostInstance } from '../../types/renderer.native';
+import type { ElementState } from './useElementState';
 
 import * as React from 'react';
 
@@ -266,32 +267,51 @@ function attachRef<T>(
   };
 }
 
-/**
- * Returns nothing if there is no 'ref', as attaching a ref to a host element
- * has a cost. The callback is responsible for its own cleanup, because not all
- * callers (e.g., text inputs) support callback refs that return a function.
- */
-export function useStrictDOMElement<T>(
-  ref: React.RefSetter<T>,
-  { tagName, viewportScale }: Options
-): ?CallbackRef<HostInstance> {
-  return React.useMemo(() => {
-    if (ref == null) {
-      return null;
+function createRefCallback<T>(
+  ref: NonNullable<React.RefSetter<T>>,
+  tagName: string,
+  viewportScale: number
+): CallbackRef<HostInstance> {
+  let cleanup: ?() => void = null;
+  return (node: HostInstance | null) => {
+    if (cleanup != null) {
+      cleanup();
+      cleanup = null;
     }
-    let cleanup: ?() => void = null;
-    return (node: HostInstance | null) => {
-      if (cleanup != null) {
-        cleanup();
-        cleanup = null;
-      }
-      if (node == null) {
-        return;
-      }
+    if (node != null) {
       cleanup = attachRef(
         ref,
         getOrCreateStrictRef(node, tagName, viewportScale)
       );
-    };
-  }, [ref, tagName, viewportScale]);
+    }
+  };
+}
+
+/**
+ * Returns nothing if there is no 'ref', as attaching a ref to a host element
+ * has a cost. The callback is responsible for its own cleanup, because not all
+ * callers (e.g., text inputs) support callback refs that return a function.
+ *
+ * The callback is kept in the state of the element, rather than using another hook
+ * that elements without a 'ref' would also need.
+ */
+export function useStrictDOMElement<T>(
+  state: ElementState,
+  ref: React.RefSetter<T>,
+  { tagName, viewportScale }: Options
+): ?CallbackRef<HostInstance> {
+  if (ref == null) {
+    return null;
+  }
+  const { elementRef } = state;
+  if (
+    elementRef != null &&
+    elementRef.ref === ref &&
+    elementRef.viewportScale === viewportScale
+  ) {
+    return elementRef.callback;
+  }
+  const callback = createRefCallback(ref, tagName, viewportScale);
+  state.elementRef = { callback, ref, viewportScale };
+  return callback;
 }
