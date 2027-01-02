@@ -53,6 +53,8 @@ const inheritedProperties: ReadonlyArray<string> = [
   'writingDirection'
 ];
 
+const inheritedPropertySet: ReadonlySet<string> = new Set(inheritedProperties);
+
 const interpolatedTextProperties = new Set<string>([
   'color',
   'fontSize',
@@ -307,55 +309,14 @@ export function applyInheritedStyles(
   } = options;
 
   // These values are already computed
-  const {
-    color: inheritedColor,
-    cursor: inheritedCursor,
-    fontFamily: inheritedFontFamily,
-    fontSize: inheritedFontSize,
-    fontStyle: inheritedFontStyle,
-    fontVariant: inheritedFontVariant,
-    fontWeight: inheritedFontWeight,
-    letterSpacing: inheritedLetterSpacing,
-    lineHeight: inheritedLineHeight,
-    textAlign: inheritedTextAlign,
-    textDecorationColor: inheritedTextDecorationColor,
-    textDecorationLine: inheritedTextDecorationLine,
-    textDecorationStyle: inheritedTextDecorationStyle,
-    textIndent: inheritedTextIndent,
-    textTransform: inheritedTextTransform,
-    transitionProperty: inheritedTransitionProperty,
-    whiteSpace: inheritedWhiteSpace,
-    writingDirection: inheritedWritingDirection
-  } = inheritedStyles;
-
-  // Create inherited values lookup for performance
-  const inheritedValues: Readonly<{ [key: string]: ?ReactNativeStyleValue }> = {
-    color: inheritedColor,
-    cursor: inheritedCursor,
-    fontFamily: inheritedFontFamily,
-    fontSize: inheritedFontSize,
-    fontStyle: inheritedFontStyle,
-    fontVariant: inheritedFontVariant,
-    fontWeight: inheritedFontWeight,
-    letterSpacing: inheritedLetterSpacing,
-    lineHeight: inheritedLineHeight,
-    textAlign: inheritedTextAlign,
-    textDecorationColor: inheritedTextDecorationColor,
-    textDecorationLine: inheritedTextDecorationLine,
-    textDecorationStyle: inheritedTextDecorationStyle,
-    textIndent: inheritedTextIndent,
-    textTransform: inheritedTextTransform,
-    whiteSpace: inheritedWhiteSpace,
-    writingDirection: inheritedWritingDirection
-  };
+  const { transitionProperty: inheritedTransitionProperty } = inheritedStyles;
 
   const inheritableStyle: ReactNativeStyle = {};
-  const viewStyle: ReactNativeStyle = {};
   let hasInheritableStyle = false;
 
   for (const key of inheritedProperties) {
     const value = styleProps.style[key];
-    const inheritedValue = inheritedValues[key];
+    const inheritedValue = inheritedStyles[key];
 
     let val = value;
     if (
@@ -380,8 +341,9 @@ export function applyInheritedStyles(
 
   // Copy non-inherited properties to viewStyle
   if (hasInheritableStyle) {
+    const viewStyle: ReactNativeStyle = {};
     for (const key in styleProps.style) {
-      if (!Object.hasOwn(inheritedValues, key)) {
+      if (!inheritedPropertySet.has(key)) {
         viewStyle[key] = styleProps.style[key];
       }
     }
