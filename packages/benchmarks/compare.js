@@ -8,218 +8,303 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
 
-function readJsonFile(filePath) {
-  try {
-    const fileContents = fs.readFileSync(filePath, 'utf8');
-    const data = JSON.parse(fileContents);
-    return data;
-  } catch (error) {
-    console.error(`Error reading file ${filePath}:`, error);
-    return null;
-  }
-}
+const benchmarks = ['perf', 'memory', 'size'];
 
-function mergeData(base, patch) {
-  const merged = {};
-  function addToMerged(data, fileIndex) {
-    Object.keys(data).forEach((key) => {
-      if (merged[key] == null) {
-        merged[key] = {};
-      }
-      Object.keys(data[key]).forEach((subKey) => {
-        if (merged[key][subKey] == null) {
-          merged[key][subKey] = {};
-        }
-        merged[key][subKey][fileIndex] = data[key][subKey];
-      });
-    });
-  }
-  if (base != null) {
-    addToMerged(base, 1);
-  }
-  if (patch != null) {
-    addToMerged(patch, 2);
-  }
-  return merged;
-}
+const sections = [
+  {
+    title: 'Native',
+    platform: 'native',
+    tables: { Test: 'render', Startup: 'load' }
+  },
+  {
+    title: 'Web',
+    platform: 'web',
+    tables: { Test: 'render', Startup: 'load' }
+  },
+  { title: 'Size', platform: null, tables: { File: 'size' } }
+];
 
-function generateComparisonData(results) {
-  const baseResult = parseFloat(results[1]);
-  const patchResult = parseFloat(results[2]);
-  const isValidBase = !isNaN(baseResult);
-  const isValidPatch = !isNaN(patchResult);
-  let icon = '',
-    ratioFixed = '';
+const platformTitles = { native: 'Native', web: 'Web' };
 
-  if (isValidBase && isValidPatch) {
-    const ratio = patchResult === baseResult ? 1 : patchResult / baseResult;
-    ratioFixed = ratio.toFixed(2);
-    if (ratio < 0.95 || ratio > 1.05) {
-      icon = '**!!**';
-    } else if (ratio < 1) {
-      icon = '-';
-    } else if (ratio > 1) {
-      icon = '+';
-    }
-  }
+// The most changes to show outside of the full results, in each direction
+const MAX_CHANGES = 10;
 
+/**
+ * The size of each file has the same form as the results in 'render/results.js'.
+ */
+function createSizeResults(sizes) {
   return {
-    baseResult: isValidBase ? baseResult.toLocaleString() : '',
-    patchResult: isValidPatch ? patchResult.toLocaleString() : '',
-    ratio: ratioFixed,
-    icon
+    name: 'size',
+    minChange: 0,
+    results: Object.entries(sizes).flatMap(([name, { compressed, minified }]) =>
+      Object.entries({ Minified: minified, Compressed: compressed }).map(
+        ([metric, value]) => ({
+          metric,
+          name,
+          platform: null,
+          type: 'size',
+          unit: 'B',
+          values: [value]
+        })
+      )
+    )
   };
 }
 
-function generateMarkdownTable(mergedData) {
-  const suiteNames = Object.keys(mergedData);
-  const changedSuiteNames = suiteNames.filter((suiteName) =>
-    Object.values(mergedData[suiteName]).some(
-      (results) => results[1] !== results[2]
-    )
-  );
-  if (changedSuiteNames.length === 0) {
-    return 'All sizes are the same as on the base branch.';
-  }
-
-  const rows = [];
-  rows.push('| **Results** | **Base** | **Patch** | **Ratio** |  |');
-  rows.push('| :--- | ---: | ---: | ---: | ---: |');
-  changedSuiteNames.forEach((suiteName) => {
-    rows.push('|  |  |  |  |');
-    rows.push(`| **${suiteName}** |  |  |  |  |`);
-    Object.keys(mergedData[suiteName]).forEach((test) => {
-      const results = mergedData[suiteName][test];
-      const { baseResult, patchResult, ratio, icon } =
-        generateComparisonData(results);
-      rows.push(
-        `| &middot; ${test} | ${baseResult} | ${patchResult} | ${ratio} | ${icon} |`
-      );
-    });
+/**
+ * Reads the results of one benchmark from a file, or of every benchmark from a
+ * directory with a file for each of them, e.g., 'perf.json'.
+ */
+function readBenchmarks(filePath) {
+  const files = fs.statSync(filePath).isDirectory()
+    ? benchmarks
+        .map((name) => path.join(filePath, `${name}.json`))
+        .filter((file) => fs.existsSync(file))
+    : [filePath];
+  return files.map((file) => {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return data.results != null ? data : createSizeResults(data);
   });
-  if (changedSuiteNames.length < suiteNames.length) {
-    rows.push(
-      '',
-      'Files with the same size as on the base branch are not shown.'
-    );
-  }
-  return rows.join('\n');
 }
 
-function formatValue(value) {
+/**
+ * The value of a result is the lowest of any run, as other work on the machine only
+ * makes a test slower. A change is only reported if every run of the patch is
+ * better, or every run is worse, than every run of the base. Otherwise it could be
+ * noise.
+ */
+function compareRuns(baseRuns, patchRuns, minChange) {
+  const value = Math.min(...patchRuns);
+  if (baseRuns == null) {
+    return { baseValue: null, change: 0, value };
+  }
+  const baseValue = Math.min(...baseRuns);
+  const change = value === baseValue ? 0 : value / baseValue - 1;
+  const isSeparate =
+    Math.max(...patchRuns) < baseValue || Math.max(...baseRuns) < value;
+  const isChange = isSeparate && Math.abs(change) >= minChange;
+  return { baseValue, change: isChange ? change : 0, value };
+}
+
+function compareBenchmark(base, patch) {
+  return patch.results.map((result) => {
+    const { metric, name, platform, type, unit, values } = result;
+    const baseResult = base?.results.find(
+      (other) =>
+        other.metric === metric &&
+        other.name === name &&
+        other.platform === platform &&
+        other.type === type
+    );
+    // Results without a unit are exact counts
+    const minChange = unit != null ? patch.minChange : 0;
+    return { ...result, ...compareRuns(baseResult?.values, values, minChange) };
+  });
+}
+
+function formatValue(value, unit) {
   return value.toLocaleString(
-    undefined,
-    Number.isInteger(value) ? {} : { maximumSignificantDigits: 3 }
+    'en-US',
+    unit === 'ms'
+      ? { maximumSignificantDigits: 3, minimumSignificantDigits: 3 }
+      : {}
   );
 }
 
 /**
  * Smaller results are better for every metric.
  */
-function formatChange(value, change, amount) {
-  return change < 0
-    ? `${value} (\u2212${amount}) 🟢`
-    : `${value} (+${amount}) 🔴`;
+function formatChange({ baseValue, change, unit, value }) {
+  const percentage = Math.abs(change) * 100;
+  const amount =
+    unit == null
+      ? formatValue(Math.abs(value - baseValue))
+      : `${percentage >= 1 ? Math.round(percentage) : percentage.toPrecision(1)}%`;
+  return change < 0 ? `\u2212${amount} 🟢` : `+${amount} 🔴`;
+}
+
+function generateTable(headings, rows) {
+  const alignments = headings.map((_, i) => (i === 0 ? ':---' : '---:'));
+  return [headings, alignments, ...rows]
+    .map((cells) => `| ${cells.join(' | ')} |`)
+    .join('\n');
 }
 
 /**
- * The result is the lowest value of any run, as other work on the machine only
- * makes a test slower. A change is only shown if every run of the patch is better,
- * or every run is worse, than every run of the base. Otherwise it could be noise.
+ * The size of a file when minified is only included if it has the same size when
+ * compressed, because most changes affect both.
  */
-function formatResult(patchRuns, baseRuns, minChange) {
-  if (patchRuns == null) {
-    return '';
-  }
-  const patchResult = Math.min(...patchRuns);
-  const value = formatValue(patchResult);
-  if (baseRuns == null) {
-    return value;
-  }
-  const change = patchResult / Math.min(...baseRuns) - 1;
-  const isSeparate =
-    Math.max(...patchRuns) < Math.min(...baseRuns) ||
-    Math.max(...baseRuns) < Math.min(...patchRuns);
-  if (!isSeparate || Math.abs(change) < minChange) {
-    return value;
-  }
-  return formatChange(value, change, `${Math.round(Math.abs(change) * 100)}%`);
-}
-
-function formatCount(patchRuns, baseRuns) {
-  if (patchRuns == null) {
-    return '';
-  }
-  const [patchResult] = patchRuns;
-  const [baseResult] = baseRuns ?? [];
-  const value = formatValue(patchResult);
-  const change = baseResult != null ? patchResult - baseResult : 0;
-  if (change === 0) {
-    return value;
-  }
-  return formatChange(value, change, formatValue(Math.abs(change)));
+function getChanges(results) {
+  const changes = results.filter(({ change }) => change !== 0);
+  return changes.filter(
+    ({ metric, name, type }) =>
+      type !== 'size' ||
+      metric === 'Compressed' ||
+      !changes.some(
+        (other) => other.name === name && other.metric === 'Compressed'
+      )
+  );
 }
 
 /**
- * A table with a row for each test, and a column for each platform and metric.
- * Only the patch results are shown, with the change from the base.
+ * The screen is listed first, because it's the closest test to a real app.
  */
-function generateResultsTable(title, base, patch, minChange) {
-  const { columns, countColumns, tests } = patch;
-  if (columns.length === 0) {
-    return null;
+function isScreen({ name }) {
+  return name === 'screen';
+}
+
+function generateChanges(changes) {
+  if (changes.length === 0) {
+    return 'No results changed.';
   }
-  const rows = [];
-  rows.push(`| ${title} | ${columns.join(' | ')} |`);
-  rows.push(`| :--- |${' ---: |'.repeat(columns.length)}`);
-  Object.keys(tests).forEach((name) => {
-    const cells = columns.map((column) => {
-      const patchRuns = tests[name][column];
-      const baseRuns = base?.tests[name]?.[column];
-      return countColumns.includes(column)
-        ? formatCount(patchRuns, baseRuns)
-        : formatResult(patchRuns, baseRuns, minChange);
+  const worse = changes.filter(({ change }) => change > 0);
+  const better = changes.filter(({ change }) => change < 0);
+  const summary = [
+    better.length > 0 ? `${better.length} better 🟢` : null,
+    worse.length > 0 ? `${worse.length} worse 🔴` : null
+  ].filter((count) => count != null);
+
+  const rows = [worse, better]
+    .flatMap((group) =>
+      group
+        .toSorted(
+          (a, b) =>
+            isScreen(b) - isScreen(a) || Math.abs(b.change) - Math.abs(a.change)
+        )
+        .slice(0, MAX_CHANGES)
+    )
+    .map((result) => {
+      const { baseValue, metric, name, platform, unit, value } = result;
+      const [base, patch] = [baseValue, value].map((number) =>
+        [formatValue(number, unit), unit].filter(Boolean).join(' ')
+      );
+      const label =
+        platform != null ? `${platformTitles[platform]}: ${name}` : name;
+      return [label, metric, base, patch, formatChange(result)];
     });
-    const label = name.startsWith('Baseline') ? `**${name}**` : name;
-    rows.push(`| ${label} | ${cells.join(' | ')} |`);
-  });
-  return rows.join('\n');
-}
-
-/**
- * The results of the tests in 'render'. Code that runs once, when a module
- * loads, is in a separate table from the code that runs on every render.
- */
-function generateRenderReport(base, patch) {
-  const { load, minChange, render, unchangedPlatforms = [] } = patch;
-  const hasCounts = render.countColumns.length > 0;
-  const note =
-    base?.render != null
-      ? `Changes from the base branch are shown if they are at least ${minChange * 100}%${hasCounts ? ', or for any change in the number of nodes' : ''}.`
-      : 'There are no results from the base branch to compare with.';
 
   return [
-    generateResultsTable('Test', base?.render, render, minChange),
-    generateResultsTable('Startup', base?.load, load, minChange),
-    render.columns.length > 0 ? note : null,
-    unchangedPlatforms.length > 0
-      ? `Platforms that were not measured, because their bundle is the same as on the base branch: ${unchangedPlatforms.join(', ')}.`
+    `**${summary.join(', ')}**`,
+    generateTable(['Changed', 'Result', 'Base', 'PR', 'Change'], rows),
+    changes.length > rows.length
+      ? `The other ${changes.length - rows.length} changes are in the full results.`
       : null
   ]
-    .filter((section) => section != null)
+    .filter((part) => part != null)
     .join('\n\n');
 }
 
 /**
- * Compare up to 2 different benchmark runs
+ * A table with a row for each test, and a column for each metric. Only the patch
+ * results are shown, with the change from the base.
  */
-const args = process.argv.slice(2);
-const baseResults = args[0] ? readJsonFile(args[0]) : null;
-const patchResults = args[1] ? readJsonFile(args[1]) : null;
-const report =
-  patchResults?.render != null
-    ? generateRenderReport(baseResults, patchResults)
-    : generateMarkdownTable(mergeData(baseResults, patchResults));
+function generateResultsTable(title, results) {
+  const names = [...new Set(results.map(({ name }) => name))];
+  const columns = new Map(
+    results.map((result) => [result.metric, result.unit])
+  );
+  const headings = [...columns].map(([metric, unit]) =>
+    unit != null ? `${metric} (${unit})` : metric
+  );
+  const rows = names.map((name) => [
+    name.startsWith('Baseline') ? `**${name}**` : name,
+    ...[...columns.keys()].map((metric) => {
+      const result = results.find(
+        (other) => other.name === name && other.metric === metric
+      );
+      if (result == null) {
+        return '';
+      }
+      const value = formatValue(result.value, result.unit);
+      return result.change !== 0 ? `${value} (${formatChange(result)})` : value;
+    })
+  ]);
+  return generateTable([title, ...headings], rows);
+}
 
-console.log(report);
+/**
+ * Explains what the numbers in the full results mean.
+ */
+function generateDescription(patch) {
+  const measured = patch.filter(({ results }) => results.length > 0);
+  const limits = measured
+    .filter(({ minChange }) => minChange > 0)
+    .map(({ minChange, name }) => `${minChange * 100}% for ${name}`);
+  return [
+    'Smaller is better for every result.',
+    limits.length > 0
+      ? 'The time is for a whole screen, or a list of 100 of each element. The memory and nodes are for a whole screen, or one of each element.'
+      : null,
+    measured.some(({ name }) => name === 'size')
+      ? 'The size is for the code when minified (terser), and then compressed (brotli).'
+      : null,
+    limits.length > 0
+      ? `Smaller changes than these are not shown, because they could be noise: ${limits.join(', ')}.`
+      : null
+  ]
+    .filter((part) => part != null)
+    .join(' ');
+}
+
+function generateReport(base, patch) {
+  const results = patch.flatMap((benchmark) =>
+    compareBenchmark(
+      base.find(({ name }) => name === benchmark.name),
+      benchmark
+    )
+  );
+
+  const notes = [];
+  const unchangedPlatforms = new Set(
+    patch.flatMap((benchmark) => benchmark.unchangedPlatforms ?? [])
+  );
+  if (unchangedPlatforms.size > 0) {
+    const titles = [...unchangedPlatforms].map((name) => platformTitles[name]);
+    notes.push(
+      `Not measured, because the bundle is the same as on the base branch: ${titles.join(', ')}.`
+    );
+  }
+  const missing = patch
+    .map(({ name }) => name)
+    .filter((name) => !base.some((other) => other.name === name));
+  if (missing.length > 0) {
+    notes.push(
+      `There are no results from the base branch to compare with for ${missing.join(', ')}.`
+    );
+  }
+
+  const tables = sections.flatMap(({ platform, tables: types, title }) => {
+    const sectionTables = Object.entries(types)
+      .map(([heading, type]) => [
+        heading,
+        results.filter(
+          (result) => result.platform === platform && result.type === type
+        )
+      ])
+      .filter(([, tableResults]) => tableResults.length > 0)
+      .map(([heading, tableResults]) =>
+        generateResultsTable(heading, tableResults)
+      );
+    return sectionTables.length > 0 ? [`#### ${title}`, ...sectionTables] : [];
+  });
+
+  return [
+    generateChanges(getChanges(results)),
+    ...notes,
+    '<details>\n<summary>Full results</summary>',
+    generateDescription(patch),
+    ...tables,
+    '</details>'
+  ].join('\n\n');
+}
+
+/**
+ * Compare the results of the base branch and the patch. Each is a file, or a
+ * directory of files.
+ */
+const [basePath, patchPath] = process.argv.slice(2);
+console.log(
+  generateReport(readBenchmarks(basePath), readBenchmarks(patchPath))
+);

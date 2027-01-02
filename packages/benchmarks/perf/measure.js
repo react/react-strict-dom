@@ -28,7 +28,7 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
         const instances = evaluate(dependencies);
         return { run: () => evaluate(modules, instances) };
       },
-      metric: 'load (ms)',
+      metric: 'Load time',
       type: 'load'
     })),
     ...renderTests
@@ -37,7 +37,7 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
         name,
         platform,
         setup: () => ({ run: () => mount(create(0)).unmount() }),
-        metric: 'mount (ms)',
+        metric: 'Mount time',
         type: 'render'
       })),
     ...renderTests.map(({ create, name }) => ({
@@ -54,7 +54,7 @@ function createTests({ evaluate, loadTests, mount, platform, renderTests }) {
           teardown: () => root.unmount()
         };
       },
-      metric: 'update (ms)',
+      metric: 'Update time',
       type: 'render'
     }))
   ];
@@ -93,6 +93,7 @@ for (let i = 0; i < ROUNDS; i += 1) {
 process.send(
   tests.map((test) => {
     const { metric, name, platform, type } = test;
-    return { metric, name, platform, type, value: fastest.get(test) };
+    const value = fastest.get(test);
+    return { metric, name, platform, type, unit: 'ms', value };
   })
 );

@@ -115,10 +115,13 @@ async function runBenchmark({
       ? platforms.filter((platform) => isSameBundle(platform, baseBuild))
       : [];
 
-  const patch = { build: patchBuild, ...createResults({ minChange }) };
+  const patch = { build: patchBuild, ...createResults({ minChange, name }) };
   let base =
     baseBuild != null
-      ? { build: path.resolve(baseBuild), ...createResults({ minChange }) }
+      ? {
+          build: path.resolve(baseBuild),
+          ...createResults({ minChange, name })
+        }
       : null;
   const versions = base != null ? [base, patch] : [patch];
 
@@ -166,17 +169,17 @@ async function runBenchmark({
   }
   await Promise.all(Array.from({ length: concurrency }, runTasks));
 
-  // The order of the tasks is the order of the columns
+  // The order of the tasks is the order of the results
   tasks.forEach(({ version }, index) => {
     measurements[index]?.forEach(version.addResult);
   });
 
   const timestamp = new Date().toISOString().replace(/[-:]|\..*/g, '');
-  const results = { ...patch.results, unchangedPlatforms };
+  const results = { ...patch.getResults(), unchangedPlatforms };
   console.log(JSON.stringify(results, null, 2));
   writeResults(argv.outfile ?? `logs/${name}-${timestamp}.json`, results);
   if (base != null) {
-    writeResults(argv.baseOutfile, base.results);
+    writeResults(argv.baseOutfile, base.getResults());
   }
 }
 
