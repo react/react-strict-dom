@@ -55,6 +55,7 @@
 * [Native] Memoized components within a theme no longer render each time that the element with the theme does.
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
+* [Native] When the screen size, color scheme, or a similar preference changes, elements only render again if their styles could be different.
 * [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.
 * [TypeScript] Themes can be passed to `style`.
 * [TypeScript] Optional props accept `undefined` when using `exactOptionalPropertyTypes`.

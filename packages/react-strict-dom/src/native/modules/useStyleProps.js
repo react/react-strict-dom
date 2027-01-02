@@ -15,7 +15,7 @@ import type {
 } from '../../types/renderer.native';
 
 import type { DisplayInside, ElementContext } from './ContextElement';
-import type { InteractionHandlers } from './usePseudoStates';
+import type { InteractionHandlers } from './pseudoStates';
 import type { StyleAnimationProps } from './styleAnimation';
 import type { StyleEntry } from './styleCache';
 
@@ -26,18 +26,14 @@ import {
   getAnimatedProperties,
   isPaused
 } from './styleAnimation';
-import { ACTIVE, FOCUS, HOVER } from './styleCache';
-import { usePseudoStates } from './usePseudoStates';
+import { ACTIVE, FOCUS, HOVER, getInteractionHandlers } from './pseudoStates';
 import {
-  type StyleEnvironment,
-  useStyleEnvironment
-} from './useStyleEnvironment';
-import {
+  applyStyleTransition,
   getTransitionProperties,
-  hasTransition,
-  useMotionState,
-  useStyleTransition
-} from './useStyleTransition';
+  hasTransition
+} from './styleTransition';
+import { setInitialStyle, useElementState } from './useElementState';
+import { getEnvironment } from './useStyleEnvironment';
 
 const inheritedProperties: ReadonlyArray<string> = [
   'color',
@@ -145,12 +141,12 @@ export type StyleResult = {
 
 // Other values that change the result of resolving a style. The first bits are
 // for the pseudo-states.
-const DISPLAY_FLEX = 8;
-const DISPLAY_UNKNOWN = 16;
-const HIDDEN = 32;
-const DIR_AUTO = 64;
-const DIR_LTR = 128;
-const DIR_RTL = 256;
+const DISPLAY_FLEX = 16;
+const DISPLAY_UNKNOWN = 32;
+const HIDDEN = 64;
+const DIR_AUTO = 128;
+const DIR_LTR = 256;
+const DIR_RTL = 512;
 
 /**
  * Unitless lineHeight acts as a fontSize multiplier. It is only fully resolved
@@ -171,7 +167,6 @@ function resolveUnitlessLineHeight(style: ReactNativeStyle): ReactNativeStyle {
  */
 function getResolveOptions(
   { inheritedStyles, viewportScale }: ElementContext,
-  environment: StyleEnvironment,
   pseudoStates: number,
   { withInheritedStyle, withTextStyle }: ElementStyleOptions,
   customProperties: CustomProperties
@@ -179,6 +174,7 @@ function getResolveOptions(
   // The inherited styles are already computed React Native values
   const { color, colorScheme, fontSize, transitionProperty } =
     inheritedStyles as $FlowFixMe;
+  const environment = getEnvironment();
   return {
     active: (pseudoStates & ACTIVE) !== 0,
     colorScheme: environment.colorScheme,
@@ -251,25 +247,22 @@ export function useStyleProps(
   const { withInheritedStyle, withTextStyle } = elementOptions;
   const { customProperties, isHidden, writingDirection: dir } = options;
 
-  const environment = useStyleEnvironment();
+  const [state, setState, environment] = useElementState(entry.usesEnvironment);
+  const pseudoStates =
+    ((state.pseudoStates & HOVER) !== 0
+      ? state.pseudoStates | HOVER
+      : state.pseudoStates) & entry.pseudoStates;
   const { displayInside, inheritedStyles, viewportScale } = context;
   const inheritedTransitionProperty = inheritedStyles.transitionProperty;
-  const { handlers, pseudoStates } = usePseudoStates(entry.pseudoStates);
 
   const getOptions = () =>
-    getResolveOptions(
-      context,
-      environment,
-      pseudoStates,
-      elementOptions,
-      customProperties
-    );
+    getResolveOptions(context, pseudoStates, elementOptions, customProperties);
 
   let result: ?StyleResult = null;
   if (entry.isStatic) {
     const inputs = {
       customProperties: entry.usesParent ? customProperties : null,
-      environment: entry.usesEnvironment ? environment : null,
+      environment,
       flags:
         pseudoStates |
         (displayInside === 'flex' ? DISPLAY_FLEX : 0) |
@@ -309,24 +302,24 @@ export function useStyleProps(
         (value) =>
           value != null && typeof value === 'object' && !Array.isArray(value)
       ));
-  const [motionState, setMotionState] = useMotionState(resolvedStyle);
-  let styleWithAnimations = useStyleTransition(
+  setInitialStyle(state, resolvedStyle);
+  let styleWithAnimations = applyStyleTransition(
     resolvedStyle,
-    motionState,
-    setMotionState,
+    state,
+    setState,
     inheritsAnimation
   );
 
   // Polyfill CSS animations
   let animation = null;
-  if (animationName != null || motionState.animation != null) {
+  if (animationName != null || state.animation != null) {
     const { color, fontSize } = resolvedStyle;
     const resolveOptions = getOptions();
     styleWithAnimations = applyStyleAnimation(
       resolvedStyle,
       styleWithAnimations,
-      motionState.animation,
-      setMotionState,
+      state.animation,
+      setState,
       {
         inheritsAnimation,
         resolveKeyframe: (keyframe) => {
@@ -355,8 +348,8 @@ export function useStyleProps(
     );
     animation = {
       isPaused: isPaused(animationPlayState),
-      setMotionState,
-      state: motionState.animation
+      setElementState: setState,
+      state: state.animation
     };
   }
 
@@ -426,6 +419,7 @@ export function useStyleProps(
     nativeProps = { ...nativeProps };
   }
 
+  const handlers = getInteractionHandlers(entry.pseudoStates, setState);
   if (handlers != null) {
     applyEventHandlers(nativeProps, handlers);
   }

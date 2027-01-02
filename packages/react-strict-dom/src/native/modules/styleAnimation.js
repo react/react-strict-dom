@@ -8,7 +8,7 @@
  */
 
 import type { ReactNativeStyle } from '../../types/renderer.native';
-import type { SetMotionState } from './useStyleTransition';
+import type { SetElementState } from './useElementState';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
@@ -22,11 +22,11 @@ import {
 } from '../css/interpolation';
 import { resolveKeyframes } from '../css/keyframes';
 import { getEasing, getPoints, isSteps } from '../css/timingFunctions';
-import { hasLayoutTransition } from './useStyleTransition';
+import { hasLayoutTransition } from './styleTransition';
 
 export type StyleAnimationProps = Readonly<{
   isPaused: boolean,
-  setMotionState: SetMotionState,
+  setElementState: SetElementState,
   state: AnimationState | void
 }>;
 
@@ -423,7 +423,7 @@ export function applyStyleAnimation(
   style: ReactNativeStyle,
   styleWithTransitions: ReactNativeStyle,
   state: AnimationState | void,
-  setMotionState: SetMotionState,
+  setElementState: SetElementState,
   { inheritsAnimation, resolveKeyframe }: Options
 ): ReactNativeStyle {
   const { animationName } = style;
@@ -477,7 +477,7 @@ export function applyStyleAnimation(
   }
   if (nextState !== state) {
     const animation = nextState;
-    setMotionState((prevState) => ({ ...prevState, animation }));
+    setElementState((prevState) => ({ ...prevState, animation }));
   }
 
   // An element that could be animated always gets a new style object, so that
@@ -525,7 +525,7 @@ export function applyStyleAnimation(
  */
 export component StyleAnimation(
   children: React.Node,
-  ...{ isPaused, setMotionState, state }: StyleAnimationProps
+  ...{ isPaused, setElementState, state }: StyleAnimationProps
 ) {
   const { clock, timelines, useNativeDriver } = state ?? {};
 
@@ -547,7 +547,7 @@ export component StyleAnimation(
       const timeline = timelines[i];
       animation.start(({ finished }) => {
         if (finished && timeline.autoProperties.length > 0) {
-          setMotionState((prevState) => {
+          setElementState((prevState) => {
             const { animation } = prevState;
             return animation != null && animation.timelines === timelines
               ? {
@@ -566,7 +566,7 @@ export component StyleAnimation(
       clock.stop();
       animations.forEach((animation) => animation.stop());
     };
-  }, [clock, isPaused, setMotionState, timelines, useNativeDriver]);
+  }, [clock, isPaused, setElementState, timelines, useNativeDriver]);
 
   return children;
 }

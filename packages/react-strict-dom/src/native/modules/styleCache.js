@@ -11,6 +11,7 @@ import type { CustomProperties, Style, Styles } from '../../types/styles';
 
 import { CSSTransformValue } from '../css/CSSTransformValue';
 import { CURRENT_COLOR } from '../css/processStyle';
+import { ACTIVE, FOCUS, HOVER } from './pseudoStates';
 import { extractStyleThemes } from './extractStyleThemes';
 import { getVariablesVersion } from '../css';
 import { isStaticStyle } from '../css/staticStyles';
@@ -21,10 +22,6 @@ import { isStaticStyle } from '../css/staticStyles';
  * styles that it inherits, so a few results are kept for each list of styles.
  */
 const MAX_RESULTS = 4;
-
-export const ACTIVE = 1;
-export const FOCUS = 2;
-export const HOVER = 4;
 
 /**
  * Everything that can change the result. A value is null if the styles don't
@@ -96,11 +93,11 @@ export class StyleEntry<Result> {
   readonly theme: ?CustomProperties;
   // The pseudo-states that are used by the styles
   readonly pseudoStates: number;
-  // These are only known if the result can be cached
-  readonly hasMotion: boolean = false;
   readonly isStatic: boolean;
-  readonly usesEnvironment: boolean = false;
-  readonly usesParent: boolean = false;
+  // These are only known if the result can be cached
+  readonly hasMotion: boolean;
+  readonly usesEnvironment: boolean;
+  readonly usesParent: boolean;
   _results: ?Array<{ inputs: StyleInputs, result: Result, version: number }> =
     null;
 
@@ -110,19 +107,27 @@ export class StyleEntry<Result> {
     this.style = style;
     this.theme = theme;
 
+    let hasMotion = false;
     let pseudoStates = 0;
+    let usesEnvironment = false;
+    let usesParent = false;
     for (const property in style) {
       const value = style[property];
       if (value != null && typeof value === 'object') {
         pseudoStates |= getPseudoStates(value as $FlowFixMe);
       }
       if (isStatic) {
-        this.hasMotion ||= /^(animation|transition)/.test(property);
-        this.usesEnvironment ||= dependsOnEnvironment(value);
-        this.usesParent ||= dependsOnParent(property, value);
+        hasMotion ||= /^(animation|transition)/.test(property);
+        // The styles in keyframes are resolved later
+        usesEnvironment ||=
+          property === 'animationName' || dependsOnEnvironment(value);
+        usesParent ||= dependsOnParent(property, value);
       }
     }
     this.pseudoStates = pseudoStates;
+    this.hasMotion = hasMotion || !isStatic;
+    this.usesEnvironment = usesEnvironment || !isStatic;
+    this.usesParent = usesParent || !isStatic;
   }
 
   getResult(inputs: StyleInputs): ?Result {
