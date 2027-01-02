@@ -1,7 +1,10 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<contexts.*> <ThemeProvider> css variable declaration inside a media query 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -15,7 +18,10 @@ exports[`<contexts.*> <ThemeProvider> css variable declaration inside a media qu
 
 exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
 [
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -26,8 +32,11 @@ exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
     }
   >
     Expect color:green
-  </Text>,
-  <Text
+  </NativeText>,
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -38,7 +47,7 @@ exports[`<contexts.*> <ThemeProvider> defines global custom properties 1`] = `
     }
   >
     Expect color:red
-  </Text>,
+  </NativeText>,
 ]
 `;
 
@@ -79,7 +88,10 @@ exports[`<contexts.*> <ThemeProvider> number var value lookup with reference to 
 
 exports[`<contexts.*> <ThemeProvider> rgb(a) function with args applied through a single var 1`] = `
 [
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -89,7 +101,10 @@ exports[`<contexts.*> <ThemeProvider> rgb(a) function with args applied through 
       }
     }
   />,
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -103,7 +118,10 @@ exports[`<contexts.*> <ThemeProvider> rgb(a) function with args applied through 
 `;
 
 exports[`<contexts.*> <ThemeProvider> rgba function with args applied through multiple (& nested) vars 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -116,7 +134,10 @@ exports[`<contexts.*> <ThemeProvider> rgba function with args applied through mu
 `;
 
 exports[`<contexts.*> <ThemeProvider> string var 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -130,7 +151,10 @@ exports[`<contexts.*> <ThemeProvider> string var 1`] = `
 `;
 
 exports[`<contexts.*> <ThemeProvider> string var and falls back to a default value containing spaces and embedded var 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -143,7 +167,10 @@ exports[`<contexts.*> <ThemeProvider> string var and falls back to a default val
 `;
 
 exports[`<contexts.*> <ThemeProvider> string var and falls back to default value containing a var 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -181,7 +208,10 @@ exports[`<contexts.*> <ThemeProvider> string var value lookup with pixel prop co
 
 exports[`<contexts.*> <ThemeProvider> string var with a default value 1`] = `
 [
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -191,7 +221,10 @@ exports[`<contexts.*> <ThemeProvider> string var with a default value 1`] = `
       }
     }
   />,
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -206,7 +239,10 @@ exports[`<contexts.*> <ThemeProvider> string var with a default value 1`] = `
 
 exports[`<contexts.*> <ThemeProvider> string var with a default value containing spaces 1`] = `
 [
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -216,7 +252,10 @@ exports[`<contexts.*> <ThemeProvider> string var with a default value containing
       }
     }
   />,
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -230,7 +269,10 @@ exports[`<contexts.*> <ThemeProvider> string var with a default value containing
 `;
 
 exports[`<contexts.*> <ThemeProvider> textShadow with nested/multiple vars 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -248,7 +290,10 @@ exports[`<contexts.*> <ThemeProvider> textShadow with nested/multiple vars 1`] =
 `;
 
 exports[`<contexts.*> <ThemeProvider> transform with nested/multiple vars 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",

@@ -76,7 +76,7 @@ describe('<html.*> (native polyfills)', () => {
     });
     expect(root.toJSON()).toMatchObject({
       type: 'ViewNativeComponent',
-      children: [{ type: 'Text', children: ['Count: 3'] }]
+      children: [{ type: 'NativeText', children: ['Count: 3'] }]
     });
   });
 
@@ -89,7 +89,7 @@ describe('<html.*> (native polyfills)', () => {
     });
     expect(root.toJSON()).toMatchObject({
       type: 'ViewNativeComponent',
-      children: [{ type: 'Text', children: ['3'] }]
+      children: [{ type: 'NativeText', children: ['3'] }]
     });
   });
 
@@ -102,7 +102,7 @@ describe('<html.*> (native polyfills)', () => {
     });
     expect(root.toJSON()).toMatchObject({
       type: 'ViewNativeComponent',
-      children: [{ type: 'Text', children: ['3'] }]
+      children: [{ type: 'NativeText', children: ['3'] }]
     });
   });
 
@@ -115,7 +115,7 @@ describe('<html.*> (native polyfills)', () => {
     });
     expect(root.toJSON()).toMatchObject({
       type: 'ViewNativeComponent',
-      children: [{ type: 'Text', children: ['Count: 3'] }]
+      children: [{ type: 'NativeText', children: ['Count: 3'] }]
     });
   });
 
@@ -135,7 +135,7 @@ describe('<html.*> (native polyfills)', () => {
     });
     expect(root.toJSON()).toMatchObject({
       type: 'ViewNativeComponent',
-      children: [{ type: 'Text', children: ['3 items'] }]
+      children: [{ type: 'NativeText', children: ['3 items'] }]
     });
   });
 
@@ -156,7 +156,7 @@ describe('<html.*> (native polyfills)', () => {
     expect(children[0]).toBe('Count: ');
     expect(children[1]).toBe('3');
     expect(children[2]).toMatchObject({
-      type: 'Text',
+      type: 'NativeText',
       children: ['nested']
     });
   });
@@ -1046,7 +1046,7 @@ describe('<html.*> (native polyfills)', () => {
           </html.div>
         );
       });
-      expect(root.toJSON().children[0].type).toBe('Text');
+      expect(root.toJSON().children[0].type).toBe('NativeText');
     });
 
     test('inherited lineHeight (unitless)', () => {

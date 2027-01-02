@@ -76,7 +76,10 @@ exports[`<compat.native> nested: nested 1`] = `
   accessibilityLabel="label"
   style={{}}
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "boxSizing": "content-box",
@@ -87,7 +90,7 @@ exports[`<compat.native> nested: nested 1`] = `
     }
   >
     back to html
-  </Text>
+  </NativeText>
 </View>
 `;
 

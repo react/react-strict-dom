@@ -26,7 +26,7 @@ import {
   ProvideElementContext,
   useElementContext
 } from './ContextElement';
-import { TextString } from './TextString';
+import { createTextElement } from './nativeText';
 import { applyDisplayStyle } from './applyDisplayStyle';
 import { errorMsg } from '../../shared/logUtils';
 import { StyleAnimation } from './styleAnimation';
@@ -185,14 +185,9 @@ function applyViewProps(
   // Workaround: React Native doesn't support raw text children of View
   // Sometimes we can auto-fix this
   if (textContent != null) {
-    nativeProps.children = (
-      <TextString
-        children={textContent}
-        inheritedStyles={extendInheritedStyles(
-          inheritedStyles,
-          inheritableStyle
-        )}
-      />
+    nativeProps.children = createTextElement(
+      textContent,
+      extendInheritedStyles(inheritedStyles, inheritableStyle)
     );
   }
 }

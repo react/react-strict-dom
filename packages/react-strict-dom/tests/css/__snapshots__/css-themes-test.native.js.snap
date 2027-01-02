@@ -31,7 +31,10 @@ exports[`css.* themes handles undefined variables 1`] = `
 
 exports[`css.* themes inherited themes 1`] = `
 [
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "backgroundColor": "pink",
@@ -43,8 +46,11 @@ exports[`css.* themes inherited themes 1`] = `
     }
   >
     Expect color:red
-  </Text>,
-  <Text
+  </NativeText>,
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "backgroundColor": "pink",
@@ -56,7 +62,7 @@ exports[`css.* themes inherited themes 1`] = `
     }
   >
     Expect color:green
-  </Text>,
+  </NativeText>,
   <TextInput
     onSelectionChange={[Function]}
     placeholder="Expect placeholderTextColor:green"
@@ -78,7 +84,10 @@ exports[`css.* themes inherited themes 1`] = `
       }
     }
   >
-    <Text
+    <NativeText
+      accessible={false}
+      allowFontScaling={true}
+      ellipsizeMode="tail"
       style={
         {
           "backgroundColor": "pink",
@@ -90,7 +99,7 @@ exports[`css.* themes inherited themes 1`] = `
       }
     >
       Expect color:green (inherited)
-    </Text>
+    </NativeText>
     <TextInput
       onSelectionChange={[Function]}
       placeholder="Expect placeholderTextColor:green"
@@ -112,7 +121,10 @@ exports[`css.* themes inherited themes 1`] = `
         }
       }
     >
-      <Text
+      <NativeText
+        accessible={false}
+        allowFontScaling={true}
+        ellipsizeMode="tail"
         style={
           {
             "backgroundColor": "pink",
@@ -124,7 +136,7 @@ exports[`css.* themes inherited themes 1`] = `
         }
       >
         Expect color:blue (nested)
-      </Text>
+      </NativeText>
       <TextInput
         onSelectionChange={[Function]}
         placeholder="Expect placeholderTextColor:blue"
@@ -140,7 +152,10 @@ exports[`css.* themes inherited themes 1`] = `
       />
     </ViewNativeComponent>
   </ViewNativeComponent>,
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "backgroundColor": "pink",
@@ -152,6 +167,6 @@ exports[`css.* themes inherited themes 1`] = `
     }
   >
     Expect color:red
-  </Text>,
+  </NativeText>,
 ]
 `;
