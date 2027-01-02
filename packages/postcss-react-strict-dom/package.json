@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/facebook/react-strict-dom.git"
+    "url": "git+https://github.com/react/react-strict-dom.git"
   },
   "license": "MIT",
   "scripts": {

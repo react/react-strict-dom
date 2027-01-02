@@ -1,0 +1,115 @@
+name: release
+
+# On main, releases the version in the package manifests. Run it from the Actions
+# tab once the commit that changes the version is on main.
+#
+# On any other branch, releases a canary of the latest commit. The version comes
+# from the date and the commit. It has the "canary" tag on npm, so it's only
+# installed by people who ask for it.
+#
+# The packages aren't public until a maintainer approves them on npmjs.com. There
+# is no npm token, as npm trusts this file by name. Renaming it breaks releases
+# until the trusted publisher is updated in each package's settings on npmjs.com.
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  # Runs the dev dependencies, so it has no access to npm and can't write to
+  # the repository.
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      npm-tag: ${{ steps.version.outputs.npm-tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22.x'
+    - name: 'Get the version'
+      id: version
+      run: |
+        if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+          echo "version=0.0.0-canary-$(date -u +%Y%m%d)-${GITHUB_SHA::9}" >> "$GITHUB_OUTPUT"
+          echo "npm-tag=canary" >> "$GITHUB_OUTPUT"
+          exit
+        fi
+        VERSION=$(node -p "require('./packages/react-strict-dom/package.json').version")
+        if [ -n "$(git ls-remote --tags origin "refs/tags/$VERSION")" ]; then
+          echo "::error::$VERSION is already tagged. Change the version first."
+          exit 1
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+    - run: npm ci --ignore-scripts
+    - name: 'Set the canary version'
+      if: steps.version.outputs.npm-tag == 'canary'
+      run: npm run release -- --pkg-version "$VERSION"
+      env:
+        npm_config_ignore_scripts: true
+        VERSION: ${{ steps.version.outputs.version }}
+    - run: npm run build -w react-strict-dom -w react-strict-animated
+    - run: npm run flow
+    - run: npm run typescript
+    - run: npm run lint:report
+    - run: npm run jest
+    - run: npm pack -w postcss-react-strict-dom -w react-strict-dom -w react-strict-animated
+    - uses: actions/upload-artifact@v7
+      with:
+        name: packages
+        path: '*.tgz'
+        if-no-files-found: error
+
+  # Uploads the packages to npm for approval. Each package has its own job, so
+  # that one can be retried without uploading the others again.
+
+  stage:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+        - postcss-react-strict-dom
+        - react-strict-dom
+        - react-strict-animated
+    steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24.x'
+        check-latest: true
+    - uses: actions/download-artifact@v8
+      with:
+        name: packages
+    - run: npm stage publish "./$PACKAGE-$VERSION.tgz" ${NPM_TAG:+--tag "$NPM_TAG"}
+      env:
+        NPM_TAG: ${{ needs.build.outputs.npm-tag }}
+        PACKAGE: ${{ matrix.package }}
+        VERSION: ${{ needs.build.outputs.version }}
+
+  # Tags the commit as the person who ran the workflow. A canary isn't tagged, as
+  # its version includes the commit.
+
+  tag:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, stage]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+    - run: |
+        git config user.name "$GITHUB_ACTOR"
+        git config user.email "$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com"
+        git tag -a "$VERSION" -m "$VERSION"
+        git push origin "refs/tags/$VERSION"
+      env:
+        VERSION: ${{ needs.build.outputs.version }}
