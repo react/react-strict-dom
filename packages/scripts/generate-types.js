@@ -12,7 +12,7 @@ const fsPromises = require('fs/promises');
 const monorepoPackage = require('../../package.json');
 const path = require('path');
 const translate = require('flow-api-translator');
-const yargs = require('yargs/yargs');
+const yargs = require('yargs');
 
 // Tests aren't part of the published types
 const ignoredDirs = ['__tests__', 'flowtests'];

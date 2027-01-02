@@ -12,15 +12,19 @@ const config = {
   title: 'React Strict DOM',
   tagline: 'Create cross-platform, platform-native interfaces using web APIs.',
   favicon: 'img/favicon.ico',
-  url: 'https://facebook.github.io/',
+  url: 'https://react.github.io/',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/react-strict-dom/',
   trailingSlash: undefined,
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: 'warn'
+    }
+  },
   // GitHub pages deployment config.
-  organizationName: 'facebook',
+  organizationName: 'react',
   projectName: 'react-strict-dom',
 
   // Even if you don't use internationalization, you can use this field to set
@@ -36,9 +40,11 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       {
+        // Keep the CSS cascade that src/css/custom.css was written for
+        cssCascadeLayers: false,
         docs: {
           //breadcrumbs: false,
-          //editUrl: 'https://github.com/facebook/react-strict-dom/tree/main/packages/website/',
+          //editUrl: 'https://github.com/react/react-strict-dom/tree/main/packages/website/',
           routeBasePath: '/', // Serve the docs at the site's root
           sidebarPath: './sidebars.js',
           sidebarCollapsed: false
@@ -108,7 +114,7 @@ const config = {
           {
             'aria-label': 'GitHub',
             className: 'navbar-github-link',
-            href: 'https://github.com/facebook/react-strict-dom',
+            href: 'https://github.com/react/react-strict-dom',
             position: 'right'
           }
         ]

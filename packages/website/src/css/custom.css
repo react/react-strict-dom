@@ -107,6 +107,21 @@ table tr:nth-child(2n) {
   --ifm-h3-font-size: unset;
 }
 
+/* Infima's heading sizes for small screens */
+@media (max-width: 576px) {
+  .markdown h1:first-child {
+    --ifm-h1-font-size: 2rem;
+  }
+
+  .markdown > h2 {
+    --ifm-h2-font-size: 1.5rem;
+  }
+
+  .markdown > h3 {
+    --ifm-h3-font-size: 1.25rem;
+  }
+}
+
 .navbar-github-link:after {
   transition: opacity 0.2s;
   content: '';
