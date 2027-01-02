@@ -217,10 +217,20 @@ function resolveStyle(
 
   const result: { [key: string]: unknown } = {};
   const stylesToReprocess: { [key: string]: unknown } = {};
+  let hasStylesToReprocess = false;
   const flatStyle = flattenStyle(style);
 
   for (const propName in flatStyle) {
     const styleValue = flatStyle[propName];
+
+    // Most values are already resolved
+    if (
+      (typeof styleValue !== 'object' || styleValue === null) &&
+      viewportScale === 1
+    ) {
+      result[propName] = styleValue;
+      continue;
+    }
 
     // Resolve custom property references
     if (styleValue instanceof CSSUnparsedValue) {
@@ -231,6 +241,7 @@ function resolveStyle(
         options
       );
       if (resolvedValue != null) {
+        hasStylesToReprocess = true;
         stylesToReprocess[propName] = resolvedValue;
       }
       continue;
@@ -251,6 +262,7 @@ function resolveStyle(
         // If the style contains a fontSize, it must first be resolved and then
         // used as the "inherited" value to resolve other lengths correctly.
         if (typeof fontSize !== 'number') {
+          hasStylesToReprocess = true;
           stylesToReprocess[propName] = styleValue;
           continue;
         }
@@ -311,6 +323,7 @@ function resolveStyle(
           activeVariant = variant;
         }
       }
+      hasStylesToReprocess = true;
       stylesToReprocess[propName] = styleValue[activeVariant];
       continue;
     }
@@ -325,8 +338,7 @@ function resolveStyle(
     result[propName] = styleValue;
   }
 
-  const propNamesToReprocess = Object.keys(stylesToReprocess);
-  if (propNamesToReprocess.length > 0) {
+  if (hasStylesToReprocess) {
     const processedStyles = processStyle(stylesToReprocess, true);
     // We can end up re-processing values without a fontSize (since it might already be resolved),
     // which generates incorrect 'em'-based values. Passing the fontSize back in avoids this.
@@ -354,6 +366,52 @@ function resolveStyle(
   return result;
 }
 
+// The properties that 'props' has a polyfill for. Every other property is copied,
+// without comparing it with the name of each polyfill.
+const polyfilledProperties: ReadonlySet<string> = new Set([
+  'blockSize',
+  'borderBlockColor',
+  'borderBlockEndColor',
+  'borderBlockEndStyle',
+  'borderBlockEndWidth',
+  'borderBlockStartColor',
+  'borderBlockStartStyle',
+  'borderBlockStartWidth',
+  'borderBlockStyle',
+  'borderBlockWidth',
+  'borderInlineColor',
+  'borderInlineEndColor',
+  'borderInlineEndStyle',
+  'borderInlineEndWidth',
+  'borderInlineStartColor',
+  'borderInlineStartStyle',
+  'borderInlineStartWidth',
+  'borderInlineStyle',
+  'borderInlineWidth',
+  'borderStyle',
+  'borderWidth',
+  'caretColor',
+  'colorScheme',
+  'inlineSize',
+  'lineClamp',
+  'maxBlockSize',
+  'maxInlineSize',
+  'minBlockSize',
+  'minInlineSize',
+  'outlineStyle',
+  'outlineWidth',
+  'paddingBlock',
+  'paddingBlockEnd',
+  'paddingBlockStart',
+  'paddingInline',
+  'paddingInlineEnd',
+  'paddingInlineStart',
+  'placeContent',
+  'placeholderTextColor',
+  'visibility',
+  'willChange'
+]);
+
 export function props(
   this: ResolveStyleOptions,
   ...style: ReadonlyArray<?{ readonly [key: string]: unknown }>
@@ -363,7 +421,10 @@ export function props(
   const nativeProps: ReactNativeProps = { style: {} };
   const nextStyle: ReactNativeStyle = nativeProps.style;
 
-  const unresolvedStyle = flattenStyle(style);
+  const unresolvedStyle =
+    style.length === 1 && style[0] != null && !Array.isArray(style[0])
+      ? style[0]
+      : flattenStyle(style);
 
   // light-dark() depends on the color scheme of the element, so resolve it first
   if (unresolvedStyle.colorScheme != null) {
@@ -393,8 +454,11 @@ export function props(
       }
     }
 
+    if (!polyfilledProperties.has(styleProp)) {
+      nextStyle[styleProp] = styleValue;
+    }
     // block/inlineSize
-    if (styleProp === 'blockSize') {
+    else if (styleProp === 'blockSize') {
       nextStyle.height ??= styleValue;
     } else if (styleProp === 'inlineSize') {
       nextStyle.width ??= styleValue;
