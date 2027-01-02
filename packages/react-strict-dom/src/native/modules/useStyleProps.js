@@ -14,8 +14,10 @@ import type {
   ReactNativeStyleValue
 } from '../../types/renderer.native';
 
-import type { ElementContext } from './ContextElement';
+import type { DisplayInside, ElementContext } from './ContextElement';
+import type { InteractionHandlers } from './usePseudoStates';
 import type { StyleAnimationProps } from './styleAnimation';
+import type { StyleEntry } from './styleCache';
 
 import * as css from '../css';
 
@@ -24,8 +26,12 @@ import {
   getAnimatedProperties,
   isPaused
 } from './styleAnimation';
+import { ACTIVE, FOCUS, HOVER } from './styleCache';
 import { usePseudoStates } from './usePseudoStates';
-import { useStyleEnvironment } from './useStyleEnvironment';
+import {
+  type StyleEnvironment,
+  useStyleEnvironment
+} from './useStyleEnvironment';
 import {
   getTransitionProperties,
   hasTransition,
@@ -97,15 +103,54 @@ type InheritedStyleOptions = Readonly<{
   withInheritedStyle: boolean
 }>;
 
-type StyleOptions = {
-  customProperties: ?CustomProperties,
+/**
+ * How a type of element uses its styles. These must be constants, because the
+ * result of resolving a style is cached for each of them.
+ */
+export type ElementStyleOptions = Readonly<{
+  // Changes the style of the native component, and returns the display type that
+  // it provides to its children
+  applyElementStyle?: (
+    nativeProps: ReactNativeProps,
+    displayInside: ?DisplayInside
+  ) => DisplayInside,
   provideInheritableStyle: boolean,
-  withTextStyle: boolean,
   withInheritedStyle: boolean,
+  withTextStyle: boolean
+}>;
+
+type StyleOptions = Readonly<{
+  customProperties: CustomProperties,
+  isHidden: boolean,
   writingDirection?: ?('auto' | 'ltr' | 'rtl')
+}>;
+
+// The styles of an element before its transitions and animations are applied
+type ResolvedStyle = Readonly<{
+  colorScheme: ?ReactNativeStyleValue,
+  nativeProps: ReactNativeProps
+}>;
+
+type ElementStyle = Readonly<{
+  displayInside: DisplayInside,
+  inheritableStyle: ?Style,
+  nativeProps: ReactNativeProps
+}>;
+
+export type StyleResult = {
+  // Only set if the element has no transitions or animations
+  elementStyle: ?ElementStyle,
+  readonly resolvedStyle: ResolvedStyle
 };
 
-const emptyObject = {};
+// Other values that change the result of resolving a style. The first bits are
+// for the pseudo-states.
+const DISPLAY_FLEX = 8;
+const DISPLAY_UNKNOWN = 16;
+const HIDDEN = 32;
+const DIR_AUTO = 64;
+const DIR_LTR = 128;
+const DIR_RTL = 256;
 
 /**
  * Unitless lineHeight acts as a fontSize multiplier. It is only fully resolved
@@ -122,102 +167,151 @@ function resolveUnitlessLineHeight(style: ReactNativeStyle): ReactNativeStyle {
 }
 
 /**
+ * The values that styles are resolved with
+ */
+function getResolveOptions(
+  { inheritedStyles, viewportScale }: ElementContext,
+  environment: StyleEnvironment,
+  pseudoStates: number,
+  { withInheritedStyle, withTextStyle }: ElementStyleOptions,
+  customProperties: CustomProperties
+) {
+  // The inherited styles are already computed React Native values
+  const { color, colorScheme, fontSize, transitionProperty } =
+    inheritedStyles as $FlowFixMe;
+  return {
+    active: (pseudoStates & ACTIVE) !== 0,
+    colorScheme: environment.colorScheme,
+    customProperties,
+    elementColorScheme: colorScheme,
+    focus: (pseudoStates & FOCUS) !== 0,
+    fontScale: environment.fontScale,
+    hover: (pseudoStates & HOVER) !== 0,
+    inheritedColor: color,
+    inheritedFontSize: typeof fontSize === 'number' ? fontSize : undefined,
+    inheritedTransitionProperty: transitionProperty,
+    // Text inputs only inherit color if their styles ask for it
+    initialColor: withTextStyle && !withInheritedStyle ? undefined : color,
+    prefersReducedMotion: environment.prefersReducedMotion,
+    viewportHeight: environment.viewportHeight,
+    viewportScale,
+    viewportWidth: environment.viewportWidth
+  };
+}
+
+function resolveStyle(
+  style: Style,
+  resolveOptions: ReturnType<typeof getResolveOptions>,
+  dir: ?('auto' | 'ltr' | 'rtl')
+): ResolvedStyle {
+  // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
+  const nativeProps = css.props.call(resolveOptions, style);
+  const nativeStyle = nativeProps.style;
+  // React Native doesn't support this style. It is only used by light-dark().
+  const { colorScheme } = nativeStyle;
+  delete nativeStyle.colorScheme;
+
+  // Polyfill 'dir'
+  if (dir != null) {
+    if (dir !== 'auto' && nativeStyle.direction == null) {
+      nativeStyle.direction = dir;
+    }
+    nativeStyle.writingDirection = dir;
+  }
+  return { colorScheme, nativeProps };
+}
+
+function applyEventHandlers(
+  nativeProps: ReactNativeProps,
+  handlers: InteractionHandlers
+): void {
+  for (const handler of eventHandlerNames) {
+    const handlerValue = handlers[handler];
+    if (handlerValue != null) {
+      nativeProps[handler] = handlerValue;
+    }
+  }
+}
+
+/**
  * Produces the relevant React Native props to implement the given styles, and any
  * inheritable text styles that may be required.
  */
 export function useStyleProps(
-  flatStyle: Style,
+  entry: StyleEntry<StyleResult>,
   context: ElementContext,
+  elementOptions: ElementStyleOptions,
   options: StyleOptions
 ): {
   animation: ?StyleAnimationProps,
+  displayInside: DisplayInside,
   nativeProps: ReactNativeProps,
   inheritableStyle: ?Style
 } {
-  const {
-    customProperties,
-    provideInheritableStyle,
-    withTextStyle,
-    withInheritedStyle,
-    writingDirection: dir
-  } = options;
+  const { withInheritedStyle, withTextStyle } = elementOptions;
+  const { customProperties, isHidden, writingDirection: dir } = options;
 
-  const {
-    colorScheme,
-    fontScale,
-    prefersReducedMotion,
-    viewportHeight,
-    viewportWidth
-  } = useStyleEnvironment();
-  const { inheritedStyles, viewportScale } = context;
-  // The inherited styles are already computed React Native values
-  const {
-    color: inheritedColor,
-    colorScheme: inheritedColorScheme,
-    transitionProperty: inheritedTransitionProperty
-  } = inheritedStyles as $FlowFixMe;
-  const { active, focus, hover, handlers } = usePseudoStates(flatStyle);
+  const environment = useStyleEnvironment();
+  const { displayInside, inheritedStyles, viewportScale } = context;
+  const inheritedTransitionProperty = inheritedStyles.transitionProperty;
+  const { handlers, pseudoStates } = usePseudoStates(entry.pseudoStates);
 
-  // Get the computed style props
-  const styleOptions = {
-    active,
-    colorScheme,
-    customProperties: customProperties ?? emptyObject,
-    elementColorScheme: inheritedColorScheme,
-    focus,
-    fontScale,
-    hover,
-    inheritedColor,
-    inheritedFontSize:
-      typeof inheritedStyles.fontSize === 'number'
-        ? inheritedStyles.fontSize
-        : undefined,
-    inheritedTransitionProperty,
-    // Text inputs only inherit color if their styles ask for it
-    initialColor:
-      withTextStyle && !withInheritedStyle ? undefined : inheritedColor,
-    prefersReducedMotion,
-    viewportHeight,
-    viewportScale,
-    viewportWidth
-  };
-  // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
-  const styleProps = css.props.call(styleOptions, flatStyle);
-  // React Native doesn't support this style. It is only used by light-dark().
-  const { colorScheme: elementColorScheme } = styleProps.style;
-  delete styleProps.style.colorScheme;
+  const getOptions = () =>
+    getResolveOptions(
+      context,
+      environment,
+      pseudoStates,
+      elementOptions,
+      customProperties
+    );
 
-  if (handlers != null) {
-    for (const handler of eventHandlerNames) {
-      const handlerValue = handlers[handler];
-      if (handlerValue != null) {
-        styleProps[handler] = handlerValue;
-      }
+  let result: ?StyleResult = null;
+  if (entry.isStatic) {
+    const inputs = {
+      customProperties: entry.usesParent ? customProperties : null,
+      environment: entry.usesEnvironment ? environment : null,
+      flags:
+        pseudoStates |
+        (displayInside === 'flex' ? DISPLAY_FLEX : 0) |
+        (displayInside == null ? DISPLAY_UNKNOWN : 0) |
+        (isHidden ? HIDDEN : 0) |
+        (dir === 'auto' ? DIR_AUTO : 0) |
+        (dir === 'ltr' ? DIR_LTR : 0) |
+        (dir === 'rtl' ? DIR_RTL : 0),
+      inheritedStyles:
+        entry.usesParent || withInheritedStyle ? inheritedStyles : null,
+      options: elementOptions,
+      viewportScale
+    };
+    result = entry.getResult(inputs);
+    if (result == null) {
+      result = {
+        elementStyle: null,
+        resolvedStyle: resolveStyle(entry.style, getOptions(), dir)
+      };
+      entry.setResult(inputs, result);
     }
   }
-
-  // Polyfill 'dir'
-  if (dir != null) {
-    if (dir !== 'auto' && styleProps.style.direction == null) {
-      styleProps.style.direction = dir;
-    }
-    styleProps.style.writingDirection = dir;
-  }
+  const { colorScheme: elementColorScheme, nativeProps: resolvedProps } =
+    result != null
+      ? result.resolvedStyle
+      : resolveStyle(entry.style, getOptions(), dir);
+  const resolvedStyle = resolvedProps.style;
 
   // Polyfill CSS transitions
-  const { animationName, animationPlayState } = styleProps.style;
-  const transitionProperties = getTransitionProperties(styleProps.style);
+  const { animationName, animationPlayState } = resolvedStyle;
+  const transitionProperties = getTransitionProperties(resolvedStyle);
   // Inherited values that are animated by an ancestor
   const inheritsAnimation =
     inheritedTransitionProperty != null &&
     (withTextStyle ||
-      Object.values(styleProps.style).some(
+      Object.values(resolvedStyle).some(
         (value) =>
           value != null && typeof value === 'object' && !Array.isArray(value)
       ));
-  const [motionState, setMotionState] = useMotionState(styleProps.style);
+  const [motionState, setMotionState] = useMotionState(resolvedStyle);
   let styleWithAnimations = useStyleTransition(
-    styleProps.style,
+    resolvedStyle,
     motionState,
     setMotionState,
     inheritsAnimation
@@ -226,9 +320,10 @@ export function useStyleProps(
   // Polyfill CSS animations
   let animation = null;
   if (animationName != null || motionState.animation != null) {
-    const { color, fontSize } = styleProps.style;
+    const { color, fontSize } = resolvedStyle;
+    const resolveOptions = getOptions();
     styleWithAnimations = applyStyleAnimation(
-      styleProps.style,
+      resolvedStyle,
       styleWithAnimations,
       motionState.animation,
       setMotionState,
@@ -238,15 +333,15 @@ export function useStyleProps(
           // $FlowFixMe[invalid-this-arg] - the style environment is passed as 'this'.
           const { style } = css.props.call(
             {
-              ...styleOptions,
+              ...resolveOptions,
               elementColorScheme: (elementColorScheme ??
-                inheritedColorScheme) as $FlowFixMe,
+                resolveOptions.elementColorScheme) as $FlowFixMe,
               // The styles that 'currentcolor' and 'em' refer to
               inheritedFontSize:
                 keyframe.fontSize == null && typeof fontSize === 'number'
                   ? fontSize
-                  : styleOptions.inheritedFontSize,
-              initialColor: color ?? styleOptions.initialColor
+                  : resolveOptions.inheritedFontSize,
+              initialColor: color ?? resolveOptions.initialColor
             },
             // Don't log an error for styles that need a flex container
             { display: 'flex' },
@@ -264,30 +359,82 @@ export function useStyleProps(
       state: motionState.animation
     };
   }
-  if (styleProps.style !== styleWithAnimations) {
-    // This is an internal prop used to track components that need Animated renderers
-    styleProps.animated = true;
-    styleProps.style = styleWithAnimations;
+
+  const resolveElementStyle = (): ElementStyle => {
+    const nativeProps: ReactNativeProps =
+      result != null ? { ...resolvedProps } : resolvedProps;
+    if (styleWithAnimations !== resolvedStyle) {
+      // This is an internal prop used to track components that need Animated renderers
+      nativeProps.animated = true;
+      nativeProps.style = styleWithAnimations;
+    } else if (result != null) {
+      // The resolved style can be shared with other elements
+      nativeProps.style = { ...resolvedStyle };
+    }
+
+    const inheritableStyle = applyInheritedStyles(
+      nativeProps,
+      inheritedStyles,
+      {
+        animatedProperties:
+          animationName != null
+            ? [
+                ...(transitionProperties ?? []),
+                ...getAnimatedProperties(animationName)
+              ]
+            : transitionProperties,
+        colorScheme: elementColorScheme,
+        provideInheritableStyle: elementOptions.provideInheritableStyle,
+        withInheritedStyle,
+        withTextStyle
+      }
+    );
+
+    // 'hidden' polyfill (only if "display" is not set)
+    if (isHidden && nativeProps.style.display == null) {
+      nativeProps.style.display = 'none';
+    }
+
+    return {
+      displayInside:
+        elementOptions.applyElementStyle?.(nativeProps, displayInside) ??
+        'flow',
+      inheritableStyle,
+      nativeProps
+    };
+  };
+
+  // Transitions and animations are different for each element
+  const isShared =
+    result != null &&
+    !entry.hasMotion &&
+    animation == null &&
+    inheritedTransitionProperty == null;
+  const elementStyle =
+    (isShared ? result?.elementStyle : null) ?? resolveElementStyle();
+  let { nativeProps } = elementStyle;
+  if (isShared && result != null) {
+    if (result.elementStyle == null) {
+      result.elementStyle = elementStyle;
+      if (__DEV__) {
+        // Find code that changes the style of every element that shares it
+        Object.freeze(nativeProps.style);
+      }
+    }
+    // The style is the same object for each element that shares it, so React
+    // Native can skip comparing its properties
+    nativeProps = { ...nativeProps };
   }
 
-  const inheritableStyle = applyInheritedStyles(styleProps, inheritedStyles, {
-    animatedProperties:
-      animationName != null
-        ? [
-            ...(transitionProperties ?? []),
-            ...getAnimatedProperties(animationName)
-          ]
-        : transitionProperties,
-    colorScheme: elementColorScheme,
-    provideInheritableStyle,
-    withInheritedStyle,
-    withTextStyle
-  });
+  if (handlers != null) {
+    applyEventHandlers(nativeProps, handlers);
+  }
 
   return {
     animation,
-    nativeProps: styleProps,
-    inheritableStyle
+    displayInside: elementStyle.displayInside,
+    nativeProps,
+    inheritableStyle: elementStyle.inheritableStyle
   };
 }
 

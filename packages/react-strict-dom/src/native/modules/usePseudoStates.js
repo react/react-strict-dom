@@ -4,15 +4,14 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * @flow strict
+ * @flow strict-local
  */
 
-import type { Style } from '../../types/styles';
-
 import * as React from 'react';
+import { ACTIVE, FOCUS, HOVER } from './styleCache';
 import { shallowEqual } from './shallowEqual';
 
-type InteractionHandlers = {
+export type InteractionHandlers = {
   onBlur?: () => void,
   onFocus?: () => void,
   onMouseEnter?: () => void,
@@ -25,10 +24,9 @@ type InteractionHandlers = {
 };
 
 type Interaction = {
-  active: boolean,
-  focus: boolean,
-  hover: boolean,
-  handlers: ?InteractionHandlers
+  handlers: ?InteractionHandlers,
+  // The pseudo-states that the element is in
+  pseudoStates: number
 };
 
 type PseudoState = Readonly<{
@@ -45,35 +43,16 @@ const initialState: PseudoState = {
   pointerHover: false
 };
 
-// All the pseudo-states share one hook, as most elements don't use any
-export function usePseudoStates(style: Style): Interaction {
+/**
+ * All the pseudo-states share one hook, as most elements don't use any.
+ * 'usedPseudoStates' are the ones that the element has styles for.
+ */
+export function usePseudoStates(usedPseudoStates: number): Interaction {
   const [state, setState] = React.useState<PseudoState>(initialState);
 
-  let isHoverStyledElement = false;
-  let isFocusStyledElement = false;
-  let isActiveStyledElement = false;
-
-  for (const key in style) {
-    const styleValue = style[key];
-    if (styleValue != null && typeof styleValue === 'object') {
-      if (styleValue.hasOwnProperty(':hover')) {
-        isHoverStyledElement = true;
-      }
-      if (styleValue.hasOwnProperty(':focus')) {
-        isFocusStyledElement = true;
-      }
-      if (styleValue.hasOwnProperty(':active')) {
-        isActiveStyledElement = true;
-      }
-      if (
-        isHoverStyledElement &&
-        isFocusStyledElement &&
-        isActiveStyledElement
-      ) {
-        break;
-      }
-    }
-  }
+  const isActiveStyledElement = (usedPseudoStates & ACTIVE) !== 0;
+  const isFocusStyledElement = (usedPseudoStates & FOCUS) !== 0;
+  const isHoverStyledElement = (usedPseudoStates & HOVER) !== 0;
 
   let handlers: ?InteractionHandlers = null;
   if (isHoverStyledElement || isFocusStyledElement || isActiveStyledElement) {
@@ -106,9 +85,10 @@ export function usePseudoStates(style: Style): Interaction {
   }
 
   return {
-    active: state.active,
-    focus: state.focus,
-    hover: state.mouseHover || state.pointerHover,
-    handlers
+    handlers,
+    pseudoStates:
+      (state.active ? ACTIVE : 0) |
+      (state.focus ? FOCUS : 0) |
+      (state.mouseHover || state.pointerHover ? HOVER : 0)
   };
 }

@@ -31,6 +31,7 @@ import {
 } from './isLengthStyleKey';
 import { mediaQueryMatches } from './mediaQueryMatches';
 import { CURRENT_COLOR, processStyle } from './processStyle';
+import { markStaticStyle } from './staticStyles';
 import { resolveVariableReferences } from './customProperties';
 
 export { types } from './types';
@@ -57,7 +58,9 @@ function _create<
         return processStyle(style);
       };
     } else {
-      result[styleName] = processStyle(styles[styleName]);
+      const style = processStyle(val);
+      markStaticStyle(style);
+      result[styleName] = style;
     }
   }
   return result;
@@ -75,6 +78,7 @@ export const createTheme = (
     const customPropName = varName.replace(RE_CAPTURE_VAR_NAME, '$1');
     result[customPropName] = overrides[key];
   }
+  markStaticStyle(result);
   return result;
 };
 
@@ -86,6 +90,16 @@ export const defineConsts = (constants: {
 
 type Tokens = { [key: string]: string };
 let defineVarsCount = 1;
+let variablesVersion = 0;
+
+/**
+ * Variables can be defined after elements have rendered, e.g., by a module that
+ * is loaded later. Styles that were resolved before then could be different.
+ */
+export function getVariablesVersion(): number {
+  return variablesVersion;
+}
+
 export const defineVars = (tokens: CustomProperties): Tokens => {
   const result: Tokens = {};
   for (const key in tokens) {
@@ -101,6 +115,7 @@ export const defineVars = (tokens: CustomProperties): Tokens => {
     // and so it's safe to do so here.
     __customProperties[customPropName] = value;
   }
+  variablesVersion += 1;
   return result;
 };
 
