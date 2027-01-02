@@ -9,6 +9,7 @@
 
 import type { CallbackRef } from '../../types/react';
 import type { HostInstance } from '../../types/renderer.native';
+import type { ElementState } from './useElementState';
 
 import * as React from 'react';
 
@@ -47,10 +48,8 @@ type StrictRefTarget = {
 const memoizedStrictRefs: WeakMap<HostInstance, StrictRefTarget> =
   new WeakMap();
 
-const memoizedMethodNames: WeakMap<
-  interface {},
-  ReadonlyArray<string>
-> = new WeakMap();
+const memoizedMethods: WeakMap<interface {}, PropertyDescriptorMap> =
+  new WeakMap();
 
 const objectPrototype: interface {} | null = Object.getPrototypeOf({});
 
@@ -78,18 +77,39 @@ function unwrapStrictRef(value: unknown): unknown {
   return node != null && memoizedStrictRefs.get(node) === value ? node : value;
 }
 
-// Host nodes of the same class share a prototype, so it is only walked once.
-function getInheritedMethodNames(node: HostInstance): ReadonlyArray<string> {
+function createNodeMethod(name: string) {
+  return function (this: $FlowFixMe, ...args: Array<unknown>): unknown {
+    // The prototype of the wrapper is the node
+    return Object.getPrototypeOf(this)[name](...args.map(unwrapStrictRef));
+  };
+}
+
+/**
+ * Finds the methods that the host node inherits, and creates methods for the
+ * wrapper that call through to the node.
+ *
+ * Reading a method off the wrapper resolves it via the prototype chain but
+ * calls it with the wrapper as the receiver. RN's host node methods read
+ * internals off `this`, and those internals are not reachable from the
+ * wrapper, so `strictRef.focus()` is a no-op while `node.focus()` works.
+ * Own methods of the node are left alone: RN assigns those as closures over
+ * the node, so their receiver does not matter.
+ *
+ * Host nodes of the same class share a prototype, so this is only done once for
+ * each class. The wrappers share the methods, because creating them for each
+ * wrapper uses a lot more memory than the wrapper.
+ */
+function getInheritedMethods(node: HostInstance): PropertyDescriptorMap {
+  const methods: PropertyDescriptorMap = {};
   const nodePrototype: interface {} | null = Object.getPrototypeOf(node);
   if (nodePrototype == null) {
-    return [];
+    return methods;
   }
-  const memoizedNames = memoizedMethodNames.get(nodePrototype);
-  if (memoizedNames != null) {
-    return memoizedNames;
+  const memoized = memoizedMethods.get(nodePrototype);
+  if (memoized != null) {
+    return memoized;
   }
 
-  const methodNames: Set<string> = new Set();
   let proto: interface {} | null = nodePrototype;
   while (proto != null && proto !== objectPrototype) {
     const names: ReadonlyArray<string> = Object.getOwnPropertyNames(proto);
@@ -101,38 +121,18 @@ function getInheritedMethodNames(node: HostInstance): ReadonlyArray<string> {
         typeof Object.getOwnPropertyDescriptor(proto, name)?.value ===
           'function'
       ) {
-        methodNames.add(name);
+        methods[name] = {
+          value: createNodeMethod(name),
+          configurable: true,
+          writable: true
+        };
       }
     }
     proto = Object.getPrototypeOf(proto);
   }
 
-  const result = Array.from(methodNames);
-  memoizedMethodNames.set(nodePrototype, result);
-  return result;
-}
-
-/**
- * Re-exposes the host node's inherited methods as own properties that call
- * through to the node.
- *
- * Reading a method off the wrapper resolves it via the prototype chain but
- * calls it with the wrapper as the receiver. RN's host node methods read
- * internals off `this`, and those internals are not reachable from the
- * wrapper, so `strictRef.focus()` is a no-op while `node.focus()` works.
- * Own methods of the node are left alone: RN assigns those as closures over
- * the node, so their receiver does not matter.
- */
-function bindInheritedMethods(strictRef: StrictRefTarget, node: HostInstance) {
-  for (const name of getInheritedMethodNames(node)) {
-    Object.defineProperty(strictRef, name, {
-      value: (...args: Array<unknown>) =>
-        // $FlowFixMe[prop-missing] - dynamic method call on the RN host node.
-        node[name](...args.map(unwrapStrictRef)),
-      configurable: true,
-      writable: true
-    });
-  }
+  memoizedMethods.set(nodePrototype, methods);
+  return methods;
 }
 
 /**
@@ -161,7 +161,7 @@ function getOrCreateStrictRef(
 
   // Runs before the definitions below so the strict-dom overrides, such as the
   // viewport-scaled `getBoundingClientRect`, still win.
-  bindInheritedMethods(strictRef, node);
+  Object.defineProperties(strictRef, getInheritedMethods(node));
 
   Object.defineProperty(strictRef, 'nodeName', {
     value: tagName.toUpperCase(),
@@ -266,32 +266,51 @@ function attachRef<T>(
   };
 }
 
-/**
- * Returns nothing if there is no 'ref', as attaching a ref to a host element
- * has a cost. The callback is responsible for its own cleanup, because not all
- * callers (e.g., text inputs) support callback refs that return a function.
- */
-export function useStrictDOMElement<T>(
-  ref: React.RefSetter<T>,
-  { tagName, viewportScale }: Options
-): ?CallbackRef<HostInstance> {
-  return React.useMemo(() => {
-    if (ref == null) {
-      return null;
+function createRefCallback<T>(
+  ref: NonNullable<React.RefSetter<T>>,
+  tagName: string,
+  viewportScale: number
+): CallbackRef<HostInstance> {
+  let cleanup: ?() => void = null;
+  return (node: HostInstance | null) => {
+    if (cleanup != null) {
+      cleanup();
+      cleanup = null;
     }
-    let cleanup: ?() => void = null;
-    return (node: HostInstance | null) => {
-      if (cleanup != null) {
-        cleanup();
-        cleanup = null;
-      }
-      if (node == null) {
-        return;
-      }
+    if (node != null) {
       cleanup = attachRef(
         ref,
         getOrCreateStrictRef(node, tagName, viewportScale)
       );
-    };
-  }, [ref, tagName, viewportScale]);
+    }
+  };
+}
+
+/**
+ * Returns nothing if there is no 'ref', as attaching a ref to a host element
+ * has a cost. The callback is responsible for its own cleanup, because not all
+ * callers (e.g., text inputs) support callback refs that return a function.
+ *
+ * The callback is kept in the state of the element, rather than using another hook
+ * that elements without a 'ref' would also need.
+ */
+export function useStrictDOMElement<T>(
+  state: ElementState,
+  ref: React.RefSetter<T>,
+  { tagName, viewportScale }: Options
+): ?CallbackRef<HostInstance> {
+  if (ref == null) {
+    return null;
+  }
+  const { elementRef } = state;
+  if (
+    elementRef != null &&
+    elementRef.ref === ref &&
+    elementRef.viewportScale === viewportScale
+  ) {
+    return elementRef.callback;
+  }
+  const callback = createRefCallback(ref, tagName, viewportScale);
+  state.elementRef = { callback, ref, viewportScale };
+  return callback;
 }

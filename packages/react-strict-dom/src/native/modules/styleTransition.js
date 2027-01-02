@@ -11,9 +11,8 @@ import type {
   CompositeAnimation,
   ReactNativeStyle
 } from '../../types/renderer.native';
-import type { AnimationState } from './styleAnimation';
+import type { ElementState, SetElementState } from './useElementState';
 
-import * as React from 'react';
 import * as ReactNative from '../react-native';
 
 import { errorMsg, warnMsg } from '../../shared/logUtils';
@@ -46,20 +45,7 @@ type Transition = Readonly<{
   timer: Timer
 }>;
 
-type Transitions = Readonly<{ [key: string]: Transition }>;
-
-// Every element has this state, so it's shared by animations and transitions.
-// Each additional hook makes every element slower and use more memory.
-export type MotionState = Readonly<{
-  animation: AnimationState | void,
-  // The style that the next transition starts from
-  style: ReactNativeStyle,
-  transitions: Transitions
-}>;
-
-export type SetMotionState = (
-  state: MotionState | ((prevState: MotionState) => MotionState)
-) => void;
+export type Transitions = Readonly<{ [key: string]: Transition }>;
 
 type TimerConfig = Readonly<{
   delay: number,
@@ -71,7 +57,7 @@ const linear: EasingFunction = (x) => x;
 
 const INPUT_RANGE: ReadonlyArray<number> = [0, 1];
 
-const NO_TRANSITIONS: Transitions = {};
+export const NO_TRANSITIONS: Transitions = {};
 
 const MOTION_PROPERTIES = /^(animation|transition)/;
 
@@ -353,6 +339,8 @@ function getPropertyIndex(
   return -1;
 }
 
+const parsedProperties: Map<unknown, ReadonlyArray<string>> = new Map();
+
 /**
  * The properties that can have a transition. Without 'transitionProperty' it's
  * every property.
@@ -374,9 +362,15 @@ export function getTransitionProperties(
   ) {
     return null;
   }
-  return list(transitionProperty, 'all').map((name) =>
-    name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
-  );
+  // This is called each time an element renders, and there are few values
+  let properties = parsedProperties.get(transitionProperty);
+  if (properties == null) {
+    properties = list(transitionProperty, 'all').map((name) =>
+      name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+    );
+    parsedProperties.set(transitionProperty, properties);
+  }
+  return properties;
 }
 
 export function hasTransition(
@@ -603,55 +597,50 @@ function getNextTransitions(
   return transitions;
 }
 
-export function useMotionState(
-  style: ReactNativeStyle
-): [MotionState, SetMotionState] {
-  return React.useState<MotionState>({
-    animation: undefined,
-    style,
-    transitions: NO_TRANSITIONS
-  });
-}
-
-export function useStyleTransition(
+/**
+ * Replaces the values that are being animated. If a transition needs to start or
+ * end, this updates the state of the element, and React immediately renders it
+ * again.
+ */
+export function applyStyleTransition(
   style: ReactNativeStyle,
-  { animation, style: prevStyle, transitions }: MotionState,
-  setMotionState: SetMotionState,
+  state: ElementState,
+  setState: SetElementState,
   inheritsAnimation: boolean
 ): ReactNativeStyle {
-  React.useEffect(() => {
-    for (const property in transitions) {
-      transitions[property].timer.start();
-    }
-  }, [transitions]);
-
+  const { transitions } = state;
   const properties = getTransitionProperties(style);
   if (properties == null) {
     if (transitions !== NO_TRANSITIONS) {
-      setMotionState({ animation, style, transitions: NO_TRANSITIONS });
+      setState((prevState) => ({
+        ...prevState,
+        style,
+        transitions: NO_TRANSITIONS
+      }));
     }
     return style;
   }
 
+  const prevStyle = state.style ?? style;
   const changes = getChanges(prevStyle, style);
   // The CSS animations of the element also use the JS driver in this case
   const forceJSDriver =
     inheritsAnimation ||
     (style.animationName != null && hasLayoutTransition(style));
   if (shouldUpdate(transitions, properties, changes, forceJSDriver)) {
-    setMotionState({
-      animation,
+    const nextTransitions = getNextTransitions(
       style,
-      transitions: getNextTransitions(
-        style,
-        prevStyle,
-        transitions,
-        properties,
-        changes,
-        forceJSDriver
-      )
-    });
-    // React immediately renders again with the new state
+      prevStyle,
+      transitions,
+      properties,
+      changes,
+      forceJSDriver
+    );
+    setState((prevState) => ({
+      ...prevState,
+      style,
+      transitions: nextTransitions
+    }));
     return style;
   }
 

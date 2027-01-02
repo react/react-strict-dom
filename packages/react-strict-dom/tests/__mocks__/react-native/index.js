@@ -140,8 +140,11 @@ export const View = 'View';
 
 export const experimental_LayoutConformance = 'LayoutConformance';
 
+export const unstable_NativeText = 'NativeText';
+
 export const unstable_NativeView = 'ViewNativeComponent';
 
-export const unstable_TextAncestorContext = 'TextAncestorContext';
+export const unstable_TextAncestorContext =
+  require('react').createContext(false);
 
 export const useWindowDimensions = jest.fn(() => windowDimensions);

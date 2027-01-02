@@ -1,7 +1,10 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<html.*> "a" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="link"
   style={
     {
@@ -16,7 +19,10 @@ exports[`<html.*> "a" default rendering 1`] = `
 `;
 
 exports[`<html.*> "a" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="link"
   style={
     {
@@ -47,7 +53,7 @@ exports[`<html.*> "a" supports additional anchor attributes 1`] = `
 `;
 
 exports[`<html.*> "a" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -77,6 +83,10 @@ exports[`<html.*> "a" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -97,7 +107,7 @@ exports[`<html.*> "a" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "a" supports inline event handlers 1`] = `
@@ -207,7 +217,10 @@ exports[`<html.*> "article" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -216,7 +229,7 @@ exports[`<html.*> "article" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -323,7 +336,10 @@ exports[`<html.*> "aside" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -332,7 +348,7 @@ exports[`<html.*> "aside" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -372,7 +388,10 @@ exports[`<html.*> "aside" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "b" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -385,7 +404,10 @@ exports[`<html.*> "b" default rendering 1`] = `
 `;
 
 exports[`<html.*> "b" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -398,7 +420,7 @@ exports[`<html.*> "b" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "b" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -428,6 +450,10 @@ exports[`<html.*> "b" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -447,7 +473,7 @@ exports[`<html.*> "b" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "b" supports inline event handlers 1`] = `
@@ -488,7 +514,10 @@ exports[`<html.*> "b" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "bdi" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -500,7 +529,10 @@ exports[`<html.*> "bdi" default rendering 1`] = `
 `;
 
 exports[`<html.*> "bdi" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -512,7 +544,7 @@ exports[`<html.*> "bdi" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "bdi" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -542,6 +574,10 @@ exports[`<html.*> "bdi" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -560,7 +596,7 @@ exports[`<html.*> "bdi" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "bdi" supports inline event handlers 1`] = `
@@ -600,7 +636,10 @@ exports[`<html.*> "bdi" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "bdo" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -612,7 +651,10 @@ exports[`<html.*> "bdo" default rendering 1`] = `
 `;
 
 exports[`<html.*> "bdo" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -624,7 +666,7 @@ exports[`<html.*> "bdo" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "bdo" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -654,6 +696,10 @@ exports[`<html.*> "bdo" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -672,7 +718,7 @@ exports[`<html.*> "bdo" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "bdo" supports inline event handlers 1`] = `
@@ -779,7 +825,10 @@ exports[`<html.*> "blockquote" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -788,7 +837,7 @@ exports[`<html.*> "blockquote" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -828,7 +877,10 @@ exports[`<html.*> "blockquote" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "br" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "overflow": "visible",
@@ -837,11 +889,14 @@ exports[`<html.*> "br" default rendering 1`] = `
 >
   
 
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "br" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "overflow": "visible",
@@ -850,11 +905,11 @@ exports[`<html.*> "br" ignores and warns about unsupported attributes 1`] = `
 >
   
 
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "br" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -884,6 +939,10 @@ exports[`<html.*> "br" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -901,7 +960,7 @@ exports[`<html.*> "br" supports global attributes 1`] = `
 >
   
 
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "br" supports inline event handlers 1`] = `
@@ -1032,7 +1091,10 @@ exports[`<html.*> "button" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -1041,7 +1103,7 @@ exports[`<html.*> "button" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </Pressable>
 `;
 
@@ -1084,7 +1146,10 @@ exports[`<html.*> "button" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "code" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1097,7 +1162,10 @@ exports[`<html.*> "code" default rendering 1`] = `
 `;
 
 exports[`<html.*> "code" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1110,7 +1178,7 @@ exports[`<html.*> "code" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "code" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -1140,6 +1208,10 @@ exports[`<html.*> "code" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -1159,7 +1231,7 @@ exports[`<html.*> "code" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "code" supports inline event handlers 1`] = `
@@ -1200,7 +1272,10 @@ exports[`<html.*> "code" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "del" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1213,7 +1288,10 @@ exports[`<html.*> "del" default rendering 1`] = `
 `;
 
 exports[`<html.*> "del" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1226,7 +1304,7 @@ exports[`<html.*> "del" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "del" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -1256,6 +1334,10 @@ exports[`<html.*> "del" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -1275,7 +1357,7 @@ exports[`<html.*> "del" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "del" supports inline event handlers 1`] = `
@@ -1383,7 +1465,10 @@ exports[`<html.*> "div" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -1392,7 +1477,7 @@ exports[`<html.*> "div" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -1432,7 +1517,10 @@ exports[`<html.*> "div" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "em" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1445,7 +1533,10 @@ exports[`<html.*> "em" default rendering 1`] = `
 `;
 
 exports[`<html.*> "em" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -1458,7 +1549,7 @@ exports[`<html.*> "em" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "em" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -1488,6 +1579,10 @@ exports[`<html.*> "em" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -1507,7 +1602,7 @@ exports[`<html.*> "em" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "em" supports inline event handlers 1`] = `
@@ -1615,7 +1710,10 @@ exports[`<html.*> "fieldset" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -1624,7 +1722,7 @@ exports[`<html.*> "fieldset" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -1731,7 +1829,10 @@ exports[`<html.*> "footer" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -1740,7 +1841,7 @@ exports[`<html.*> "footer" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -1847,7 +1948,10 @@ exports[`<html.*> "form" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -1856,7 +1960,7 @@ exports[`<html.*> "form" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -1896,7 +2000,10 @@ exports[`<html.*> "form" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h1" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -1911,7 +2018,10 @@ exports[`<html.*> "h1" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h1" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -1926,7 +2036,7 @@ exports[`<html.*> "h1" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h1" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -1956,6 +2066,10 @@ exports[`<html.*> "h1" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -1976,7 +2090,7 @@ exports[`<html.*> "h1" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h1" supports inline event handlers 1`] = `
@@ -2019,7 +2133,10 @@ exports[`<html.*> "h1" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h2" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2034,7 +2151,10 @@ exports[`<html.*> "h2" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h2" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2049,7 +2169,7 @@ exports[`<html.*> "h2" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h2" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2079,6 +2199,10 @@ exports[`<html.*> "h2" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2099,7 +2223,7 @@ exports[`<html.*> "h2" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h2" supports inline event handlers 1`] = `
@@ -2142,7 +2266,10 @@ exports[`<html.*> "h2" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h3" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2157,7 +2284,10 @@ exports[`<html.*> "h3" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h3" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2172,7 +2302,7 @@ exports[`<html.*> "h3" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h3" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2202,6 +2332,10 @@ exports[`<html.*> "h3" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2222,7 +2356,7 @@ exports[`<html.*> "h3" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h3" supports inline event handlers 1`] = `
@@ -2265,7 +2399,10 @@ exports[`<html.*> "h3" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h4" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2280,7 +2417,10 @@ exports[`<html.*> "h4" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h4" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2295,7 +2435,7 @@ exports[`<html.*> "h4" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h4" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2325,6 +2465,10 @@ exports[`<html.*> "h4" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2345,7 +2489,7 @@ exports[`<html.*> "h4" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h4" supports inline event handlers 1`] = `
@@ -2388,7 +2532,10 @@ exports[`<html.*> "h4" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h5" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2403,7 +2550,10 @@ exports[`<html.*> "h5" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h5" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2418,7 +2568,7 @@ exports[`<html.*> "h5" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h5" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2448,6 +2598,10 @@ exports[`<html.*> "h5" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2468,7 +2622,7 @@ exports[`<html.*> "h5" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h5" supports inline event handlers 1`] = `
@@ -2511,7 +2665,10 @@ exports[`<html.*> "h5" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "h6" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2526,7 +2683,10 @@ exports[`<html.*> "h6" default rendering 1`] = `
 `;
 
 exports[`<html.*> "h6" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   role="heading"
   style={
     {
@@ -2541,7 +2701,7 @@ exports[`<html.*> "h6" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "h6" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2571,6 +2731,10 @@ exports[`<html.*> "h6" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2591,7 +2755,7 @@ exports[`<html.*> "h6" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "h6" supports inline event handlers 1`] = `
@@ -2703,7 +2867,10 @@ exports[`<html.*> "header" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -2712,7 +2879,7 @@ exports[`<html.*> "header" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -2826,7 +2993,10 @@ exports[`<html.*> "hr" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -2835,7 +3005,7 @@ exports[`<html.*> "hr" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -2877,7 +3047,10 @@ exports[`<html.*> "hr" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "i" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -2890,7 +3063,10 @@ exports[`<html.*> "i" default rendering 1`] = `
 `;
 
 exports[`<html.*> "i" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -2903,7 +3079,7 @@ exports[`<html.*> "i" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "i" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -2933,6 +3109,10 @@ exports[`<html.*> "i" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -2952,7 +3132,7 @@ exports[`<html.*> "i" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "i" supports inline event handlers 1`] = `
@@ -3282,7 +3462,10 @@ exports[`<html.*> "input" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "ins" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3295,7 +3478,10 @@ exports[`<html.*> "ins" default rendering 1`] = `
 `;
 
 exports[`<html.*> "ins" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3308,7 +3494,7 @@ exports[`<html.*> "ins" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "ins" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -3338,6 +3524,10 @@ exports[`<html.*> "ins" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -3357,7 +3547,7 @@ exports[`<html.*> "ins" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "ins" supports inline event handlers 1`] = `
@@ -3398,7 +3588,10 @@ exports[`<html.*> "ins" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "kbd" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3411,7 +3604,10 @@ exports[`<html.*> "kbd" default rendering 1`] = `
 `;
 
 exports[`<html.*> "kbd" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3424,7 +3620,7 @@ exports[`<html.*> "kbd" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "kbd" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -3454,6 +3650,10 @@ exports[`<html.*> "kbd" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -3473,7 +3673,7 @@ exports[`<html.*> "kbd" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "kbd" supports inline event handlers 1`] = `
@@ -3514,7 +3714,10 @@ exports[`<html.*> "kbd" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "label" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3526,7 +3729,10 @@ exports[`<html.*> "label" default rendering 1`] = `
 `;
 
 exports[`<html.*> "label" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3538,7 +3744,10 @@ exports[`<html.*> "label" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "label" supports additional label attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -3550,7 +3759,7 @@ exports[`<html.*> "label" supports additional label attributes 1`] = `
 `;
 
 exports[`<html.*> "label" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -3580,6 +3789,10 @@ exports[`<html.*> "label" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -3598,7 +3811,7 @@ exports[`<html.*> "label" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "label" supports inline event handlers 1`] = `
@@ -3717,7 +3930,10 @@ exports[`<html.*> "main" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -3726,7 +3942,7 @@ exports[`<html.*> "main" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -3766,7 +3982,10 @@ exports[`<html.*> "main" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "mark" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "backgroundColor": "yellow",
@@ -3780,7 +3999,10 @@ exports[`<html.*> "mark" default rendering 1`] = `
 `;
 
 exports[`<html.*> "mark" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "backgroundColor": "yellow",
@@ -3794,7 +4016,7 @@ exports[`<html.*> "mark" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "mark" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -3824,6 +4046,10 @@ exports[`<html.*> "mark" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -3844,7 +4070,7 @@ exports[`<html.*> "mark" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "mark" supports inline event handlers 1`] = `
@@ -3953,7 +4179,10 @@ exports[`<html.*> "nav" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -3962,7 +4191,7 @@ exports[`<html.*> "nav" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -4071,7 +4300,10 @@ exports[`<html.*> "ol" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -4080,7 +4312,7 @@ exports[`<html.*> "ol" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -4200,7 +4432,10 @@ exports[`<html.*> "optgroup" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -4209,7 +4444,7 @@ exports[`<html.*> "optgroup" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -4249,7 +4484,10 @@ exports[`<html.*> "optgroup" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "option" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4261,7 +4499,10 @@ exports[`<html.*> "option" default rendering 1`] = `
 `;
 
 exports[`<html.*> "option" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4273,7 +4514,7 @@ exports[`<html.*> "option" ignores and warns about unsupported attributes 1`] = 
 `;
 
 exports[`<html.*> "option" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -4303,6 +4544,10 @@ exports[`<html.*> "option" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -4359,7 +4604,10 @@ exports[`<html.*> "option" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "option" supports input attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4369,11 +4617,14 @@ exports[`<html.*> "option" supports input attributes 1`] = `
   }
 >
   label
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "p" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4385,7 +4636,10 @@ exports[`<html.*> "p" default rendering 1`] = `
 `;
 
 exports[`<html.*> "p" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4397,7 +4651,7 @@ exports[`<html.*> "p" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "p" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -4427,6 +4681,10 @@ exports[`<html.*> "p" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -4445,7 +4703,7 @@ exports[`<html.*> "p" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "p" supports inline event handlers 1`] = `
@@ -4485,7 +4743,10 @@ exports[`<html.*> "p" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "pre" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4498,7 +4759,10 @@ exports[`<html.*> "pre" default rendering 1`] = `
 `;
 
 exports[`<html.*> "pre" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4511,7 +4775,7 @@ exports[`<html.*> "pre" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "pre" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -4541,6 +4805,10 @@ exports[`<html.*> "pre" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -4560,7 +4828,7 @@ exports[`<html.*> "pre" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "pre" supports inline event handlers 1`] = `
@@ -4601,7 +4869,10 @@ exports[`<html.*> "pre" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "s" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4614,7 +4885,10 @@ exports[`<html.*> "s" default rendering 1`] = `
 `;
 
 exports[`<html.*> "s" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4627,7 +4901,7 @@ exports[`<html.*> "s" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "s" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -4657,6 +4931,10 @@ exports[`<html.*> "s" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -4676,7 +4954,7 @@ exports[`<html.*> "s" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "s" supports inline event handlers 1`] = `
@@ -4784,7 +5062,10 @@ exports[`<html.*> "section" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -4793,7 +5074,7 @@ exports[`<html.*> "section" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -4911,7 +5192,10 @@ exports[`<html.*> "select" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -4920,7 +5204,7 @@ exports[`<html.*> "select" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 
@@ -4960,7 +5244,10 @@ exports[`<html.*> "select" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "span" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4972,7 +5259,10 @@ exports[`<html.*> "span" default rendering 1`] = `
 `;
 
 exports[`<html.*> "span" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -4984,7 +5274,7 @@ exports[`<html.*> "span" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "span" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -5014,6 +5304,10 @@ exports[`<html.*> "span" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -5032,7 +5326,7 @@ exports[`<html.*> "span" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "span" supports inline event handlers 1`] = `
@@ -5072,7 +5366,10 @@ exports[`<html.*> "span" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "strong" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5085,7 +5382,10 @@ exports[`<html.*> "strong" default rendering 1`] = `
 `;
 
 exports[`<html.*> "strong" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5098,7 +5398,7 @@ exports[`<html.*> "strong" ignores and warns about unsupported attributes 1`] = 
 `;
 
 exports[`<html.*> "strong" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -5128,6 +5428,10 @@ exports[`<html.*> "strong" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -5147,7 +5451,7 @@ exports[`<html.*> "strong" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "strong" supports inline event handlers 1`] = `
@@ -5188,7 +5492,10 @@ exports[`<html.*> "strong" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "sub" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5200,7 +5507,10 @@ exports[`<html.*> "sub" default rendering 1`] = `
 `;
 
 exports[`<html.*> "sub" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5212,7 +5522,7 @@ exports[`<html.*> "sub" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "sub" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -5242,6 +5552,10 @@ exports[`<html.*> "sub" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -5260,7 +5574,7 @@ exports[`<html.*> "sub" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "sub" supports inline event handlers 1`] = `
@@ -5300,7 +5614,10 @@ exports[`<html.*> "sub" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "sup" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5312,7 +5629,10 @@ exports[`<html.*> "sup" default rendering 1`] = `
 `;
 
 exports[`<html.*> "sup" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5324,7 +5644,7 @@ exports[`<html.*> "sup" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "sup" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -5354,6 +5674,10 @@ exports[`<html.*> "sup" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -5372,7 +5696,7 @@ exports[`<html.*> "sup" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "sup" supports inline event handlers 1`] = `
@@ -5571,7 +5895,10 @@ exports[`<html.*> "textarea" supports inline event handlers 1`] = `
 `;
 
 exports[`<html.*> "u" default rendering 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5584,7 +5911,10 @@ exports[`<html.*> "u" default rendering 1`] = `
 `;
 
 exports[`<html.*> "u" ignores and warns about unsupported attributes 1`] = `
-<Text
+<NativeText
+  accessible={false}
+  allowFontScaling={true}
+  ellipsizeMode="tail"
   style={
     {
       "boxSizing": "content-box",
@@ -5597,7 +5927,7 @@ exports[`<html.*> "u" ignores and warns about unsupported attributes 1`] = `
 `;
 
 exports[`<html.*> "u" supports global attributes 1`] = `
-<Text
+<NativeText
   accessibilityElementsHidden={true}
   accessibilityHint="Description"
   accessibilityLabel="Label"
@@ -5627,6 +5957,10 @@ exports[`<html.*> "u" supports global attributes 1`] = `
     }
   }
   accessibilityViewIsModal={true}
+  accessible={false}
+  allowFontScaling={true}
+  disabled={true}
+  ellipsizeMode="tail"
   focusable={true}
   importantForAccessibility="no-hide-descendants"
   nativeID="some-id"
@@ -5646,7 +5980,7 @@ exports[`<html.*> "u" supports global attributes 1`] = `
   testID="some-test-id"
 >
   children
-</Text>
+</NativeText>
 `;
 
 exports[`<html.*> "u" supports inline event handlers 1`] = `
@@ -5756,7 +6090,10 @@ exports[`<html.*> "ul" supports global attributes 1`] = `
   }
   testID="some-test-id"
 >
-  <Text
+  <NativeText
+    accessible={false}
+    allowFontScaling={true}
+    ellipsizeMode="tail"
     style={
       {
         "overflow": "visible",
@@ -5765,7 +6102,7 @@ exports[`<html.*> "ul" supports global attributes 1`] = `
     }
   >
     children
-  </Text>
+  </NativeText>
 </ViewNativeComponent>
 `;
 

@@ -13,6 +13,8 @@ import type {
   ReactNativeProps
 } from '../../types/renderer.native';
 import type { StrictReactDOMImageProps } from '../../types/StrictReactDOMImageProps';
+import type { Styles } from '../../types/styles';
+import type { ElementStyleOptions } from './useStyleProps';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
@@ -22,6 +24,32 @@ import { useElementContext } from './ContextElement';
 import { useNativeProps } from './useNativeProps';
 import { useStrictDOMElement } from './useStrictDOMElement';
 import * as css from '../css';
+
+const styleOptions: ElementStyleOptions = {
+  provideInheritableStyle: false,
+  withInheritedStyle: false,
+  withTextStyle: false
+};
+
+const MAX_SIZES = 100;
+const sizeStyles: Map<string, Styles> = new Map();
+
+// Images with the same size share a style, so that the result of resolving it is
+// cached
+function getSizeStyle(width: number, height: number): Styles {
+  const key = `${width},${height}`;
+  let style = sizeStyles.get(key);
+  if (style == null) {
+    if (sizeStyles.size >= MAX_SIZES) {
+      sizeStyles.clear();
+    }
+    style = css.create({
+      size: { aspectRatio: width / height, height, width }
+    }).size;
+    sizeStyles.set(key, style);
+  }
+  return style;
+}
 
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
 // without a defensive copy (a hook may not mutate its own return value).
@@ -108,10 +136,6 @@ export function createStrictDOMImageComponent<
       | typeof ReactNative.Image
       | typeof ReactNative.Animated.Image = ReactNative.Image;
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
 
     const { height, width } = props;
 
@@ -122,20 +146,21 @@ export function createStrictDOMImageComponent<
     const defaultProps =
       height != null && width != null
         ? {
-            style: [_defaultProps?.style, styles.aspectRatio(width, height)]
+            style: [_defaultProps?.style, getSizeStyle(width, height)]
           }
         : _defaultProps;
 
-    const { animation, nativeProps } = useNativeProps(
+    const { animation, nativeProps, state } = useNativeProps(
       defaultProps,
       props,
       context,
-      {
-        provideInheritableStyle: false,
-        withInheritedStyle: false,
-        withTextStyle: false
-      }
+      styleOptions
     );
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     applyImageProps(nativeProps, props, elementRef);
 
@@ -166,11 +191,3 @@ export function createStrictDOMImageComponent<
   Component.displayName = `html.${tagName}`;
   return Component;
 }
-
-const styles = css.create({
-  aspectRatio: (width: number, height: number) => ({
-    aspectRatio: width / height,
-    width,
-    height
-  })
-});

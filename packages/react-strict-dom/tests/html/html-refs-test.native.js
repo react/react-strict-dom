@@ -227,6 +227,8 @@ describe('<html.*> refs', () => {
         expect(viewRef.measure()[1]).toBe(viewNodes[i]);
         expect(viewRef.clear).toBe(undefined);
       });
+      // Refs of the same class share their methods
+      expect(viewRefs[0].focus).toBe(viewRefs[1].focus);
       expect(inputRef.focus()[0]).toBe('base');
       expect(inputRef.focus()[1]).toBe(inputNode);
       expect(inputRef.clear()[1]).toBe(inputNode);

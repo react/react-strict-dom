@@ -17,7 +17,7 @@ type Listener = () => void;
 /**
  * The global values that styles can depend on
  */
-type StyleEnvironment = Readonly<{
+export type StyleEnvironment = Readonly<{
   colorScheme: 'light' | 'dark',
   fontScale: number,
   prefersReducedMotion: boolean,
@@ -43,11 +43,17 @@ function createEnvironment(): StyleEnvironment {
   };
 }
 
-function getEnvironment(): StyleEnvironment {
-  if (currentEnvironment == null) {
-    currentEnvironment = createEnvironment();
+export function getEnvironment(): StyleEnvironment {
+  let environment = currentEnvironment;
+  // There are no listeners for changes until an element subscribes
+  if (environment == null || !isInitialized) {
+    const nextEnvironment = createEnvironment();
+    if (environment == null || !shallowEqual(nextEnvironment, environment)) {
+      environment = nextEnvironment;
+      currentEnvironment = nextEnvironment;
+    }
   }
-  return currentEnvironment;
+  return environment;
 }
 
 function updateEnvironment() {
@@ -88,7 +94,7 @@ function ensureInitialized() {
   updateEnvironment();
 }
 
-function subscribe(listener: Listener): () => void {
+export function subscribeToEnvironment(listener: Listener): () => void {
   listeners.add(listener);
   ensureInitialized();
   return () => {
@@ -101,5 +107,9 @@ function subscribe(listener: Listener): () => void {
  * each element only needs to subscribe once.
  */
 export function useStyleEnvironment(): StyleEnvironment {
-  return React.useSyncExternalStore(subscribe, getEnvironment, getEnvironment);
+  return React.useSyncExternalStore(
+    subscribeToEnvironment,
+    getEnvironment,
+    getEnvironment
+  );
 }

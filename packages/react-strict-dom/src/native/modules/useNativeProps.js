@@ -11,14 +11,19 @@ import type { CustomProperties } from '../../types/styles';
 import type { ReactNativeProps } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
 import type { Style } from '../../types/styles';
-import type { ElementContext } from './ContextElement';
+import type { DisplayInside, ElementContext } from './ContextElement';
+import type { ElementStyleOptions, StyleResult } from './useStyleProps';
 import type { StyleAnimationProps } from './styleAnimation';
+import type { ElementState } from './useElementState';
 
-import { createClickHandler } from './createClickHandler';
+import { getClickHandler } from './createClickHandler';
 import { errorMsg, warnMsg } from '../../shared/logUtils';
-import { extractStyleThemes } from './extractStyleThemes';
 import { isPropAllowed } from '../../shared/isPropAllowed';
-import { extendCustomProperties } from './ContextElement';
+import {
+  extendCustomProperties,
+  extendCustomPropertiesWithTheme
+} from './ContextElement';
+import { StyleCache } from './styleCache';
 import { useStyleProps } from './useStyleProps';
 
 type StrictProps = Readonly<{
@@ -70,6 +75,30 @@ function combineEventHandlers<A, B>(
   };
 }
 
+// The most common props. Most elements don't have others, and it takes time to
+// read all of them.
+function applyCommonProps(
+  nativeProps: ReactNativeProps,
+  { children, onClick }: StrictProps
+): void {
+  if (typeof children !== 'function') {
+    nativeProps.children = children;
+  }
+  // TODO: remove once PointerEvent onClick is available
+  if (onClick != null) {
+    nativeProps.onPress = getClickHandler(onClick);
+  }
+}
+
+function hasOtherProps(props: StrictProps): boolean {
+  for (const key in props) {
+    if (key !== 'children' && key !== 'onClick' && key !== 'style') {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps` (built
 // fresh each render by `useStyleProps`) without a defensive copy.
 function applyHtmlProps(
@@ -96,12 +125,9 @@ function applyHtmlProps(
     'aria-valuemin': ariaValueMin,
     'aria-valuenow': ariaValueNow,
     'aria-valuetext': ariaValueText,
-    children,
     'data-testid': dataTestID,
-    hidden,
     id,
     onBlur,
-    onClick,
     onFocus,
     onGotPointerCapture,
     onLostPointerCapture,
@@ -128,19 +154,9 @@ function applyHtmlProps(
     tabIndex
   } = props;
 
-  const displayValue = nativeProps.style.display;
-  // 'hidden' polyfill (only if "display" is not set)
-  if (displayValue == null && hidden && hidden !== 'until-found') {
-    nativeProps.style.display = 'none';
-  }
-
   /**
    * Resolve common props
    */
-
-  if (typeof children !== 'function') {
-    nativeProps.children = children;
-  }
 
   if (ariaDescription != null) {
     nativeProps.accessibilityHint = ariaDescription;
@@ -229,10 +245,6 @@ function applyHtmlProps(
 
   if (onBlur != null) {
     nativeProps.onBlur = combineEventHandlers(nativeProps.onBlur, onBlur);
-  }
-  // TODO: remove once PointerEvent onClick is available
-  if (onClick != null) {
-    nativeProps.onPress = createClickHandler(onClick);
   }
   if (onFocus != null) {
     nativeProps.onFocus = combineEventHandlers(nativeProps.onFocus, onFocus);
@@ -341,60 +353,60 @@ export function applyToggleButtonRole(
 /**
  * Produces the relevant React Native props to implement the global HTML props.
  */
-type OptionsType = {
-  provideInheritableStyle: boolean,
-  withTextStyle: boolean,
-  withInheritedStyle: boolean
-};
 type ReturnType = {
   animation: ?StyleAnimationProps,
   customProperties: CustomProperties,
+  displayInside: DisplayInside,
   nativeProps: ReactNativeProps,
-  inheritableStyle: ?Style
+  inheritableStyle: ?Style,
+  state: ElementState
 };
+
+const styleCache: StyleCache<StyleResult> = new StyleCache();
 
 export function useNativeProps(
   defaultProps: ?StrictProps,
   props: StrictProps,
   context: ElementContext,
-  options: OptionsType
+  elementOptions: ElementStyleOptions
 ): ReturnType {
   if (__DEV__) {
     validateStrictProps(props);
   }
 
-  const { dir, style } = props;
+  const { dir, hidden, style } = props;
 
   /**
    * Resolve style props
    */
 
-  const renderStyle = [defaultProps?.style ?? null, style];
+  const entry = styleCache.getEntry(defaultProps?.style, style);
+  const { theme } = entry;
+  let { customProperties } = context;
+  if (theme != null) {
+    customProperties = entry.isStatic
+      ? extendCustomPropertiesWithTheme(customProperties, theme)
+      : extendCustomProperties(customProperties, theme);
+  }
 
-  const [extractedStyle, theme] = extractStyleThemes(renderStyle);
-  const customProperties =
-    theme != null
-      ? extendCustomProperties(context.customProperties, theme)
-      : context.customProperties;
-
-  const { animation, nativeProps, inheritableStyle } = useStyleProps(
-    extractedStyle,
-    context,
-    {
+  const { animation, displayInside, nativeProps, inheritableStyle, state } =
+    useStyleProps(entry, context, elementOptions, {
       customProperties,
-      provideInheritableStyle: options.provideInheritableStyle,
-      withTextStyle: options.withTextStyle,
-      withInheritedStyle: options.withInheritedStyle,
+      isHidden: Boolean(hidden) && hidden !== 'until-found',
       writingDirection: dir
-    }
-  );
+    });
 
-  applyHtmlProps(nativeProps, props);
+  applyCommonProps(nativeProps, props);
+  if (hasOtherProps(props)) {
+    applyHtmlProps(nativeProps, props);
+  }
 
   return {
     animation,
     customProperties,
+    displayInside,
     nativeProps,
-    inheritableStyle
+    inheritableStyle,
+    state
   };
 }

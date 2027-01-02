@@ -48,6 +48,7 @@ type ReactNativeProps = {
     text?: ?string
   },
   accessibilityViewIsModal?: ?boolean,
+  allowFontScaling?: ?boolean,
   autoCapitalize?: ?('none' | 'sentences' | 'words' | 'characters'),
   autoComplete?: ?string,
   alt?: ?Stringish,
@@ -59,6 +60,7 @@ type ReactNativeProps = {
   defaultValue?: TextInputProps['defaultValue'],
   disabled?: ?boolean,
   editable?: TextInputProps['editable'],
+  ellipsizeMode?: ?('head' | 'middle' | 'tail' | 'clip'),
   enterKeyHint?: TextInputProps['enterKeyHint'],
   fadeDuration?: ImageProps['fadeDuration'],
   focusable?: ?boolean,

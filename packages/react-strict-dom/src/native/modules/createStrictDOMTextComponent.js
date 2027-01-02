@@ -13,6 +13,8 @@ import type {
   ReactNativeProps
 } from '../../types/renderer.native';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
+import type { DisplayInside } from './ContextElement';
+import type { ElementStyleOptions } from './useStyleProps';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
@@ -23,6 +25,7 @@ import {
   useElementContext
 } from './ContextElement';
 import { StyleAnimation } from './styleAnimation';
+import { applyNativeTextProps, canUseNativeText } from './nativeText';
 import { createClickHandler } from './createClickHandler';
 import { openLink } from './openLink';
 import { applyToggleButtonRole, useNativeProps } from './useNativeProps';
@@ -32,6 +35,34 @@ type StrictProps = Readonly<{
   ...StrictPropsOriginal,
   children?: React.Node | ((nativeProps: ReactNativeProps) => React.Node)
 }>;
+
+function applyElementStyle(nativeProps: ReactNativeProps): DisplayInside {
+  const { numberOfLines, style } = nativeProps;
+
+  // Workaround: Android doesn't support ellipsis truncation if Text is selectable
+  // See #136
+  if (ReactNative.Platform.OS === 'android' && numberOfLines != null) {
+    style.userSelect = 'none';
+  }
+
+  // Native components historically clip text. Opt into web-style default of
+  // visible overflow by default
+  style.overflow ??= 'visible';
+
+  return 'flow';
+}
+
+const styleOptions: ElementStyleOptions = {
+  applyElementStyle,
+  provideInheritableStyle: true,
+  withInheritedStyle: true,
+  withTextStyle: true
+};
+
+const styleOptionsWithoutChildren: ElementStyleOptions = {
+  ...styleOptions,
+  provideInheritableStyle: false
+};
 
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
 // without a defensive copy (a hook may not mutate its own return value).
@@ -70,25 +101,6 @@ function applyTextProps(
   if (elementRef != null) {
     nativeProps.ref = elementRef;
   }
-
-  // Workaround: Android doesn't support ellipsis truncation if Text is selectable
-  // See #136
-  const disableUserSelect =
-    ReactNative.Platform.OS === 'android' &&
-    nativeProps.numberOfLines != null &&
-    nativeProps.style.userSelect !== 'none';
-
-  // $FlowExpectedError[unsafe-object-assign]
-  nativeProps.style = Object.assign(
-    nativeProps.style,
-    disableUserSelect ? { userSelect: 'none' } : null
-  );
-
-  // Native components historically clip text. Opt into web-style default of
-  // visible overflow by default
-  if (nativeProps.style.overflow == null) {
-    nativeProps.style.overflow = 'visible';
-  }
 }
 
 export function createStrictDOMTextComponent<T, P extends StrictProps>(
@@ -98,25 +110,35 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
   component Component(ref?: React.RefSetter<T>, ...props: P) {
     let NativeComponent:
       | typeof ReactNative.Text
+      | typeof ReactNative.NativeText
       | typeof ReactNative.Animated.Text = ReactNative.Text;
+    const hasTextAncestor = React.useContext(ReactNative.TextAncestorContext);
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
 
     /**
      * Resolve global HTML and style props
      */
 
-    const { animation, customProperties, nativeProps, inheritableStyle } =
-      useNativeProps(defaultProps, props, context, {
-        provideInheritableStyle:
-          (tagName !== 'br' && tagName !== 'option') ||
-          hasElementChildren(props.children),
-        withInheritedStyle: true,
-        withTextStyle: true
-      });
+    const {
+      animation,
+      customProperties,
+      nativeProps,
+      inheritableStyle,
+      state
+    } = useNativeProps(
+      defaultProps,
+      props,
+      context,
+      (tagName !== 'br' && tagName !== 'option') ||
+        hasElementChildren(props.children)
+        ? styleOptions
+        : styleOptionsWithoutChildren
+    );
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     applyTextProps(nativeProps, props, tagName, elementRef);
     applyToggleButtonRole(nativeProps, props);
@@ -124,6 +146,14 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
     // Use Animated components if necessary
     if (nativeProps.animated === true) {
       NativeComponent = ReactNative.Animated.Text;
+    } else if (
+      // Text within other text has a different native component
+      !hasTextAncestor &&
+      typeof props.children !== 'function' &&
+      canUseNativeText(nativeProps)
+    ) {
+      NativeComponent = ReactNative.NativeText;
+      applyNativeTextProps(nativeProps);
     }
 
     /**

@@ -528,6 +528,9 @@ exports[`css.create() properties inset: insetInlineStart 1`] = `
 
 exports[`css.create() properties isolation 1`] = `
 {
+  "accessible": false,
+  "allowFontScaling": true,
+  "ellipsizeMode": "tail",
   "style": {
     "boxSizing": "content-box",
     "isolation": "isolate",
@@ -1966,6 +1969,9 @@ exports[`css.create() properties: "transition" width transition: start 1`] = `
 
 exports[`css.create() pseudo-elements ::placeholder syntax: placeholderTextColor 1`] = `
 {
+  "accessible": false,
+  "allowFontScaling": true,
+  "ellipsizeMode": "tail",
   "placeholderTextColor": "red",
   "style": {
     "boxSizing": "content-box",

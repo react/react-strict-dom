@@ -6,6 +6,8 @@
 
 * [Native] React Strict DOM and React Strict Animated now require `react-native >=0.88.2`.
 * [Native] `compat.native` only passes a `ref` to its function if it was given one. Code that calls `nativeProps.ref` should use `nativeProps.ref?.(node)`. This doesn't affect `as="input"` and `as="textarea"`, which always pass a `ref`.
+* [Native] The `style` in the `nativeProps` of `compat.native` can be shared by several elements, so it must not be changed. Create a new object instead, e.g., `{ ...nativeProps.style, opacity: 0 }`. It is frozen in development to find code that changes it.
+* [Native] Most text is rendered with the native component that React Native's `Text` uses, instead of `Text`. Snapshot tests of native elements need to be updated, and tests that mock `react-native` need to include `unstable_NativeText`.
 * [Native] Tests that mock `useColorScheme` or `useWindowDimensions` to change styles need to mock `Appearance` and `Dimensions` instead.
 * [Native] CSS variable names are no longer converted to camelCase, and must match exactly, as on web. `var(--root-color)` doesn't find a variable named `--rootColor`.
 * [Native] Names in the `customProperties` of `contexts.ThemeProvider` must include the `--` prefix, e.g., `{ '--rootColor': 'red' }` instead of `{ rootColor: 'red' }`.
@@ -54,6 +56,7 @@
 * [Native] Memoized components within a theme no longer render each time that the element with the theme does.
 * [Native] `contexts.ThemeProvider` adds to the variables from `css.defineVars` and outer providers, instead of replacing them.
 * [Native] Variables from `css.defineVars` are found within themes that were rendered before the variables were defined, e.g., by a lazily-loaded module.
+* [Native] When the screen size, color scheme, or a similar preference changes, elements only render again if their styles could be different.
 * [TypeScript] The published types no longer contain errors when `skipLibCheck` is `false`.
 * [TypeScript] Themes can be passed to `style`.
 * [TypeScript] Optional props accept `undefined` when using `exactOptionalPropertyTypes`.

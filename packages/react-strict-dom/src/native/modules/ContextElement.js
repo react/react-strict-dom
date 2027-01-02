@@ -11,9 +11,10 @@ import type { CustomProperties, Style } from '../../types/styles';
 
 import * as React from 'react';
 import { __customProperties } from '../css';
+import { memoizePair } from './memoizePair';
 import { shallowEqual } from './shallowEqual';
 
-type DisplayInside = 'flow' | 'flex';
+export type DisplayInside = 'flow' | 'flex';
 
 /**
  * What an element inherits from its ancestors. Most elements need all of these
@@ -74,17 +75,33 @@ export function extendCustomProperties(
   );
 }
 
+/**
+ * The same, for a theme that never changes. Elements with the same theme share
+ * the result.
+ */
+export const extendCustomPropertiesWithTheme: (
+  inheritedCustomProperties: CustomProperties,
+  theme: CustomProperties
+) => CustomProperties = memoizePair(extendCustomProperties);
+
+// Elements with the same styles share the result, so that their descendants can
+// share the styles that they inherit
+const mergeInheritedStyles = memoizePair(
+  (inheritedStyles: Style, inheritableStyle: Style): Style => {
+    const result: { ...Style } = {};
+    // $FlowExpectedError[unsafe-object-assign]
+    Object.assign(result, inheritedStyles, inheritableStyle);
+    return result;
+  }
+);
+
 export function extendInheritedStyles(
   inheritedStyles: Style,
   inheritableStyle: ?Style
 ): Style {
-  if (inheritableStyle == null) {
-    return inheritedStyles;
-  }
-  const result: { ...Style } = {};
-  // $FlowExpectedError[unsafe-object-assign]
-  Object.assign(result, inheritedStyles, inheritableStyle);
-  return result;
+  return inheritableStyle != null
+    ? mergeInheritedStyles(inheritedStyles, inheritableStyle)
+    : inheritedStyles;
 }
 
 function isEqualContext(a: ElementContext, b: ElementContext): boolean {
