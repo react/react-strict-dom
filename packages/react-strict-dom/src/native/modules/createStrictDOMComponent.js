@@ -206,10 +206,6 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
         ? ReactNative.Pressable
         : ReactNative.ViewNativeComponent;
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
     const hasTextAncestor = React.useContext(ReactNative.TextAncestorContext);
 
     /**
@@ -221,7 +217,8 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       customProperties,
       displayInside,
       nativeProps,
-      inheritableStyle
+      inheritableStyle,
+      state
     } = useNativeProps(defaultProps, props, context, styleOptions);
 
     if (
@@ -230,6 +227,11 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
     ) {
       NativeComponent = ReactNative.Pressable;
     }
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     applyViewProps(
       nativeProps,

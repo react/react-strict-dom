@@ -7,7 +7,11 @@
  * @flow strict-local
  */
 
-import type { ReactNativeStyle } from '../../types/renderer.native';
+import type { CallbackRef } from '../../types/react';
+import type {
+  HostInstance,
+  ReactNativeStyle
+} from '../../types/renderer.native';
 import type { AnimationState } from './styleAnimation';
 import type { StyleEnvironment } from './useStyleEnvironment';
 import type { Transitions } from './styleTransition';
@@ -18,6 +22,12 @@ import { NO_TRANSITIONS } from './styleTransition';
 
 export type ElementState = {
   readonly animation: AnimationState | void,
+  // The last ref that was given to the native component
+  elementRef: ?Readonly<{
+    callback: CallbackRef<HostInstance>,
+    ref: unknown,
+    viewportScale: number
+  }>,
   // The pseudo-states that the element is in
   readonly pseudoStates: number,
   // The style that the next transition starts from. It's set once the style of a
@@ -32,6 +42,7 @@ export type SetElementState = (
 
 const createState = (): ElementState => ({
   animation: undefined,
+  elementRef: null,
   pseudoStates: 0,
   style: null,
   transitions: NO_TRANSITIONS

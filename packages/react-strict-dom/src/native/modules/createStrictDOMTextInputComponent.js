@@ -266,22 +266,23 @@ export function createStrictDOMTextInputComponent<
       | typeof ReactNative.TextInput
       | typeof AnimatedTextInput = ReactNative.TextInput;
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
-    const [mergedRef, cacheSelection] = useSelectionCache(elementRef);
 
     /**
      * Resolve global HTML and style props
      */
 
-    const { animation, nativeProps } = useNativeProps(
+    const { animation, nativeProps, state } = useNativeProps(
       defaultProps,
       props,
       context,
       styleOptions
     );
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
+    const [mergedRef, cacheSelection] = useSelectionCache(elementRef);
 
     applyTextInputProps(nativeProps, props, tagName, mergedRef, cacheSelection);
 

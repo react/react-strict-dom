@@ -17,6 +17,7 @@ import type {
 import type { DisplayInside, ElementContext } from './ContextElement';
 import type { InteractionHandlers } from './pseudoStates';
 import type { StyleAnimationProps } from './styleAnimation';
+import type { ElementState } from './useElementState';
 import type { StyleEntry } from './styleCache';
 
 import * as css from '../css';
@@ -242,7 +243,8 @@ export function useStyleProps(
   animation: ?StyleAnimationProps,
   displayInside: DisplayInside,
   nativeProps: ReactNativeProps,
-  inheritableStyle: ?Style
+  inheritableStyle: ?Style,
+  state: ElementState
 } {
   const { withInheritedStyle, withTextStyle } = elementOptions;
   const { customProperties, isHidden, writingDirection: dir } = options;
@@ -428,7 +430,8 @@ export function useStyleProps(
     animation,
     displayInside: elementStyle.displayInside,
     nativeProps,
-    inheritableStyle: elementStyle.inheritableStyle
+    inheritableStyle: elementStyle.inheritableStyle,
+    state
   };
 }
 

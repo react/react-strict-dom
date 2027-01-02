@@ -114,25 +114,31 @@ export function createStrictDOMTextComponent<T, P extends StrictProps>(
       | typeof ReactNative.Animated.Text = ReactNative.Text;
     const hasTextAncestor = React.useContext(ReactNative.TextAncestorContext);
     const context = useElementContext();
-    const elementRef = useStrictDOMElement<T>(ref, {
-      tagName,
-      viewportScale: context.viewportScale
-    });
 
     /**
      * Resolve global HTML and style props
      */
 
-    const { animation, customProperties, nativeProps, inheritableStyle } =
-      useNativeProps(
-        defaultProps,
-        props,
-        context,
-        (tagName !== 'br' && tagName !== 'option') ||
-          hasElementChildren(props.children)
-          ? styleOptions
-          : styleOptionsWithoutChildren
-      );
+    const {
+      animation,
+      customProperties,
+      nativeProps,
+      inheritableStyle,
+      state
+    } = useNativeProps(
+      defaultProps,
+      props,
+      context,
+      (tagName !== 'br' && tagName !== 'option') ||
+        hasElementChildren(props.children)
+        ? styleOptions
+        : styleOptionsWithoutChildren
+    );
+
+    const elementRef = useStrictDOMElement(state, ref, {
+      tagName,
+      viewportScale: context.viewportScale
+    });
 
     applyTextProps(nativeProps, props, tagName, elementRef);
     applyToggleButtonRole(nativeProps, props);
