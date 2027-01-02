@@ -20,18 +20,27 @@ type Props = Readonly<{
   inheritedStyles: Style
 }>;
 
+const cachedProps: WeakMap<Style, ReactNativeProps> = new WeakMap();
+
+// The only styles are inherited, so text with the same parent styles shares them
+function getTextProps(inheritedStyles: Style): ReactNativeProps {
+  let nativeProps = cachedProps.get(inheritedStyles);
+  if (nativeProps == null) {
+    // React Native clips text by default
+    nativeProps = { style: { overflow: 'visible' } } as ReactNativeProps;
+    applyInheritedStyles(nativeProps, inheritedStyles, {
+      provideInheritableStyle: false,
+      withInheritedStyle: true,
+      withTextStyle: true
+    });
+    cachedProps.set(inheritedStyles, nativeProps);
+  }
+  return nativeProps;
+}
+
 export function TextString(props: Props): React.Node {
   const { children, inheritedStyles } = props;
-
-  // React Native clips text by default
-  const nativeProps: ReactNativeProps = { style: { overflow: 'visible' } };
-
-  // The only other styles are inherited, so no style hooks are needed
-  applyInheritedStyles(nativeProps, inheritedStyles, {
-    provideInheritableStyle: false,
-    withInheritedStyle: true,
-    withTextStyle: true
-  });
+  const nativeProps = getTextProps(inheritedStyles);
 
   const NativeComponent =
     nativeProps.animated === true

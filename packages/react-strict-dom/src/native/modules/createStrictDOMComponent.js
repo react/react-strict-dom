@@ -14,7 +14,8 @@ import type {
 } from '../../types/renderer.native';
 import type { Style } from '../../types/styles';
 import type { StrictProps as StrictPropsOriginal } from '../../types/StrictProps';
-import type { ElementContext } from './ContextElement';
+import type { DisplayInside, ElementContext } from './ContextElement';
+import type { ElementStyleOptions } from './useStyleProps';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
@@ -96,6 +97,45 @@ function getTextContent(children: React.Node): ?string {
   return textContent;
 }
 
+function applyElementStyle(
+  nativeProps: ReactNativeProps,
+  displayInsideValue: ?DisplayInside
+): DisplayInside {
+  if (__DEV__) {
+    const nativeStyle = nativeProps.style;
+    // Error message if the element is not a flex child but tries to use flex.
+    // This can't be known if the parent is a React Native element.
+    if (displayInsideValue === 'flow') {
+      ['flex', 'flexBasis', 'flexGrow', 'flexShrink'].forEach((styleProp) => {
+        const value = nativeStyle[styleProp];
+        if (value != null) {
+          errorMsg(
+            `"display:flex" is required on the parent for "${styleProp}" to have an effect.`
+          );
+        }
+      });
+    }
+    if (displayInsideValue !== 'flex') {
+      // Error message if the element is not a flex child but tries to use
+      // zIndex without non-static position
+      if (nativeStyle.zIndex != null && nativeStyle.position === 'static') {
+        errorMsg(
+          '"position:static" prevents "zIndex" from having an effect. Try setting "position" to something other than "static".'
+        );
+      }
+    }
+  }
+
+  return applyDisplayStyle(nativeProps.style, displayInsideValue ?? 'flow');
+}
+
+const styleOptions: ElementStyleOptions = {
+  applyElementStyle,
+  provideInheritableStyle: true,
+  withInheritedStyle: false,
+  withTextStyle: false
+};
+
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
 // without a defensive copy (a hook may not mutate its own return value).
 function applyViewProps(
@@ -104,9 +144,9 @@ function applyViewProps(
   isPressable: boolean,
   disabled: boolean,
   elementRef: ?CallbackRef<HostInstance>,
-  { displayInside: displayInsideValue, inheritedStyles }: ElementContext,
+  { inheritedStyles }: ElementContext,
   inheritableStyle: ?Style
-): 'flow' | 'flex' {
+): void {
   // Tag-specific props
 
   if (tagName === 'button') {
@@ -155,43 +195,12 @@ function applyViewProps(
       />
     );
   }
-
-  if (__DEV__) {
-    const nativeStyle = nativeProps.style;
-    // Error message if the element is not a flex child but tries to use flex.
-    // This can't be known if the parent is a React Native element.
-    if (displayInsideValue === 'flow') {
-      ['flex', 'flexBasis', 'flexGrow', 'flexShrink'].forEach((styleProp) => {
-        const value = nativeStyle[styleProp];
-        if (value != null) {
-          errorMsg(
-            `"display:flex" is required on the parent for "${styleProp}" to have an effect.`
-          );
-        }
-      });
-    }
-    if (displayInsideValue !== 'flex') {
-      // Error message if the element is not a flex child but tries to use
-      // zIndex without non-static position
-      if (nativeStyle.zIndex != null && nativeStyle.position === 'static') {
-        errorMsg(
-          '"position:static" prevents "zIndex" from having an effect. Try setting "position" to something other than "static".'
-        );
-      }
-    }
-  }
-
-  return applyDisplayStyle(nativeProps.style, displayInsideValue ?? 'flow');
 }
 
 export function createStrictDOMComponent<T, P extends StrictProps>(
   tagName: string,
   defaultProps?: P
 ): component(ref?: React.RefSetter<T>, ...P) {
-  const provideInheritableStyle =
-    // $FlowFixMe[invalid-compare]
-    tagName !== 'br' || tagName !== 'hr' || tagName !== 'option';
-
   component Component(ref: React.RefSetter<T>, ...props: P) {
     let NativeComponent:
       | typeof ReactNative.Pressable
@@ -212,12 +221,13 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
      * Resolve global HTML and style props
      */
 
-    const { animation, customProperties, nativeProps, inheritableStyle } =
-      useNativeProps(defaultProps, props, context, {
-        provideInheritableStyle,
-        withInheritedStyle: false,
-        withTextStyle: false
-      });
+    const {
+      animation,
+      customProperties,
+      displayInside,
+      nativeProps,
+      inheritableStyle
+    } = useNativeProps(defaultProps, props, context, styleOptions);
 
     if (
       nativeProps.onPress != null &&
@@ -226,7 +236,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       NativeComponent = ReactNative.Pressable;
     }
 
-    const nextDisplayInsideValue = applyViewProps(
+    applyViewProps(
       nativeProps,
       tagName,
       NativeComponent === ReactNative.Pressable,
@@ -255,7 +265,7 @@ export function createStrictDOMComponent<T, P extends StrictProps>(
       <ProvideElementContext
         children={node}
         customProperties={customProperties}
-        displayInside={nextDisplayInsideValue}
+        displayInside={displayInside}
         inheritableStyle={inheritableStyle}
       />
     );

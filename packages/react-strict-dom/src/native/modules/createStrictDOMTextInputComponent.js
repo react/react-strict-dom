@@ -14,6 +14,7 @@ import type {
 } from '../../types/renderer.native';
 import type { StrictReactDOMInputProps } from '../../types/StrictReactDOMInputProps';
 import type { StrictReactDOMTextAreaProps } from '../../types/StrictReactDOMTextAreaProps';
+import type { ElementStyleOptions } from './useStyleProps';
 
 import * as React from 'react';
 import * as ReactNative from '../react-native';
@@ -81,6 +82,12 @@ function useSelectionCache(
 
   return [nodeCallbackRef, cacheSelection];
 }
+
+const styleOptions: ElementStyleOptions = {
+  provideInheritableStyle: false,
+  withInheritedStyle: false,
+  withTextStyle: true
+};
 
 // Plain (non-hook) helper so it can mutate the caller-owned `nativeProps`
 // without a defensive copy (a hook may not mutate its own return value).
@@ -273,11 +280,7 @@ export function createStrictDOMTextInputComponent<
       defaultProps,
       props,
       context,
-      {
-        provideInheritableStyle: false,
-        withInheritedStyle: false,
-        withTextStyle: true
-      }
+      styleOptions
     );
 
     applyTextInputProps(nativeProps, props, tagName, mergedRef, cacheSelection);

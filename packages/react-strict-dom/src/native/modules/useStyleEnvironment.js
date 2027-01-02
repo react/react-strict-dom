@@ -17,7 +17,7 @@ type Listener = () => void;
 /**
  * The global values that styles can depend on
  */
-type StyleEnvironment = Readonly<{
+export type StyleEnvironment = Readonly<{
   colorScheme: 'light' | 'dark',
   fontScale: number,
   prefersReducedMotion: boolean,

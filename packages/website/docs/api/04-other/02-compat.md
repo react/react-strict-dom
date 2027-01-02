@@ -40,7 +40,7 @@ export component Foo(...props: FooProps) {
 * `...reactStrictDOMProps`
   * Any props accepted by `html.*` elements.
 * `children: (nativeProps) => React.Node`
-  * Must be a function, which receives the computed `nativeProps` as the only argument and returns a React Native element.
+  * Must be a function, which receives the computed `nativeProps` as the only argument and returns a React Native element. Elements can share the same `nativeProps.style`, so it must not be changed. Use a new object instead, e.g., `{ ...nativeProps.style, opacity: 0 }`.
 * `as: 'div' | 'img' | 'input' | 'span' | 'textarea'`
   * Tells the component which base HTML element type to use when translating the props for native. For example, if rendering to a multiline `TextInput`, use `textarea`. Defaults to `div`.
 
