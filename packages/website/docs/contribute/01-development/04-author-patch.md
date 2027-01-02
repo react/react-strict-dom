@@ -113,6 +113,8 @@ To compare the results of a patch to the base branch, first run these tasks from
 npm run compare -w benchmarks -- <path-to-base.json> <path-to-patch.json>
 ```
 
+To combine the results of every benchmark in one report, as CI does, use paths to two directories instead. Each should contain `perf.json`, `memory.json`, and `size.json`.
+
 The speed of a computer changes over time, so the `perf` results are more reliable if runs of the base branch and of the patch alternate, as they do in CI. Run `node packages/benchmarks/render/build.js` from `main`, and copy `packages/benchmarks/render/build` to another directory. Then run this from the patch, and compare the two files. The `memory` benchmark has the same options.
 
 ```

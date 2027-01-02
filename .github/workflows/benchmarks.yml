@@ -25,9 +25,12 @@ jobs:
         node-version: '22.x'
     - name: 'Setup temporary files'
       run: |
+        RESULTS=$(mktemp -d)
+        mkdir $RESULTS/base $RESULTS/patch
+        echo "RESULTS=$RESULTS" >> $GITHUB_ENV
         echo "BASE_BUILD=$(mktemp -d)" >> $GITHUB_ENV
-        echo "BASE_JSON=$(mktemp)" >> $GITHUB_ENV
-        echo "PATCH_JSON=$(mktemp)" >> $GITHUB_ENV
+        echo "BASE_JSON=$RESULTS/base/${{ matrix.benchmark }}.json" >> $GITHUB_ENV
+        echo "PATCH_JSON=$RESULTS/patch/${{ matrix.benchmark }}.json" >> $GITHUB_ENV
     - name: 'Install base'
       run: |
         git checkout -f ${{ github.sha }}^1
@@ -38,8 +41,7 @@ jobs:
         if npm run size -w benchmarks -- -o ${{ env.BASE_JSON }}; then
           echo "Ran successfully on base branch"
         else
-          echo "{}" > ${{ env.BASE_JSON }}  # Empty JSON as default
-          echo "Benchmark script not found on base branch, using default values"
+          echo "Benchmark failed on base branch, only the patch will be measured"
         fi
     - name: 'Build base'
       if: ${{ matrix.benchmark != 'size' }}
@@ -65,15 +67,38 @@ jobs:
           ALL_FLAG=--all
         fi
         npm run ${{ matrix.benchmark }} -w benchmarks -- -o ${{ env.PATCH_JSON }} ${{ env.BASE_FLAGS }} $ALL_FLAG
-    - name: 'Collect results'
-      run: |
-        mkdir -p benchmark-output
-        echo "${{ github.event.pull_request.number }}" > benchmark-output/pr-number.txt
-        node packages/benchmarks/compare.js ${{ env.BASE_JSON }} ${{ env.PATCH_JSON }} > benchmark-output/table.md
-        cat benchmark-output/table.md >> $GITHUB_STEP_SUMMARY
     - name: 'Upload results'
       uses: actions/upload-artifact@v4
       with:
-        name: benchmarks-${{ matrix.benchmark }}
+        name: results-${{ matrix.benchmark }}
+        path: ${{ env.RESULTS }}
+        retention-days: 1
+
+  # Combine the results of every benchmark for 'benchmarks-comment.yml'
+  report:
+    runs-on: ubuntu-latest
+    needs: benchmark
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: '22.x'
+    - name: 'Download results'
+      uses: actions/download-artifact@v5
+      with:
+        pattern: results-*
+        path: results
+        merge-multiple: true
+    - name: 'Create report'
+      run: |
+        # Exists even if there are no results from the base branch
+        mkdir -p results/base benchmark-output
+        echo "${{ github.event.pull_request.number }}" > benchmark-output/pr-number.txt
+        node packages/benchmarks/compare.js results/base results/patch > benchmark-output/report.md
+        cat benchmark-output/report.md >> $GITHUB_STEP_SUMMARY
+    - name: 'Upload report'
+      uses: actions/upload-artifact@v4
+      with:
+        name: benchmarks
         path: benchmark-output/
         retention-days: 1

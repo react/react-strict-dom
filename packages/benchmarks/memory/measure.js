@@ -116,38 +116,48 @@ renderer.loadTests.forEach((test) => {
   const { name } = test;
   const { allocated, retained } = measureLoad(renderer, test);
   Object.entries({
-    'bytes retained': retained,
-    'bytes allocated': allocated
+    'Memory retained': retained,
+    'Memory allocated': allocated
   }).forEach(([metric, bytes]) => {
     const value = Math.round(bytes);
-    results.push({ metric, name, platform, type: 'load', value });
+    results.push({ metric, name, platform, type: 'load', unit: 'B', value });
   });
 });
 
-function addRenderResult({ name }, metric, value, isCount) {
-  results.push({ isCount, metric, name, platform, type: 'render', value });
+function addRenderResult({ name }, metric, value, unit) {
+  results.push({ metric, name, platform, type: 'render', unit, value });
 }
 
 renderer.renderTests.forEach((test) => {
   if (!test.isUpdateOnly) {
     const { allocated, retained } = measureMount(renderer, test);
-    addRenderResult(test, 'retained', Math.round(retained));
-    addRenderResult(test, 'allocated (mount)', Math.round(allocated));
+    addRenderResult(test, 'Memory retained', Math.round(retained), 'B');
+    addRenderResult(
+      test,
+      'Memory allocated on mount',
+      Math.round(allocated),
+      'B'
+    );
   }
 });
 
 // Updates change how the VM stores objects, so measure every mount before them
 renderer.renderTests.forEach((test) => {
   const { allocated } = measureUpdate(renderer, test);
-  addRenderResult(test, 'allocated (update)', Math.round(allocated));
+  addRenderResult(
+    test,
+    'Memory allocated on update',
+    Math.round(allocated),
+    'B'
+  );
 
   // The mock DOM doesn't count nodes
   if (platform === 'native') {
     const { mounted, updated } = countNodes(renderer, test);
     if (!test.isUpdateOnly) {
-      addRenderResult(test, 'nodes (mount)', mounted, true);
+      addRenderResult(test, 'Nodes changed on mount', mounted);
     }
-    addRenderResult(test, 'nodes (update)', updated, true);
+    addRenderResult(test, 'Nodes changed on update', updated);
   }
 });
 

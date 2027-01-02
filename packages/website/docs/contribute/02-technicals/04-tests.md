@@ -30,7 +30,7 @@ Expo currently lacks built-in integrations for React Strict DOM, but the goal of
 
 ## Performance benchmarks
 
-The `benchmarks` package monitors web and native for regressions. The benchmarks are automatically run and compared with the base branch for each Pull Request submitted on GitHub. Platforms are only measured if the Pull Request changes their bundle, or changes the benchmarks.
+The `benchmarks` package monitors web and native for regressions. The benchmarks are automatically run and compared with the base branch for each Pull Request submitted on GitHub. Platforms are only measured if the Pull Request changes their bundle, or changes the benchmarks. A comment on the Pull Request lists the results that got better or worse, followed by the full results.
 
 * **size**: The size of the published bundles.
 * **perf**: The time taken to mount and update individual elements, and a whole screen. On native, it also includes the time taken to load React Strict DOM and to create the styles of the screen.
